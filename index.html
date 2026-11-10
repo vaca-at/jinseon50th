@@ -20,7 +20,7 @@
 <meta name="apple-mobile-web-app-title" content="진선50주년">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Jua&family=Gowun+Dodum&family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&family=Nanum+Pen+Script&family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<!-- 글꼴: 예전에는 7가지를 한꺼번에 불러와 첫 화면이 늦었다. 이제 고른 글꼴만 불러온다 (스크립트의 loadFont) -->
 <style>
 /* 온글잎 윤탱체 (눈누). 불러오지 못하면 '나눔펜'으로 대신 표시됩니다. */
 @font-face{font-family:'OwnglyphYuntaeng';src:url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2608211801@font-160/font-160/온글잎 윤탱체.woff2') format('woff2');font-weight:400;font-display:swap}
@@ -905,6 +905,23 @@ html.in-hub .ka-hub{display:none !important}
 .pill.wait{background:#FFF1C2;color:#7A5A00}
 .pill.on{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
 .pill.new{background:#FDE2E2;color:#B42318}
+.pill.rep{background:#B42318;color:#fff}
+/* 방명록 · 사진: 하트 · 신고 · 지우기 */
+.pin-in{-webkit-text-security:disc;letter-spacing:.2em}
+.pin-in::placeholder{letter-spacing:0}
+.gb-acts{display:flex;align-items:center;gap:4px;margin-top:10px}
+.gb-acts .heart{margin-right:auto}
+.heart,.mini{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 10px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:.8rem;cursor:pointer}
+.mini{border-color:transparent;padding:0 6px;text-decoration:underline;text-underline-offset:3px}
+.heart:hover,.mini:hover{color:var(--ink)}
+.heart.on{border-color:#E5484D;color:#E5484D;background:color-mix(in srgb,#E5484D 8%,transparent)}
+.heart .h-ic{font-size:.95rem;line-height:1}
+.lb-acts{display:flex;justify-content:center;gap:6px;margin-top:8px}
+.lb-acts .heart,.lb-acts .mini{color:#fff;border-color:rgba(255,255,255,.45)}
+.lb-acts .mini{border-color:transparent}
+.lb-acts .heart.on{color:#FF8A8F;border-color:#FF8A8F;background:rgba(255,138,143,.12)}
+.gba .reps,.gala .reps{grid-column:1/-1;margin:2px 0 0;padding:6px 10px;border-radius:8px;background:#FDE2E2;color:#7A1A12;font-size:.8rem}
+.gala.rep,.gba.rep{border-color:#B42318;box-shadow:0 0 0 2px color-mix(in srgb,#B42318 25%,transparent)}
 .gala.new{border-color:#E5484D;box-shadow:0 0 0 2px color-mix(in srgb,#E5484D 25%,transparent)}
 .gal-up{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .gal-up svg{width:16px;height:16px}
@@ -1426,13 +1443,14 @@ dialog.wide{width:min(1100px,calc(100% - 24px))}
   <div class="board-body gb-board">
     <aside class="gb-write">
       <h4>축하 한마디</h4>
-      <p class="note">진선의 50번째 생일을 함께 축하해 주세요. 관리자 확인 후 게시됩니다.</p>
+      <p class="note">진선의 50번째 생일을 함께 축하해 주세요. 남기면 바로 게시됩니다.</p>
       <form class="gb-form" id="gbForm">
         <input id="gbName" maxlength="20" placeholder="이름 또는 기수 (예: 25기 김진선)" aria-label="이름 또는 기수" required>
         <div class="gb-msg">
           <textarea id="gbMsg" maxlength="300" placeholder="축하 메시지 (300자 이내)" aria-label="축하 메시지" required></textarea>
           <span class="gb-len" id="gbLen">0 / 300</span>
         </div>
+        <input id="gbPin" class="pin-in" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="비밀번호 숫자 4자리 (선택 · 나중에 직접 지울 때)" aria-label="비밀번호 숫자 4자리 (선택, 나중에 직접 지울 때 씁니다)">
         <button class="btn btn-primary" type="submit">남기기</button>
       </form>
     </aside>
@@ -1459,6 +1477,7 @@ dialog.wide{width:min(1100px,calc(100% - 24px))}
     <label class="fld">사진 제목<input id="subCaption" maxlength="60" placeholder="예: 3학년 5반 체육대회"></label>
     <label class="fld">메모 (선택)<textarea id="subMemo" maxlength="200" placeholder="예: 운동장에서 반 친구들과 찍은 사진입니다"></textarea></label>
     <label class="fld">보내는 분 (선택)<input id="subBy" maxlength="20" placeholder="예: 9기 김진선"></label>
+    <label class="fld">비밀번호 숫자 4자리 (선택)<input id="subPin" class="pin-in" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="정해 두면 나중에 사진을 직접 지울 수 있습니다"></label>
     <label class="chk sub-agree"><input type="checkbox" id="subAgree"> 제가 찍었거나 게시해도 되는 사진이며, 사진에 나온 분들의 동의를 받아 누리집 게시에 동의합니다.</label>
     <p class="sub-help">보내면 바로 갤러리에 실립니다. 이름표·연락처 등 개인정보가 보이는 사진은 올리지 말아 주세요. 알맞지 않은 사진은 관리자가 내릴 수 있습니다.</p>
     <button class="btn btn-primary" type="submit" style="width:100%">제보하기</button>
@@ -1741,6 +1760,16 @@ function saveLocal(v){ try{ sessionStorage.setItem(LOCAL_KEY, JSON.stringify(v))
 try{ ["jinsun50-style-v2","jinsun50-style-v3"].forEach(k => localStorage.removeItem(k)); }catch{}
 const lsGet = k => { try{ return localStorage.getItem(k); }catch{ return null; } };
 const lsSet = (k, v) => { try{ localStorage.setItem(k, v); }catch{} };
+/* 쓴 사람 비밀번호 해시: sha256("글id:숫자4자리")의 16진수. 보안 규칙(jinsun50_pins)도 같은 식으로 맞는지 확인한다 */
+async function pinHash(id, pin){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(id + ":" + pin));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+/* 이 기기에서 누른 하트 · 보낸 신고 (같은 기기에서 두 번 못 하게) */
+const lsSetOf = k => { try{ return new Set(JSON.parse(lsGet(k) || "[]")); }catch{ return new Set(); } };
+const lsSaveSet = (k, s) => lsSet(k, JSON.stringify([...s].slice(-500)));
+const HEART_LS = "jinsun50-hearts", REPORT_LS = "jinsun50-reports";
+const myHearts = lsSetOf(HEART_LS);
 const ymdDash = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
 
 /* ═════════ 3-1. 익명 접속 기록 ═════════
@@ -1856,19 +1885,62 @@ async function firebaseApi(){
     /* 방명록: 남기면 바로 게시(approved: true). 방문자는 게시 중인 글만, 관리자는 내린 글까지 전부 */
     watchGuestbook: (all, cb) => fs.onSnapshot(all ? col("guestbook") : fs.query(col("guestbook"), fs.where("approved", "==", true)),
       s => cb(s.docs.map(d => ({id:d.id, ...d.data()}))), e => console.warn("방명록", e.code)),
-    addGuest: (name, msg) => fs.addDoc(col("guestbook"), {name, msg, createdAtMs: Date.now(), approved: true}),
+    /* seen: false = 관리자가 아직 안 본 글 (관리자 허브 알림 숫자). pin = 쓴 사람이 정한 숫자 4자리(선택) → 해시만 jinsun50_pins 에 */
+    addGuest: async (name, msg, pin) => {
+      const r = fs.doc(col("guestbook")), b = fs.writeBatch(db);
+      b.set(r, {name, msg, createdAtMs: Date.now(), approved: true, seen: false});
+      if(pin) b.set(ref("pins", r.id), {h: await pinHash(r.id, pin)});
+      await b.commit();
+    },
     setGuest: (id, o) => fs.updateDoc(ref("guestbook", id), o),
-    removeGuest: id => fs.deleteDoc(ref("guestbook", id)),
+    /* 관리자가 지울 때는 하트 · 비밀번호 · 신고도 함께 */
+    removeGuest: async (id, reportIds = []) => {
+      const b = fs.writeBatch(db);
+      b.delete(ref("guestbook", id)); b.delete(ref("hearts", "g_" + id)); b.delete(ref("pins", id));
+      reportIds.forEach(r => b.delete(ref("reports", r)));
+      await b.commit();
+    },
+    /* 쓴 사람이 비밀번호로 직접 지우기: 비밀번호 칸에 숫자를 담고(규칙이 해시로 확인) 같은 묶음에서 글 · 사진을 지운다 */
+    selfRemove: async (kind, id, pin) => {
+      const b = fs.writeBatch(db);
+      b.update(ref("pins", id), {pin});
+      if(kind === "g") b.delete(ref("guestbook", id));
+      else { b.delete(ref("gallery", id)); b.delete(ref("gallery_full", id)); }
+      await b.commit();
+      fs.deleteDoc(ref("pins", id)).catch(() => {});   // 글이 없어졌으니 비밀번호 칸도 정리
+    },
+    /* 관리자가 새 글 · 새 사진을 봤다고 표시 (관리자 허브 알림이 꺼진다) */
+    markSeen: async (kind, ids) => {
+      for(let i = 0; i < ids.length; i += 400){
+        const b = fs.writeBatch(db);
+        ids.slice(i, i + 400).forEach(id => b.update(ref(kind === "g" ? "guestbook" : "gallery", id), {seen: true}));
+        await b.commit();
+      }
+    },
+    /* 하트: 문서 이름 g_글id · p_사진id, 숫자 n 을 1씩 올리고 내리기만 */
+    watchHearts: function w(cb){ fs.onSnapshot(col("hearts"), s => { const o = {}; s.forEach(d => o[d.id] = d.data().n || 0); cb(o); }, e => { console.warn("하트", e.code); setTimeout(() => w(cb), 30000); }); },
+    heart: (key, d) => fs.setDoc(ref("hearts", key), {n: fs.increment(d)}, {merge:true}),
+    /* 신고: 누구나 보내고, 관리자만 보고 지운다 */
+    report: (target, why) => fs.addDoc(col("reports"), {target, why, kind: target[0], createdAtMs: Date.now(), status: "new"}),
+    watchReports: cb => fs.onSnapshot(col("reports"), s => cb(s.docs.map(d => ({id:d.id, ...d.data()}))), e => console.warn("신고", e.code)),
+    clearReports: async ids => { const b = fs.writeBatch(db); ids.forEach(id => b.delete(ref("reports", id))); await b.commit(); },
     /* 갤러리: 목록에는 작은 사진만, 큰 사진은 누를 때 따로 불러온다 */
     watchGallery: cb => fs.onSnapshot(col("gallery"), s => cb(s.docs.map(d => ({id:d.id, ...d.data()}))), e => console.warn("갤러리", e.code)),
     getPhoto: async id => { const s = await fs.getDoc(ref("gallery_full", id)); return s.exists() ? s.data().data : ""; },
-    addPhoto: async (meta, full) => {
+    addPhoto: async (meta, full, pin) => {
       const r = fs.doc(col("gallery")), b = fs.writeBatch(db);
       b.set(r, {...meta, createdAtMs: Date.now()}); b.set(ref("gallery_full", r.id), {data: full});
+      if(pin) b.set(ref("pins", r.id), {h: await pinHash(r.id, pin)});
       await b.commit();
     },
     setPhoto: (id, o) => fs.updateDoc(ref("gallery", id), o),
-    removePhoto: async id => { const b = fs.writeBatch(db); b.delete(ref("gallery", id)); b.delete(ref("gallery_full", id)); b.delete(ref("gallery_views", id)); await b.commit(); },
+    removePhoto: async (id, reportIds = []) => {
+      const b = fs.writeBatch(db);
+      b.delete(ref("gallery", id)); b.delete(ref("gallery_full", id)); b.delete(ref("gallery_views", id));
+      b.delete(ref("hearts", "p_" + id)); b.delete(ref("pins", id));
+      reportIds.forEach(r => b.delete(ref("reports", r)));
+      await b.commit();
+    },
     /* 사진별 조회수: 누구나 보고, 사진을 크게 볼 때 1씩만 올린다 */
     /* 실패하면(예: 규칙 게시 전) 30초 뒤 다시 듣기 */
     watchViews: function w(cb){ fs.onSnapshot(col("gallery_views"), s => { const o = {}; s.forEach(d => o[d.id] = d.data().n || 0); cb(o); }, e => { console.warn("조회수", e.code); setTimeout(() => w(cb), 30000); }); },
@@ -1961,22 +2033,39 @@ function demoApi(){
   let priv = {};
   let settings = {account: {...DEFAULT_ACCOUNT}};
   let visits = [];   // 미리보기 모드에서는 방문 기록을 남기지 않는다
-  const emit = () => { L.m.forEach(f => f({...menus})); L.d.forEach(f => f([...dons])); L.p.forEach(f => f({...priv})); L.s.forEach(f => f({...settings})); L.g.forEach(f => f()); L.ph.forEach(f => f([...photos])); L.sb.forEach(f => f()); };
-  let guests = [], photos = [], full = {}, subs = [], subFull = {};
-  L.p = []; L.s = []; L.g = []; L.ph = []; L.sb = [];
+  const emit = () => { L.m.forEach(f => f({...menus})); L.d.forEach(f => f([...dons])); L.p.forEach(f => f({...priv})); L.s.forEach(f => f({...settings})); L.g.forEach(f => f()); L.ph.forEach(f => f([...photos])); L.sb.forEach(f => f()); L.rp.forEach(f => f()); };
+  let guests = [], photos = [], full = {}, subs = [], subFull = {}, pins = {}, hearts = {}, reps = [], views = {};
+  L.p = []; L.s = []; L.g = []; L.ph = []; L.sb = []; L.rp = [];
   return {
     watchMenus: cb => { L.m.push(cb); cb({...menus}); },
     watchDonations: cb => { L.d.push(cb); cb([...dons]); },
     watchSettings: cb => { L.s.push(cb); cb({...settings}); },
     watchGuestbook: (all, cb) => { const f = () => cb(guests.filter(g => all || g.approved)); L.g.push(f); f(); return () => { L.g = L.g.filter(x => x !== f); }; },
-    addGuest: async (name, msg) => { guests.push({id:"g" + Date.now(), name, msg, createdAtMs: Date.now(), approved: true}); emit(); },
+    addGuest: async (name, msg, pin) => { const id = "g" + Date.now(); guests.push({id, name, msg, createdAtMs: Date.now(), approved: true, seen: false}); if(pin) pins[id] = pin; emit(); },
     setGuest: async (id, o) => { guests = guests.map(g => g.id === id ? {...g, ...o} : g); emit(); },
-    removeGuest: async id => { guests = guests.filter(g => g.id !== id); emit(); },
+    removeGuest: async (id, reportIds = []) => { guests = guests.filter(g => g.id !== id); reps = reps.filter(r => !reportIds.includes(r.id)); emit(); },
+    selfRemove: async (kind, id, pin) => {
+      if(!pins[id] || pins[id] !== pin) throw {code: "permission-denied"};
+      if(kind === "g") guests = guests.filter(g => g.id !== id); else photos = photos.filter(p => p.id !== id);
+      delete pins[id]; emit();
+    },
+    markSeen: async (kind, ids) => {
+      const s = new Set(ids);
+      if(kind === "g") guests = guests.map(g => s.has(g.id) ? {...g, seen: true} : g); else photos = photos.map(p => s.has(p.id) ? {...p, seen: true} : p);
+      emit();
+    },
+    watchViews: cb => { L.v = cb; cb({...views}); },   // 사진 조회수 (예전에 빠져 있어 미리보기 모드가 여기서 멈췄음)
+    addView: async id => { views[id] = (views[id] || 0) + 1; },
+    watchHearts: cb => { L.h = cb; cb({...hearts}); },
+    heart: async (key, d) => { hearts[key] = Math.max(0, (hearts[key] || 0) + d); L.h?.({...hearts}); },
+    report: async (target, why) => { reps.push({id: "r" + Date.now(), target, why, kind: target[0], createdAtMs: Date.now(), status: "new"}); emit(); },
+    watchReports: cb => { const f = () => cb([...reps]); L.rp.push(f); f(); return () => { L.rp = L.rp.filter(x => x !== f); }; },
+    clearReports: async ids => { reps = reps.filter(r => !ids.includes(r.id)); emit(); },
     watchGallery: cb => { L.ph.push(cb); cb([...photos]); },
     getPhoto: async id => full[id] || "",
-    addPhoto: async (meta, data) => { const id = "p" + Date.now() + Math.random(); photos.push({id, ...meta, createdAtMs: Date.now()}); full[id] = data; emit(); },
+    addPhoto: async (meta, data, pin) => { const id = "p" + Date.now() + String(Math.random()).slice(2, 8); photos.push({id, ...meta, createdAtMs: Date.now()}); full[id] = data; if(pin) pins[id] = pin; emit(); },
     setPhoto: async (id, o) => { photos = photos.map(p => p.id === id ? {...p, ...o} : p); emit(); },
-    removePhoto: async id => { photos = photos.filter(p => p.id !== id); delete full[id]; emit(); },
+    removePhoto: async (id, reportIds = []) => { photos = photos.filter(p => p.id !== id); delete full[id]; reps = reps.filter(r => !reportIds.includes(r.id)); emit(); },
     watchSubmissions: cb => { const f = () => cb([...subs]); L.sb.push(f); f(); return () => { L.sb = L.sb.filter(x => x !== f); }; },
     addSubmission: async (meta, data) => { const id = "s" + Date.now(); subs.push({id, ...meta, createdAtMs: Date.now()}); subFull[id] = data; emit(); },
     approveSubmission: async (s, edit) => {
@@ -2010,7 +2099,7 @@ function demoApi(){
 const state = {menus:{}, donations:[], sort:"reg", page:0, pages:1, paused:false, isAdmin:false, openId:null, defaults:null,
   priv:{}, unsubPriv:null, mgrKey:"no", mgrDir:"asc", editId:null, search:"", sel:new Set(),
   view:"site", tab:"stats", period:"7", visits:[], account:null, meId:null, meDirty:false,
-  guests:[], gbShow:12, gbFilter:"all", seenShow:{}, unsubGuest:null, photos:[], lbIndex:0, photoCache:new Map(), tlAll:true, subs:[], unsubSub:null, galShow:24, galSort:"new", views:{}};
+  guests:[], gbShow:12, gbFilter:"all", newIds:{guest:new Set(), gallery:new Set()}, seenBusy:new Set(), hearts:{}, reports:[], unsubRep:null, gLoaded:false, pLoaded:false, unsubGuest:null, photos:[], lbIndex:0, photoCache:new Map(), tlAll:true, subs:[], unsubSub:null, galShow:24, galSort:"new", views:{}};
 
 /* 첫 화면에서 숨길 사업: 관리자 > 기념 사업에서 켜고 끕니다 (settings/app 의 hiddenMenus).
    아직 한 번도 정하지 않았으면 해외연수만 숨깁니다. 숨기면 뒤 번호가 앞으로 당겨집니다. */
@@ -2093,7 +2182,26 @@ function renderDonations(){
   $("#pager").hidden = state.pages <= 1;
   $("#pageInfo").textContent = `${state.page + 1} / ${state.pages}`;
 }
+/* 고른 글꼴만 불러오기 (구글 글꼴). 윤탱체는 위 @font-face 라 쓸 때만 저절로 받아진다 */
+const FONT_CSS = {
+  batang:   "Gowun+Batang:wght@400;700",
+  jua:      "Jua&family=Gowun+Dodum",
+  blackhan: "Black+Han+Sans&family=Noto+Sans+KR:wght@400;700",
+  yuntaeng: "Nanum+Pen+Script&family=Gaegu:wght@400;700"
+};
+function loadFont(id){
+  if(!FONT_CSS[id] || document.getElementById("gf-" + id)) return;
+  const l = document.createElement("link");
+  l.rel = "stylesheet"; l.id = "gf-" + id;
+  l.href = `https://fonts.googleapis.com/css2?family=${FONT_CSS[id]}&display=swap`;
+  document.head.appendChild(l);
+}
 function buildPicks(){
+  /* 글꼴 고르기 단추의 '가' 한 글자만 담은 아주 작은 글꼴 파일 */
+  const l = document.createElement("link");
+  l.rel = "stylesheet";
+  l.href = "https://fonts.googleapis.com/css2?family=Gowun+Batang&family=Jua&family=Black+Han+Sans&family=Nanum+Pen+Script&text=" + encodeURIComponent("가") + "&display=swap";
+  document.head.appendChild(l);
   $("#themePicks").insertAdjacentHTML("beforeend", THEMES.map(t =>
     `<button class="pick" data-theme="${t.id}" aria-pressed="false" aria-label="${t.name}" data-tip="${t.name}"><span class="dot" style="background:linear-gradient(135deg,${t.c[0]} 50%,${t.c[1]} 50%)"></span></button>`).join(""));
   $("#fontPicks").insertAdjacentHTML("beforeend", FONTS.map(f =>
@@ -2101,6 +2209,7 @@ function buildPicks(){
 }
 function applyStyle(theme, font){
   theme = validTheme(theme); font = validFont(font);
+  loadFont(font);
   document.body.dataset.theme = theme;
   document.body.dataset.font = font;
   document.querySelectorAll("#themePicks .pick").forEach(b => b.setAttribute("aria-pressed", b.dataset.theme === theme));
@@ -2118,7 +2227,7 @@ function setAdmin(on){
   }
   document.body.classList.toggle("is-admin", on);
   $("#adminFab").textContent = on ? "관리자 대시보드" : "관리자";
-  if(on !== was && api){ watchGuests(); watchSubs(on); }
+  if(on !== was && api){ watchGuests(); watchSubs(on); watchReports(on); }
   renderGuestAdmin();
   /* 로그인된 채로 들어오면 첫 화면부터. 방금 로그인 창에서 로그인했을 때만 대시보드를 연다 */
   if(on){ track.stop(); if(!was && state.justLogin){ state.justLogin = false; showDash(true); } }
@@ -2160,25 +2269,46 @@ function openTab(t){
   if(t === "account") fillAccountForm();
   if(t === "menus") renderMenuEditor();
   if(t === "settings") fillSettings();
-  if(t === "guest" || t === "gallery"){ state.seenShow[t] = seenAt(t); markSeen(t); }   // 이번에 보는 동안은 지난번 본 뒤 올라온 것에 '새' 표시
+  if(t === "guest" || t === "gallery") state.newIds[t] = new Set();   // 지난번에 본 것은 '새' 표시를 뗀다
   if(t === "guest") renderGuestAdmin();
   if(t === "gallery"){ renderGalleryAdmin(); renderSubAdmin(); }
 }
-/* 관리자가 방명록·갤러리 탭을 마지막으로 본 시각 (이 기기 기준). 처음이면 지금으로 정해 예전 글이 모두 '새 글'로 뜨지 않게 한다 */
-function seenKey(t){ return t === "guest" ? "jinsun50-seen-gb" : "jinsun50-seen-gal"; }
-function seenAt(t){
-  let v = Number(lsGet(seenKey(t))) || 0;
-  if(!v){ v = Date.now(); lsSet(seenKey(t), String(v)); }
-  return v;
-}
-function markSeen(t){ lsSet(seenKey(t), String(Date.now())); }
-/* 탭 단추의 빨간 숫자: 마지막으로 본 뒤 새로 올라온 개수. 그 탭을 보고 있으면 0 */
+/* 새 글 · 새 사진: 방문자가 올리면 seen: false. 관리자가 그 탭을 열면 서버에 '봤음'(seen: true)으로 바꿔
+   어느 기기에서든, 관리자 허브(moontr.site/admin)에서도 알림이 꺼진다. 이번에 보는 동안은 '새' 표시를 남겨 둔다 */
 function newCount(t, list){
-  if(state.view === "dash" && state.tab === t){ markSeen(t); return 0; }
-  const s = seenAt(t);
-  return list.filter(x => (x.createdAtMs || 0) > s).length;
+  const busy = state.seenBusy;
+  const fresh = list.filter(x => x.seen === false && !busy.has(x.id));
+  if(state.view === "dash" && state.tab === t){
+    if(fresh.length){
+      fresh.forEach(x => { state.newIds[t].add(x.id); busy.add(x.id); });
+      api.markSeen(t === "guest" ? "g" : "p", fresh.map(x => x.id)).catch(e => console.warn("봤음 표시", e.code || e.message))
+        .finally(() => fresh.forEach(x => busy.delete(x.id)));
+    }
+    return 0;
+  }
+  return fresh.length;
 }
-function isNew(t, x){ return (x.createdAtMs || 0) > (state.seenShow[t] || Infinity); }
+function isNew(t, x){ return x.seen === false || state.newIds[t].has(x.id); }
+
+/* ─── 신고 (관리자만 받아 봄) ─── */
+function watchReports(on){
+  if(typeof state.unsubRep === "function") state.unsubRep();
+  state.unsubRep = null; state.reports = [];
+  if(on) state.unsubRep = api.watchReports(list => { state.reports = list; cleanReports(); renderGuestAdmin(); renderGalleryAdmin(); });
+}
+function repsOf(key){ return state.reports.filter(r => r.target === key); }
+/* 이미 지워진 글 · 사진의 신고는 정리 (쓴 사람이 직접 지운 경우 등) */
+function cleanReports(){
+  if(!state.isAdmin || !state.gLoaded || !state.pLoaded) return;
+  const live = new Set([...state.guests.map(g => "g_" + g.id), ...state.photos.map(p => "p_" + p.id)]);
+  const gone = state.reports.filter(r => !live.has(r.target)).map(r => r.id);
+  if(gone.length) api.clearReports(gone).catch(() => {});
+}
+function repBox(key){
+  const rs = repsOf(key);
+  return rs.length ? `<div class="reps">🚩 신고 ${rs.length}건 · ${rs.map(r => esc(r.why || "까닭 없음")).join(" / ")}
+    <button class="btn btn-sm" data-repclear="${key}" type="button">문제없음 (신고 지우기)</button></div>` : "";
+}
 
 /* ─── 접속 현황 ─── */
 async function loadStats(){
@@ -2502,7 +2632,15 @@ function initHistoryTabs(){
 /* ═════════ 5-2. 축하 방명록 ═════════ */
 function watchGuests(){
   if(typeof state.unsubGuest === "function") state.unsubGuest();
-  state.unsubGuest = api.watchGuestbook(state.isAdmin, list => { state.guests = list; renderGuest(); renderGuestAdmin(); });
+  state.gLoaded = false;
+  state.unsubGuest = api.watchGuestbook(state.isAdmin, list => { state.guests = list; state.gLoaded = state.isAdmin; renderGuest(); renderGuestAdmin(); cleanReports(); });
+}
+/* 하트 · 신고 · 지우기 단추 (방명록 카드 · 사진 크게 보기 공통). key = g_글id 또는 p_사진id */
+function actBtns(key){
+  const n = state.hearts[key] || 0, on = myHearts.has(key);
+  return `<button type="button" class="heart${on ? " on" : ""}" data-heart="${key}" aria-pressed="${on}" aria-label="하트${n ? " " + n + "개" : ""}"><span class="h-ic">${on ? "♥" : "♡"}</span>${n ? n.toLocaleString("ko-KR") : ""}</button>
+    <button type="button" class="mini" data-report="${key}">신고</button>
+    <button type="button" class="mini" data-selfdel="${key}">지우기</button>`;
 }
 function renderGuest(){
   const list = state.guests.filter(g => g.approved).sort((a, b) => b.createdAtMs - a.createdAtMs);
@@ -2512,21 +2650,26 @@ function renderGuest(){
   $("#gbList").innerHTML = list.length ? list.slice(0, state.gbShow).map(g => `<figure class="gb-card">
       <blockquote>${esc(g.msg)}</blockquote>
       <figcaption><span class="gb-sign">${esc(g.name)}</span><time>${fmtDate(g.createdAtMs)}</time></figcaption>
+      <div class="gb-acts">${actBtns("g_" + g.id)}</div>
     </figure>`).join("") : `<p class="board-empty">아직 게시된 축하가 없습니다.<br>첫 번째 축하를 남겨 주세요.</p>`;
   $("#gbMore").hidden = list.length <= state.gbShow;
   $("#gbLite").innerHTML = list.length ? list.slice(0, 2).map(g => `<li><p>${esc(g.msg)}</p><span>— ${esc(g.name)}</span></li>`).join("")
     : `<li class="lite-empty"><button class="lite-empty-ph" type="button" data-open="gbw"><i class="lite-ic">${svgI('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>')}</i><b>첫 번째 축하를 기다립니다</b><span>진선의 50번째 생일에 한마디 남겨 주세요</span></button></li>`;
 }
 function renderGuestAdmin(){
-  const fresh = state.isAdmin ? newCount("guest", state.guests) : 0;
+  // 탭 숫자 = 아직 안 본 새 글 + 신고
+  const fresh = state.isAdmin ? newCount("guest", state.guests) + state.reports.filter(r => r.kind === "g").length : 0;
   $("#gbBadge").hidden = !fresh;
   $("#gbBadge").textContent = fresh;
   if(state.view !== "dash" || state.tab !== "guest") return;
   const f = state.gbFilter;
-  const list = state.guests.filter(g => f === "all" || (f === "wait" ? !g.approved : g.approved)).sort((a, b) => b.createdAtMs - a.createdAtMs);
-  $("#gbAdmin").innerHTML = list.length ? list.map(g => `<div class="gba ${g.approved ? "on" : "wait"}" data-id="${g.id}">
-      <div class="gba-meta"><b>${esc(g.name)}</b><span>${fmtTime(g.createdAtMs)}</span>${isNew("guest", g) ? `<span class="pill new">새 글</span>` : ""}<span class="pill ${g.approved ? "on" : "wait"}">${g.approved ? "게시 중" : "내린 글"}</span></div>
+  const nRep = g => repsOf("g_" + g.id).length;
+  const list = state.guests.filter(g => f === "all" || (f === "wait" ? !g.approved : g.approved))
+    .sort((a, b) => (nRep(b) > 0) - (nRep(a) > 0) || b.createdAtMs - a.createdAtMs);   // 신고된 글이 맨 위
+  $("#gbAdmin").innerHTML = list.length ? list.map(g => `<div class="gba ${g.approved ? "on" : "wait"}${nRep(g) ? " rep" : ""}" data-id="${g.id}">
+      <div class="gba-meta"><b>${esc(g.name)}</b><span>${fmtTime(g.createdAtMs)}</span>${nRep(g) ? `<span class="pill rep">🚩 신고 ${nRep(g)}</span>` : ""}${isNew("guest", g) ? `<span class="pill new">새 글</span>` : ""}<span class="pill ${g.approved ? "on" : "wait"}">${g.approved ? "게시 중" : "내린 글"}</span>${state.hearts["g_" + g.id] ? `<span>♥ ${state.hearts["g_" + g.id]}</span>` : ""}</div>
       <div class="gba-msg">${esc(g.msg)}</div>
+      ${repBox("g_" + g.id)}
       <div class="gba-acts">
         ${g.approved ? `<button class="btn btn-sm" data-gb="hide">내리기</button>` : `<button class="btn btn-sm btn-primary" data-gb="show">게시</button>`}
         <button class="btn btn-sm" data-gb="del">삭제</button>
@@ -2542,7 +2685,12 @@ const normYear = v => { const y = Number(String(v || "").replace(/\D/g, "")); re
 const byReg = (a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0);
 /* 조회수: 같은 기기에서 같은 사진은 하루에 한 번만 센다 */
 const viewsOf = p => state.views[p.id] || 0;
-const eyeTag = n => `<span class="ph-views" aria-label="조회 ${n}회">👁 ${n.toLocaleString("ko-KR")}</span>`;
+/* 사진 칸 오른쪽 위: 조회수 · 하트 */
+const eyeTag = p => {
+  const v = viewsOf(p), h = state.hearts["p_" + p.id] || 0;
+  if(!v && !h) return "";
+  return `<span class="ph-views" aria-label="조회 ${v}회${h ? `, 하트 ${h}개` : ""}">${v ? `👁 ${v.toLocaleString("ko-KR")}` : ""}${v && h ? " · " : ""}${h ? `♥ ${h.toLocaleString("ko-KR")}` : ""}</span>`;
+};
 function countView(p){
   const k = "jinsun50_view_" + p.id, today = new Date().toISOString().slice(0, 10);
   try{ if(localStorage.getItem(k) === today) return; localStorage.setItem(k, today); }catch{ return; }
@@ -2575,7 +2723,7 @@ function renderGallery(){
   $("#galGrid").innerHTML = list.length ? list.slice(0, state.galShow).map((p, i) => `<button class="ph" data-ph="${i}" aria-label="${esc(p.caption || "사진")} 크게 보기">
       <img src="${p.thumb}" alt="${esc(p.caption || "")}" loading="lazy">
       ${photoTag(p) ? `<span class="ph-tag">${esc(photoTag(p))}</span>` : ""}
-      ${viewsOf(p) ? eyeTag(viewsOf(p)) : ""}
+      ${eyeTag(p)}
       ${p.caption || p.by ? `<figcaption>${esc(p.caption || "")}${p.by ? `<small>제보 ${esc(p.by)}</small>` : ""}</figcaption>` : ""}
     </button>`).join("") : `<div class="gal-empty">${icon}
       <b>사진을 모으고 있습니다</b><span>소장하신 옛 교정·졸업·행사 사진이 있다면 '추억 사진 제보'로 보내 주세요.</span></div>`;
@@ -2589,27 +2737,34 @@ async function openPhoto(i){
   const p = list[state.lbIndex];
   countView(p);
   $("#lbImg").src = p.thumb; $("#lbImg").alt = p.caption || "";
-  $("#lbCap").innerHTML = `${photoTag(p) ? `<b>${esc(photoTag(p))}</b>` : ""}${esc(p.caption || "")}${p.by ? ` <span style="opacity:.7">· 제보 ${esc(p.by)}</span>` : ""}${p.memo ? `<small>${esc(p.memo)}</small>` : ""}<small class="lb-views">👁 조회 ${viewsOf(p).toLocaleString("ko-KR")}회</small>`;
+  lbCaption(p);
   $("#lbPrev").hidden = $("#lbNext").hidden = list.length < 2;
   if(!$("#photoDialog").open) $("#photoDialog").showModal();
   let big = state.photoCache.get(p.id);
   if(!big){ try{ big = await api.getPhoto(p.id); if(big) state.photoCache.set(p.id, big); }catch{} }
   if(big && sortedPhotos()[state.lbIndex]?.id === p.id) $("#lbImg").src = big;
 }
-/* 갤러리 탭 단추의 빨간 숫자: 새로 올라온 사진 + 예전 제보 대기 */
+/* 크게 보기 아래 글: 연도 · 제목 · 제보 · 메모 · 조회 + 하트 · 신고 · 지우기 */
+function lbCaption(p){
+  $("#lbCap").innerHTML = `${photoTag(p) ? `<b>${esc(photoTag(p))}</b>` : ""}${esc(p.caption || "")}${p.by ? ` <span style="opacity:.7">· 제보 ${esc(p.by)}</span>` : ""}${p.memo ? `<small>${esc(p.memo)}</small>` : ""}<small class="lb-views">👁 조회 ${viewsOf(p).toLocaleString("ko-KR")}회</small>
+    <span class="lb-acts">${actBtns("p_" + p.id)}</span>`;
+}
+/* 갤러리 탭 단추의 빨간 숫자: 새로 올라온 사진 + 사진 신고 + 예전 제보 대기 */
 function galBadge(){
-  const n = state.isAdmin ? newCount("gallery", state.photos) + state.subs.length : 0;
+  const n = state.isAdmin ? newCount("gallery", state.photos) + state.reports.filter(r => r.kind === "p").length + state.subs.length : 0;
   $("#subBadge").hidden = !n;
   $("#subBadge").textContent = n;
 }
 function renderGalleryAdmin(){
   galBadge();
   if(state.view !== "dash" || state.tab !== "gallery") return;
-  const list = [...state.photos].sort(byReg).reverse();   // 관리 화면은 새로 올라온 사진부터
-  $("#galAdmin").innerHTML = list.length ? list.map(p => `<div class="gala${isNew("gallery", p) ? " new" : ""}" data-id="${p.id}">
+  const nRep = p => repsOf("p_" + p.id).length;
+  const list = [...state.photos].sort(byReg).reverse().sort((a, b) => (nRep(b) > 0) - (nRep(a) > 0));   // 신고된 사진이 맨 앞, 그다음 새로 올라온 사진부터
+  $("#galAdmin").innerHTML = list.length ? list.map(p => `<div class="gala${isNew("gallery", p) ? " new" : ""}${nRep(p) ? " rep" : ""}" data-id="${p.id}">
       <img src="${p.thumb}" alt="">
-      <span class="by">${isNew("gallery", p) ? `<span class="pill new">새 사진</span> ` : ""}${p.by ? "제보 " + esc(p.by) : "제보자 미기재 또는 관리자"} · ${fmtTime(p.createdAtMs)}</span>
-      <small class="gala-views">👁 조회 ${viewsOf(p).toLocaleString("ko-KR")}회</small>
+      <span class="by">${nRep(p) ? `<span class="pill rep">🚩 신고 ${nRep(p)}</span> ` : ""}${isNew("gallery", p) ? `<span class="pill new">새 사진</span> ` : ""}${p.by ? "제보 " + esc(p.by) : "제보자 미기재 또는 관리자"} · ${fmtTime(p.createdAtMs)}</span>
+      ${repBox("p_" + p.id)}
+      <small class="gala-views">👁 조회 ${viewsOf(p).toLocaleString("ko-KR")}회${state.hearts["p_" + p.id] ? ` · ♥ ${state.hearts["p_" + p.id]}` : ""}</small>
       ${photoFields(p)}
       <div class="gala-acts"><button class="btn btn-sm btn-primary" data-ga="save">저장</button><button class="btn btn-sm" data-ga="del">삭제</button></div>
     </div>`).join("") : `<p class="dash-empty">아직 올린 사진이 없습니다. 오른쪽 위 '사진 올리기'를 눌러 추가하세요.</p>`;
@@ -2773,14 +2928,18 @@ api.watchSettings(s => {
   renderAccount();
   if(!loadLocal() && s?.theme) applyStyle(s.theme, s.font);
 });
-/* 관리자 허브(moontr.site/admin)에서 #admin 으로 들어오면 대시보드(로그인 전이면 로그인 창)를 한 번 엽니다 */
-let adminHashDone = location.hash !== "#admin";
+/* 관리자 허브(moontr.site/admin)에서 #admin 으로 들어오면 대시보드(로그인 전이면 로그인 창)를 한 번 엽니다.
+   허브의 알림 단추로 오면 #admin?tab=guest 처럼 열 탭이 붙어 온다 */
+const adminHash = location.hash.match(/^#admin(?:\?tab=([\w-]+))?$/);
+if(adminHash?.[1] && document.querySelector(`[data-panel="${adminHash[1]}"]`)) state.tab = adminHash[1];
+let adminHashDone = !adminHash;
 api.onAuth(on => {
   setAdmin(on);
   if(!adminHashDone){ adminHashDone = true; $("#adminFab").click(); }
 });
 if(!state.unsubGuest) watchGuests();
-api.watchGallery(list => { state.photos = list; renderGallery(); renderGalleryAdmin(); });
+api.watchGallery(list => { state.photos = list; state.pLoaded = true; renderGallery(); renderGalleryAdmin(); refreshLb(); cleanReports(); });
+api.watchHearts(o => { state.hearts = o; renderGuest(); renderGallery(); renderGuestAdmin(); renderGalleryAdmin(); refreshLb(); });
 api.watchViews(o => { state.views = o; renderGallery(); renderGalleryAdmin(); });
 track.start();
 /* 첫 화면 방문자 수: 한 기기는 하루에 한 번만 센다 (관리자 기기는 세지 않음) */
@@ -2826,13 +2985,15 @@ $("#gbForm").addEventListener("submit", async e => {
   e.preventDefault();
   const name = $("#gbName").value.trim().slice(0, 20), msg = $("#gbMsg").value.trim().slice(0, 300);
   if(!name || !msg){ toast("이름(또는 기수)과 메시지를 모두 적어 주세요"); return; }
+  const pin = $("#gbPin").value.trim();
+  if(pin && !/^\d{4}$/.test(pin)){ toast("비밀번호는 숫자 4자리로 적어 주세요 (안 적어도 됩니다)"); return; }
   const last = Number(lsGet("jinsun50-gb-last")) || 0;
   if(Date.now() - last < 60000){ toast("잠시 후 다시 남겨 주세요 (1분에 한 번)"); return; }
   try{
-    await api.addGuest(name, msg);
+    await api.addGuest(name, msg, pin);
     lsSet("jinsun50-gb-last", String(Date.now()));
     e.target.reset(); $("#gbLen").textContent = "0 / 300";
-    toast("고맙습니다! 축하 메시지가 게시되었습니다");
+    toast(pin ? "고맙습니다! 게시되었습니다. 지울 때는 글 아래 '지우기'와 비밀번호를 쓰세요" : "고맙습니다! 축하 메시지가 게시되었습니다");
   }catch(err){ toast("남기지 못했습니다 (" + (err.code || err.message) + ")"); }
 });
 $("#gbMore").addEventListener("click", () => { state.gbShow += 12; renderGuest(); });
@@ -2850,7 +3011,7 @@ $("#gbAdmin").addEventListener("click", async e => {
   try{
     if(act === "show"){ await api.setGuest(id, {approved: true}); toast("첫 화면에 게시했습니다"); }
     if(act === "hide"){ await api.setGuest(id, {approved: false}); toast("첫 화면에서 내렸습니다"); }
-    if(act === "del"){ if(!confirm("이 글을 삭제할까요?")) return; await api.removeGuest(id); toast("삭제했습니다"); }
+    if(act === "del"){ if(!confirm("이 글을 삭제할까요?")) return; await api.removeGuest(id, repsOf("g_" + id).map(r => r.id)); toast("삭제했습니다"); }
   }catch(err){ toast("처리하지 못했습니다 (" + (err.code || err.message) + ")"); }
 });
 
@@ -2903,7 +3064,7 @@ $("#galAdmin").addEventListener("click", async e => {
       await api.setPhoto(id, readPhotoFields(card));
       toast("저장했습니다");
     }
-    if(b.dataset.ga === "del"){ if(!confirm("이 사진을 삭제할까요?")) return; await api.removePhoto(id); state.photoCache.delete(id); toast("삭제했습니다"); }
+    if(b.dataset.ga === "del"){ if(!confirm("이 사진을 삭제할까요?")) return; await api.removePhoto(id, repsOf("p_" + id).map(r => r.id)); state.photoCache.delete(id); toast("삭제했습니다"); }
   }catch(err){ toast("처리하지 못했습니다 (" + (err.code || err.message) + ")"); }
 });
 
@@ -2973,8 +3134,10 @@ $("#subForm").addEventListener("submit", async e => {
   if(!$("#subAgree").checked){ toast("게시 동의에 체크해 주세요"); return; }
   const wait = SUB_WAIT - (Date.now() - (Number(lsGet("jinsun50-sub-last")) || 0));
   if(wait > 0){ toast(`잠시 후 다시 보내 주세요 (${Math.ceil(wait / 1000)}초 뒤)`); return; }
+  const pin = $("#subPin").value.trim();
+  if(pin && !/^\d{4}$/.test(pin)){ toast("비밀번호는 숫자 4자리로 적어 주세요 (안 적어도 됩니다)"); return; }
   const meta = {year: normYear($("#subYear").value), caption: $("#subCaption").value.trim().slice(0, 60),
-                memo: $("#subMemo").value.trim().slice(0, 200), by: $("#subBy").value.trim().slice(0, 20)};
+                memo: $("#subMemo").value.trim().slice(0, 200), by: $("#subBy").value.trim().slice(0, 20), seen: false};
   const btn = e.target.querySelector('[type="submit"]'); btn.disabled = true;
   const todo = [...subPicked], failed = [];
   let err = null;
@@ -2982,7 +3145,7 @@ $("#subForm").addEventListener("submit", async e => {
     btn.textContent = `보내는 중… (${i + 1} / ${todo.length})`;
     try{
       const [thumb, full] = await Promise.all([shrinkImage(f, 560, .72, 150000), shrinkImage(f, 1800, .85, 880000)]);
-      await api.addPhoto({thumb, ...meta}, full);   // 바로 갤러리에 싣는다
+      await api.addPhoto({thumb, ...meta}, full, pin);   // 바로 갤러리에 싣는다
     }catch(x){ failed.push(f); err = x; }
   }
   btn.disabled = false; btn.textContent = "제보하기";
@@ -3008,6 +3171,63 @@ $("#subAdmin").addEventListener("click", async e => {
       await api.rejectSubmission(s.id); toast("제보 사진을 지웠습니다");
     }
   }catch(err){ b.disabled = false; toast("처리하지 못했습니다 (" + (err.code || err.message) + ")"); }
+});
+
+/* 하트 · 신고 · 쓴 사람이 지우기 (방명록 카드 · 사진 크게 보기), 관리자의 '문제없음' */
+function refreshLb(){
+  if(!$("#photoDialog").open) return;
+  const p = sortedPhotos()[state.lbIndex];
+  if(p) lbCaption(p); else $("#photoDialog").close();
+}
+async function toggleHeart(key){
+  const on = myHearts.has(key);
+  on ? myHearts.delete(key) : myHearts.add(key);           // 화면부터 바로 바꾸고
+  lsSaveSet(HEART_LS, myHearts);
+  state.hearts[key] = Math.max(0, (state.hearts[key] || 0) + (on ? -1 : 1));
+  renderGuest(); renderGallery(); refreshLb();
+  try{ await api.heart(key, on ? -1 : 1); }
+  catch(err){                                              // 못 저장했으면 되돌린다
+    on ? myHearts.add(key) : myHearts.delete(key); lsSaveSet(HEART_LS, myHearts);
+    state.hearts[key] = Math.max(0, (state.hearts[key] || 0) + (on ? 1 : -1));
+    renderGuest(); renderGallery(); refreshLb();
+    toast("하트를 저장하지 못했습니다 (" + (err.code || err.message) + ")");
+  }
+}
+async function sendReport(key){
+  const done = lsSetOf(REPORT_LS);
+  if(done.has(key)){ toast("이미 신고하셨습니다. 관리자가 확인하고 있습니다"); return; }
+  const what = key[0] === "g" ? "글" : "사진";
+  const why = prompt(`이 ${what}을 신고하는 까닭을 짧게 적어 주세요 (선택, 100자 이내)\n예: 개인정보가 보여요 · 광고예요 · 제 사진이에요`, "");
+  if(why === null) return;
+  try{
+    await api.report(key, why.trim().slice(0, 100));
+    done.add(key); lsSaveSet(REPORT_LS, done);
+    toast("신고했습니다. 관리자가 확인 후 처리합니다");
+  }catch(err){ toast("신고하지 못했습니다 (" + (err.code || err.message) + ")"); }
+}
+async function selfDelete(key){
+  const kind = key[0], id = key.slice(2), what = kind === "g" ? "글" : "사진";
+  const pin = prompt(`${what}을 올릴 때 정한 비밀번호 숫자 4자리를 적어 주세요`, "");
+  if(pin === null) return;
+  if(!/^\d{4}$/.test(pin.trim())){ toast("비밀번호 숫자 4자리를 적어 주세요"); return; }
+  if(!confirm(`이 ${what}을 지울까요? 지우면 되돌릴 수 없습니다.`)) return;
+  try{
+    await api.selfRemove(kind, id, pin.trim());
+    state.photoCache.delete(id);
+    toast(`${what}을 지웠습니다`);
+  }catch(err){
+    console.warn("지우기", err.code || err.message);
+    toast(`지우지 못했습니다. 비밀번호를 확인해 주세요. 비밀번호 없이 올린 ${what}은 문의처(아래쪽 메일)로 알려 주시면 지워 드립니다`);
+  }
+}
+document.addEventListener("click", e => {
+  const h = e.target.closest("[data-heart]"); if(h){ toggleHeart(h.dataset.heart); return; }
+  const r = e.target.closest("[data-report]"); if(r){ sendReport(r.dataset.report); return; }
+  const d = e.target.closest("[data-selfdel]"); if(d){ selfDelete(d.dataset.selfdel); return; }
+  const c = e.target.closest("[data-repclear]"); if(c && state.isAdmin){
+    const ids = repsOf(c.dataset.repclear).map(x => x.id);
+    api.clearReports(ids).then(() => toast("신고를 지웠습니다 (글 · 사진은 그대로)")).catch(err => toast("처리하지 못했습니다 (" + (err.code || err.message) + ")"));
+  }
 });
 
 /* 카카오톡 공유: 카카오 개발자 JavaScript 키를 넣으면 버튼을 누를 때 바로 카카오톡 공유 창이 열린다.
