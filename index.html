@@ -904,6 +904,8 @@ html.in-hub .ka-hub{display:none !important}
 .pill{padding:1px 8px;border-radius:999px;font-size:.72rem;font-weight:700}
 .pill.wait{background:#FFF1C2;color:#7A5A00}
 .pill.on{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.pill.new{background:#FDE2E2;color:#B42318}
+.gala.new{border-color:#E5484D;box-shadow:0 0 0 2px color-mix(in srgb,#E5484D 25%,transparent)}
 .gal-up{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 .gal-up svg{width:16px;height:16px}
 .gala-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
@@ -1274,9 +1276,9 @@ dialog.wide{width:min(1100px,calc(100% - 24px))}
     <!-- 방명록 -->
     <section data-panel="guest" role="tabpanel" hidden>
       <div class="dash-head">
-        <div><h2>방명록</h2><p class="note">방문자가 남긴 글은 '게시'를 눌러야 첫 화면에 보입니다.</p></div>
+        <div><h2>방명록</h2><p class="note">방문자가 남긴 글은 바로 첫 화면에 실립니다. 알맞지 않은 글은 '내리기'나 '삭제'를 누르세요. 마지막으로 본 뒤 새로 올라온 글에는 '새 글' 표시가 붙습니다.</p></div>
         <div class="seg" id="gbFilter" role="group" aria-label="보기">
-          <button data-f="wait" aria-pressed="true">승인 대기</button><button data-f="on" aria-pressed="false">게시 중</button><button data-f="all" aria-pressed="false">전체</button>
+          <button data-f="all" aria-pressed="true">전체</button><button data-f="on" aria-pressed="false">게시 중</button><button data-f="wait" aria-pressed="false">내린 글</button>
         </div>
       </div>
       <div class="gba-list" id="gbAdmin"></div>
@@ -1285,7 +1287,7 @@ dialog.wide{width:min(1100px,calc(100% - 24px))}
     <!-- 갤러리 -->
     <section data-panel="gallery" role="tabpanel" hidden>
       <div class="dash-head">
-        <div><h2>갤러리</h2><p class="note">사진은 올릴 때 자동으로 알맞은 크기로 줄여 저장합니다. 연도·제목·메모를 적고 저장하세요.</p></div>
+        <div><h2>갤러리</h2><p class="note">사진은 올릴 때 자동으로 알맞은 크기로 줄여 저장합니다. 연도·제목·메모를 적고 저장하세요. 방문자가 제보한 사진도 바로 실리며, 마지막으로 본 뒤 새로 올라온 사진은 빨간 테두리로 보입니다. 알맞지 않은 사진은 '삭제'를 누르세요.</p></div>
         <label class="btn btn-primary gal-up">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
           사진 올리기<input type="file" id="galFile" accept="image/*" multiple hidden>
@@ -1296,7 +1298,7 @@ dialog.wide{width:min(1100px,calc(100% - 24px))}
         <span>사진 파일을 끌어다 놓아도 바로 올라갑니다</span>
       </div>
       <div class="sub-wait" id="subWait" hidden>
-        <h3 class="sub-wait-title">제보 대기 <span class="tab-badge" id="subCount"></span></h3>
+        <h3 class="sub-wait-title">예전 제보 대기 (바로 게시로 바꾸기 전에 들어온 사진) <span class="tab-badge" id="subCount"></span></h3>
         <div class="gala-grid" id="subAdmin"></div>
       </div>
       <h3 class="sub-wait-title">갤러리에 실린 사진</h3>
@@ -1458,7 +1460,7 @@ dialog.wide{width:min(1100px,calc(100% - 24px))}
     <label class="fld">메모 (선택)<textarea id="subMemo" maxlength="200" placeholder="예: 운동장에서 반 친구들과 찍은 사진입니다"></textarea></label>
     <label class="fld">보내는 분 (선택)<input id="subBy" maxlength="20" placeholder="예: 9기 김진선"></label>
     <label class="chk sub-agree"><input type="checkbox" id="subAgree"> 제가 찍었거나 게시해도 되는 사진이며, 사진에 나온 분들의 동의를 받아 누리집 게시에 동의합니다.</label>
-    <p class="sub-help">관리자 확인 후 갤러리에 실립니다. 이름표·연락처 등 개인정보가 보이는 사진은 싣지 않습니다.</p>
+    <p class="sub-help">보내면 바로 갤러리에 실립니다. 이름표·연락처 등 개인정보가 보이는 사진은 올리지 말아 주세요. 알맞지 않은 사진은 관리자가 내릴 수 있습니다.</p>
     <button class="btn btn-primary" type="submit" style="width:100%">제보하기</button>
   </form>
 </dialog>
@@ -1485,8 +1487,8 @@ dialog.wide{width:min(1100px,calc(100% - 24px))}
       <ul>
         <li>방문 기록: 누리집 이용 통계를 내어 화면과 안내를 고치는 데 씁니다.</li>
         <li>후원자 정보: 후원금 현황 게시, 감사 인사, 기념 사업 기록 보존에 씁니다.</li>
-        <li>방명록: 관리자 확인 후 누리집에 축하 메시지를 게시합니다. 적은 이름은 그대로 공개되므로 연락처 등은 적지 마세요.</li>
-        <li>사진 제보: 관리자 확인 후 추억 갤러리에 게시합니다. 게시하지 않기로 한 사진은 바로 지웁니다.</li>
+        <li>방명록: 남긴 축하 메시지는 바로 누리집에 게시됩니다. 적은 이름은 그대로 공개되므로 연락처 등은 적지 마세요.</li>
+        <li>사진 제보: 보낸 사진은 바로 추억 갤러리에 게시됩니다. 관리자가 알맞지 않다고 본 사진은 바로 지웁니다.</li>
         <li>역대 교장·이사장: 학교의 역사를 기록하고 알리는 데 씁니다.</li>
       </ul>
       <h4>3. 후원자 이름의 공개 범위</h4>
@@ -1496,7 +1498,7 @@ dialog.wide{width:min(1100px,calc(100% - 24px))}
         <li>방문 기록: 수집한 날부터 1년이 지나거나 기념 사업이 끝나면 지체 없이 지웁니다.</li>
         <li>후원자 정보: 개교 50주년 기념 사업이 끝날 때까지 보관하고, 이후에는 학교 기록물 관리 규정에 따릅니다.</li>
         <li>방명록: 기념 사업이 끝날 때까지 보관하며, 작성자가 삭제를 요청하면 바로 지웁니다.</li>
-        <li>사진 제보: 게시한 사진은 기념 사업이 끝날 때까지 보관하고 학교 기록물로 넘길 수 있습니다. 게시하지 않은 사진과 게시 중단을 요청받은 사진은 바로 지웁니다.</li>
+        <li>사진 제보: 게시한 사진은 기념 사업이 끝날 때까지 보관하고 학교 기록물로 넘길 수 있습니다. 관리자가 내리기로 한 사진과 게시 중단을 요청받은 사진은 바로 지웁니다.</li>
       </ul>
       <h4>5. 제3자 제공</h4>
       <p>이용자의 개인정보를 다른 곳에 제공하지 않습니다. 법령에 따라 요청받은 경우는 예외로 합니다.</p>
@@ -1539,11 +1541,11 @@ dialog.wide{width:min(1100px,calc(100% - 24px))}
       </ul>
       <h4>제6조 (방명록과 사진)</h4>
       <ul>
-        <li>방명록 글은 관리자가 확인한 뒤 게시합니다. 비방·광고·개인정보가 담긴 글은 게시하지 않거나 지울 수 있습니다.</li>
+        <li>방명록 글은 남기는 즉시 게시됩니다. 비방·광고·개인정보가 담긴 글은 관리자가 내리거나 지울 수 있습니다.</li>
         <li>갤러리 사진에 본인이 나와 내리기를 원하면 문의처로 알려 주세요. 확인 후 바로 내립니다.</li>
         <li>사진을 제보하는 분은 본인이 찍었거나 게시해도 되는 사진만 보내야 하며, 사진에 나온 분들의 동의를 받아야 합니다. 이를 어겨 생기는 문제의 책임은 제보한 분에게 있습니다.</li>
         <li>제보한 사진은 누리집과 학교의 개교 50주년 기념 자료(책자·전시 등)에 비영리로 쓸 수 있으며, 제보한 분이 요청하면 바로 내립니다.</li>
-        <li>관리자는 게시에 알맞지 않은 사진(개인정보 노출, 저작권 침해 우려 등)을 싣지 않을 수 있습니다.</li>
+        <li>관리자는 게시에 알맞지 않은 사진(개인정보 노출, 저작권 침해 우려 등)을 알리지 않고 내리거나 지울 수 있습니다.</li>
       </ul>
       <h4>제7조 (저작권)</h4>
       <p>누리집에 실린 글과 자료의 저작권은 진선여자고등학교에 있습니다. "언론 속 진선"의 기사는 각 언론사에 저작권이 있으며, 제목과 짧은 소개만 싣고 원문 링크로 안내합니다.</p>
@@ -1851,10 +1853,10 @@ async function firebaseApi(){
     watchMenus: cb => fs.onSnapshot(col("menus"), s => { const o={}; s.forEach(d => o[d.id] = d.data().body || ""); cb(o); }, fail),
     watchDonations: cb => fs.onSnapshot(fs.query(col("donations"), fs.orderBy("createdAtMs","asc")), s => cb(s.docs.map(d => ({id:d.id, ...d.data()}))), fail),
     watchSettings: cb => fs.onSnapshot(ref("settings","app"), s => cb(s.exists() ? s.data() : null), fail),
-    /* 방명록: 방문자는 승인된 글만, 관리자는 전부 */
+    /* 방명록: 남기면 바로 게시(approved: true). 방문자는 게시 중인 글만, 관리자는 내린 글까지 전부 */
     watchGuestbook: (all, cb) => fs.onSnapshot(all ? col("guestbook") : fs.query(col("guestbook"), fs.where("approved", "==", true)),
       s => cb(s.docs.map(d => ({id:d.id, ...d.data()}))), e => console.warn("방명록", e.code)),
-    addGuest: (name, msg) => fs.addDoc(col("guestbook"), {name, msg, createdAtMs: Date.now(), approved: false}),
+    addGuest: (name, msg) => fs.addDoc(col("guestbook"), {name, msg, createdAtMs: Date.now(), approved: true}),
     setGuest: (id, o) => fs.updateDoc(ref("guestbook", id), o),
     removeGuest: id => fs.deleteDoc(ref("guestbook", id)),
     /* 갤러리: 목록에는 작은 사진만, 큰 사진은 누를 때 따로 불러온다 */
@@ -1871,7 +1873,8 @@ async function firebaseApi(){
     /* 실패하면(예: 규칙 게시 전) 30초 뒤 다시 듣기 */
     watchViews: function w(cb){ fs.onSnapshot(col("gallery_views"), s => { const o = {}; s.forEach(d => o[d.id] = d.data().n || 0); cb(o); }, e => { console.warn("조회수", e.code); setTimeout(() => w(cb), 30000); }); },
     addView: id => fs.setDoc(ref("gallery_views", id), {n: fs.increment(1)}, {merge:true}),
-    /* 사진 제보: 방문자가 올리고, 관리자만 보고 게시·삭제 */
+    /* 예전 사진 제보 대기함: 지금은 방문자 사진이 addPhoto로 바로 갤러리에 실린다.
+       바로 게시로 바꾸기 전에 들어와 남아 있는 제보만 관리자가 게시·삭제한다 */
     watchSubmissions: cb => fs.onSnapshot(col("submissions"), s => cb(s.docs.map(d => ({id:d.id, ...d.data()}))), e => console.warn("제보", e.code)),
     addSubmission: async (meta, data) => {
       const r = fs.doc(col("submissions")), b = fs.writeBatch(db);
@@ -1966,7 +1969,7 @@ function demoApi(){
     watchDonations: cb => { L.d.push(cb); cb([...dons]); },
     watchSettings: cb => { L.s.push(cb); cb({...settings}); },
     watchGuestbook: (all, cb) => { const f = () => cb(guests.filter(g => all || g.approved)); L.g.push(f); f(); return () => { L.g = L.g.filter(x => x !== f); }; },
-    addGuest: async (name, msg) => { guests.push({id:"g" + Date.now(), name, msg, createdAtMs: Date.now(), approved: false}); emit(); },
+    addGuest: async (name, msg) => { guests.push({id:"g" + Date.now(), name, msg, createdAtMs: Date.now(), approved: true}); emit(); },
     setGuest: async (id, o) => { guests = guests.map(g => g.id === id ? {...g, ...o} : g); emit(); },
     removeGuest: async id => { guests = guests.filter(g => g.id !== id); emit(); },
     watchGallery: cb => { L.ph.push(cb); cb([...photos]); },
@@ -2007,7 +2010,7 @@ function demoApi(){
 const state = {menus:{}, donations:[], sort:"reg", page:0, pages:1, paused:false, isAdmin:false, openId:null, defaults:null,
   priv:{}, unsubPriv:null, mgrKey:"no", mgrDir:"asc", editId:null, search:"", sel:new Set(),
   view:"site", tab:"stats", period:"7", visits:[], account:null, meId:null, meDirty:false,
-  guests:[], gbShow:12, gbFilter:"wait", unsubGuest:null, photos:[], lbIndex:0, photoCache:new Map(), tlAll:true, subs:[], unsubSub:null, galShow:24, galSort:"new", views:{}};
+  guests:[], gbShow:12, gbFilter:"all", seenShow:{}, unsubGuest:null, photos:[], lbIndex:0, photoCache:new Map(), tlAll:true, subs:[], unsubSub:null, galShow:24, galSort:"new", views:{}};
 
 /* 첫 화면에서 숨길 사업: 관리자 > 기념 사업에서 켜고 끕니다 (settings/app 의 hiddenMenus).
    아직 한 번도 정하지 않았으면 해외연수만 숨깁니다. 숨기면 뒤 번호가 앞으로 당겨집니다. */
@@ -2157,9 +2160,25 @@ function openTab(t){
   if(t === "account") fillAccountForm();
   if(t === "menus") renderMenuEditor();
   if(t === "settings") fillSettings();
+  if(t === "guest" || t === "gallery"){ state.seenShow[t] = seenAt(t); markSeen(t); }   // 이번에 보는 동안은 지난번 본 뒤 올라온 것에 '새' 표시
   if(t === "guest") renderGuestAdmin();
   if(t === "gallery"){ renderGalleryAdmin(); renderSubAdmin(); }
 }
+/* 관리자가 방명록·갤러리 탭을 마지막으로 본 시각 (이 기기 기준). 처음이면 지금으로 정해 예전 글이 모두 '새 글'로 뜨지 않게 한다 */
+function seenKey(t){ return t === "guest" ? "jinsun50-seen-gb" : "jinsun50-seen-gal"; }
+function seenAt(t){
+  let v = Number(lsGet(seenKey(t))) || 0;
+  if(!v){ v = Date.now(); lsSet(seenKey(t), String(v)); }
+  return v;
+}
+function markSeen(t){ lsSet(seenKey(t), String(Date.now())); }
+/* 탭 단추의 빨간 숫자: 마지막으로 본 뒤 새로 올라온 개수. 그 탭을 보고 있으면 0 */
+function newCount(t, list){
+  if(state.view === "dash" && state.tab === t){ markSeen(t); return 0; }
+  const s = seenAt(t);
+  return list.filter(x => (x.createdAtMs || 0) > s).length;
+}
+function isNew(t, x){ return (x.createdAtMs || 0) > (state.seenShow[t] || Infinity); }
 
 /* ─── 접속 현황 ─── */
 async function loadStats(){
@@ -2436,8 +2455,7 @@ function watchSubs(on){
 }
 function renderSubAdmin(){
   const n = state.subs.length;
-  $("#subBadge").hidden = !state.isAdmin || !n;
-  $("#subBadge").textContent = n;
+  galBadge();
   $("#subWait").hidden = !n;
   $("#subCount").textContent = n;
   if(state.view !== "dash" || state.tab !== "gallery") return;
@@ -2500,20 +2518,20 @@ function renderGuest(){
     : `<li class="lite-empty"><button class="lite-empty-ph" type="button" data-open="gbw"><i class="lite-ic">${svgI('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>')}</i><b>첫 번째 축하를 기다립니다</b><span>진선의 50번째 생일에 한마디 남겨 주세요</span></button></li>`;
 }
 function renderGuestAdmin(){
-  const wait = state.guests.filter(g => !g.approved).length;
-  $("#gbBadge").hidden = !state.isAdmin || !wait;
-  $("#gbBadge").textContent = wait;
+  const fresh = state.isAdmin ? newCount("guest", state.guests) : 0;
+  $("#gbBadge").hidden = !fresh;
+  $("#gbBadge").textContent = fresh;
   if(state.view !== "dash" || state.tab !== "guest") return;
   const f = state.gbFilter;
   const list = state.guests.filter(g => f === "all" || (f === "wait" ? !g.approved : g.approved)).sort((a, b) => b.createdAtMs - a.createdAtMs);
   $("#gbAdmin").innerHTML = list.length ? list.map(g => `<div class="gba ${g.approved ? "on" : "wait"}" data-id="${g.id}">
-      <div class="gba-meta"><b>${esc(g.name)}</b><span>${fmtTime(g.createdAtMs)}</span><span class="pill ${g.approved ? "on" : "wait"}">${g.approved ? "게시 중" : "승인 대기"}</span></div>
+      <div class="gba-meta"><b>${esc(g.name)}</b><span>${fmtTime(g.createdAtMs)}</span>${isNew("guest", g) ? `<span class="pill new">새 글</span>` : ""}<span class="pill ${g.approved ? "on" : "wait"}">${g.approved ? "게시 중" : "내린 글"}</span></div>
       <div class="gba-msg">${esc(g.msg)}</div>
       <div class="gba-acts">
         ${g.approved ? `<button class="btn btn-sm" data-gb="hide">내리기</button>` : `<button class="btn btn-sm btn-primary" data-gb="show">게시</button>`}
         <button class="btn btn-sm" data-gb="del">삭제</button>
       </div>
-    </div>`).join("") : `<p class="dash-empty">${f === "wait" ? "승인을 기다리는 글이 없습니다." : "글이 없습니다."}</p>`;
+    </div>`).join("") : `<p class="dash-empty">${f === "wait" ? "내린 글이 없습니다." : "글이 없습니다."}</p>`;
 }
 
 /* ═════════ 5-3. 추억 갤러리 ═════════ */
@@ -2578,11 +2596,19 @@ async function openPhoto(i){
   if(!big){ try{ big = await api.getPhoto(p.id); if(big) state.photoCache.set(p.id, big); }catch{} }
   if(big && sortedPhotos()[state.lbIndex]?.id === p.id) $("#lbImg").src = big;
 }
+/* 갤러리 탭 단추의 빨간 숫자: 새로 올라온 사진 + 예전 제보 대기 */
+function galBadge(){
+  const n = state.isAdmin ? newCount("gallery", state.photos) + state.subs.length : 0;
+  $("#subBadge").hidden = !n;
+  $("#subBadge").textContent = n;
+}
 function renderGalleryAdmin(){
+  galBadge();
   if(state.view !== "dash" || state.tab !== "gallery") return;
-  const list = [...state.photos].sort(byReg);
-  $("#galAdmin").innerHTML = list.length ? list.map(p => `<div class="gala" data-id="${p.id}">
+  const list = [...state.photos].sort(byReg).reverse();   // 관리 화면은 새로 올라온 사진부터
+  $("#galAdmin").innerHTML = list.length ? list.map(p => `<div class="gala${isNew("gallery", p) ? " new" : ""}" data-id="${p.id}">
       <img src="${p.thumb}" alt="">
+      <span class="by">${isNew("gallery", p) ? `<span class="pill new">새 사진</span> ` : ""}${p.by ? "제보 " + esc(p.by) : "제보자 미기재 또는 관리자"} · ${fmtTime(p.createdAtMs)}</span>
       <small class="gala-views">👁 조회 ${viewsOf(p).toLocaleString("ko-KR")}회</small>
       ${photoFields(p)}
       <div class="gala-acts"><button class="btn btn-sm btn-primary" data-ga="save">저장</button><button class="btn btn-sm" data-ga="del">삭제</button></div>
@@ -2806,7 +2832,7 @@ $("#gbForm").addEventListener("submit", async e => {
     await api.addGuest(name, msg);
     lsSet("jinsun50-gb-last", String(Date.now()));
     e.target.reset(); $("#gbLen").textContent = "0 / 300";
-    toast("고맙습니다! 관리자 확인 후 게시됩니다");
+    toast("고맙습니다! 축하 메시지가 게시되었습니다");
   }catch(err){ toast("남기지 못했습니다 (" + (err.code || err.message) + ")"); }
 });
 $("#gbMore").addEventListener("click", () => { state.gbShow += 12; renderGuest(); });
@@ -2956,7 +2982,7 @@ $("#subForm").addEventListener("submit", async e => {
     btn.textContent = `보내는 중… (${i + 1} / ${todo.length})`;
     try{
       const [thumb, full] = await Promise.all([shrinkImage(f, 560, .72, 150000), shrinkImage(f, 1800, .85, 880000)]);
-      await api.addSubmission({thumb, ...meta}, full);
+      await api.addPhoto({thumb, ...meta}, full);   // 바로 갤러리에 싣는다
     }catch(x){ failed.push(f); err = x; }
   }
   btn.disabled = false; btn.textContent = "제보하기";
@@ -2966,7 +2992,7 @@ $("#subForm").addEventListener("submit", async e => {
   if(!failed.length){
     e.target.reset();
     $("#submitDialog").close();
-    toast(`소중한 사진 ${sent}장 고맙습니다! 관리자 확인 후 갤러리에 실립니다`);
+    toast(`소중한 사진 ${sent}장 고맙습니다! 추억 갤러리에 실렸습니다`);
   }else toast(`${sent}장은 보냈고 ${failed.length}장은 보내지 못했습니다 (${err?.code || "JPG·PNG 사진인지 확인해 주세요"}). 남은 사진은 다시 보내 주세요`);
 });
 $("#subAdmin").addEventListener("click", async e => {
