@@ -10,7 +10,7 @@
 - 관리자 화면은 **Firebase 이메일 로그인**으로 들어갑니다.
   - 계정: `anstjsdud@sen.go.kr` (센메일), 비밀번호는 숫자 6자리 — 비밀번호는 코드에 적지 않습니다.
 - 앱별 암호나 해시 암호를 **새로 만들지 않습니다.**
-- `#admin`으로 들어오면 관리자 대시보드(로그인 전이면 로그인 창)를 바로 엽니다. 이 동작을 지우지 않습니다 — moontr.site/admin 관리자 허브가 이 주소로 연결합니다.
+- `#admin`으로 들어오면 관리자 대시보드(로그인 전이면 로그인 창)를 바로 엽니다. 이 동작을 지우지 않습니다 — `admin/index.html` · `gt/admin/index.html`(jinseon50th.com/admin · /gt/admin, 2026-11-28)이 이 주소로 넘겨 주고, moontr.site/admin 관리자 허브도 이 /admin 주소로 연결합니다.
 - 새 앱(폴더)을 추가하면 **moontr 저장소**의 `admin/index.html` `GROUPS`에도 한 줄 추가합니다 (`login: 'pw'`).
 
 ## Firebase
