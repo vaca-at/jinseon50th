@@ -1,0 +1,598 @@
+// 해외연수 새 화면 (2026-12-10~) — index.html 에서 옮겨 온 코드. 위 큰 스크립트의 settings · categories · items 등을 그대로 써요
+// ───────── 2026-12-10 새 첫 화면 (g2) ─────────
+// 위 큰 스크립트의 settings · categories · items · sortSchedule 을 그대로 읽어요 (관리자가 일정을 고치면 저절로 바뀌어요)
+// 4일 요약: 아래 G2_DAY 에 날짜별 이름 · 핵심이 있으면 그걸, 없으면 일정에서 시간 있는 일 · 들르는 곳을 골라요
+(function () {
+  const $ = function (id) { return document.getElementById(id); };
+  const esc = function (s) { return escapeHtml(String(s == null ? '' : s)); };
+  const G2_DAY = {
+    '2027-02-20': { h: '나가사키 · 사세보', st: ['나가사키공항', '하우스텐보스'], key: [['06:00', '인천공항 집결'], ['09:30', '나가사키 도착'], ['', '하우스텐보스'], ['', '전체 만찬']] },
+    '2027-02-21': { h: '야나가와 · 후쿠오카', st: ['야나가와', '모모치해변'], key: [['', '야나가와 뱃놀이'], ['', '모모치해변'], ['', '라라포트']] },
+    '2027-02-22': { h: '후쿠오카 자유 일정', st: ['후쿠오카'], key: [['', '하루 종일 자유일정'], ['', '저녁식사']] },
+    '2027-02-23': { h: '다자이후 · 귀국', st: ['다자이후', '후쿠오카공항'], key: [['', '다자이후 텐만구'], ['', '캐널시티'], ['21:05', '후쿠오카 출발']] }
+  };
+  const CODE = [[/인천/, 'ICN', '인천'], [/나가사키/, 'NGS', '나가사키'], [/후쿠오카/, 'FUK', '후쿠오카'], [/김포/, 'GMP', '김포']];
+  const code = function (p) { const c = CODE.find(function (x) { return x[0].test(p || ''); }); return c ? [c[1], c[2]] : ['···', p || '']; };
+  const PLANE = '<path d="M-11-1.6H5.5Q10-1.6 11.5 0 10 1.6 5.5 1.6H-11ZM-1-1.6-6-10H-2.6L4-1.6ZM-1 1.6-6 10H-2.6L4 1.6ZM-11-1.6-13.5-6H-11L-7.5-1.6ZM-11 1.6-13.5 6H-11L-7.5 1.6Z"/>';
+  // 비행기: 길(path)을 따라 왼쪽 → 오른쪽으로 날아가기를 되풀이 (2026-12-10 문쌤). CSS 움직임 대신 스크립트로 움직여서 '동작 줄이기' 설정이어도 날아가요
+  const fly = function (p, dur, delay) { return '<path d="' + p + '" fill="none" stroke="none"/><g class="g2-plane" fill="currentColor" data-dur="' + dur + '" data-delay="' + delay + '" opacity="0">' + PLANE + '</g>'; };
+  (function tick(now) {
+    document.querySelectorAll('#g2 .g2-plane').forEach(function (g) {
+      const path = g.previousElementSibling; if (!path || !path.getTotalLength) return; const L = path.getTotalLength(); if (!L) return;
+      const dur = +g.dataset.dur, t = now / 1000 - (+g.dataset.delay); if (t < 0) return;
+      const k = (t % dur) / dur, a = path.getPointAtLength(k * L), b = path.getPointAtLength(Math.min(L, k * L + 1)), c = path.getPointAtLength(Math.max(0, k * L - 1));
+      const ang = Math.atan2(b.y - c.y, b.x - c.x) * 180 / Math.PI;
+      g.setAttribute('transform', 'translate(' + a.x.toFixed(1) + ' ' + a.y.toFixed(1) + ') rotate(' + ang.toFixed(1) + ')');
+      g.setAttribute('opacity', k < .08 ? (k / .08).toFixed(2) : k > .9 ? ((1 - k) / .1).toFixed(2) : 1);
+    });
+    requestAnimationFrame(tick);
+  })(performance.now());
+  const DOW = ['일', '월', '화', '수', '목', '금', '토'];
+  const md = function (s) { const d = parseISODate(s); return d ? (d.getMonth() + 1) + '. ' + d.getDate() : s; };
+  const dw = function (s) { const d = parseISODate(s); return d ? DOW[d.getDay()] : ''; };
+  const F = function (it, c) { return it ? fieldOf(it, c).trim() : ''; };
+
+  // 일정 카테고리에서 날짜별로 묶기
+  function days() {
+    const cat = categories.find(function (c) { return c.show !== false && catType(c) === 'schedule'; }); if (!cat) return [];
+    const by = {}; sortSchedule(itemsOf(cat.id)).forEach(function (it) { const d = F(it, '날짜'); if (!d) return; (by[d] = by[d] || []).push(it); });
+    return Object.keys(by).sort().map(function (d) { return { d: d, list: by[d] }; });
+  }
+  const DULL = /조식|체크아웃|^이동$|식사$|휴식|로 이동/;
+  // AI 가 쓴 날짜별 요약 · 장소 날짜 · 동선 (관리자 [AI로 요약 · 동선 새로 만들기] → gt_settings/ai). 없으면 아래 G2_DAY · 낱말 규칙
+  let AIP = null;
+  db.collection('gt_settings').doc('ai').onSnapshot(function (d) { AIP = d.exists ? d.data() : null; try { last = ''; pageSig = ''; render(); show(); } catch (e) {} }, function () {});
+  function sum(day, i, all) {
+    const a = AIP && (AIP.days || []).find(function (x) { return x.d === day.d; });
+    const o = a ? { h: a.h, st: a.st && a.st.length ? a.st : null, key: (a.key || []).map(function (k) { return [k.t || '', k.x]; }) } : G2_DAY[day.d], last = i === all.length - 1;
+    const inn = day.list.filter(function (it) { return /체크인/.test(F(it, '내용')) && F(it, '장소'); }).map(function (it) { return F(it, '장소'); })[0];
+    const end = last ? day.list.filter(function (it) { return /도착/.test(F(it, '내용')) && F(it, '시간'); }).pop() : null;
+    const key = o ? o.key : day.list.filter(function (it) { return F(it, '시간') || !DULL.test(F(it, '내용')); }).slice(0, 4).map(function (it) { return [F(it, '시간'), F(it, '내용')]; });
+    return { d: day.d, h: o ? o.h : (key[0] ? key[0][1] : ''), st: o && o.st ? o.st : null, key: key, bed: end ? [F(end, '시간') + ' ' + (code(F(end, '장소'))[1] || '') + ' 도착', '도착'] : inn ? [inn, '숙소'] : ['', ''] };
+  }
+  // 탑승권: 첫날 '출발' · '도착', 마지막 날 '출발' · '도착' 일정에서
+  function legs(ds) {
+    if (!ds.length) return null;
+    const pick = function (l, re) { return l.filter(function (it) { return re.test(F(it, '내용')) && F(it, '시간'); }); };
+    const a = ds[0].list, b = ds[ds.length - 1].list;
+    const meet = pick(a, /집결/)[0], o1 = pick(a, /출발/)[0], o2 = pick(a, /도착/)[0], r1 = pick(b, /출발/).pop(), r2 = pick(b, /도착/).pop(), go = pick(b, /공항으로/)[0];
+    return { d1: ds[0].d, d2: ds[ds.length - 1].d, o1: o1, o2: o2, r1: r1, r2: r2, meet: meet, go: go };
+  }
+  function legHTML(el, lbl, from, to, chips, delay) {
+    const A = code(F(from, '장소') || '인천'), B = code(F(to, '장소'));
+    el.innerHTML = '<div class="lbl"><span>' + esc(lbl) + '</span><b>' + esc(dur(F(from, '시간'), F(to, '시간'))) + '</b></div>' +
+      '<div class="c"><b>' + A[0] + '</b><small>' + esc(A[1]) + '</small><div class="tm">' + esc(F(from, '시간')) + '</div></div><div class="g2-sky"></div>' +
+      '<div class="c r"><b>' + B[0] + '</b><small>' + esc(B[1]) + '</small><div class="tm">' + esc(F(to, '시간')) + '</div></div><div class="g2-chips">' + chips + '</div>';
+    const s = el.querySelector('.g2-sky'), w = s.clientWidth, h = s.clientHeight, p = 'M4 ' + (h - 6) + ' Q' + (w / 2) + ' ' + (-h * .6) + ' ' + (w - 4) + ' ' + (h - 6);
+    s.innerHTML = '<svg aria-hidden="true" style="color:var(--ink)"><path d="' + p + '" fill="none" stroke="var(--line)" stroke-width="1.8" stroke-dasharray="3 4"/><circle cx="4" cy="' + (h - 6) + '" r="3.5" fill="var(--accent)"/><circle cx="' + (w - 4) + '" cy="' + (h - 6) + '" r="3.5" fill="none" stroke="var(--accent)" stroke-width="2"/>' + fly(p, 3.6, delay) + '</svg>';
+  }
+  function dur(a, b) { const m = function (t) { const x = /^(\d{1,2}):(\d{2})/.exec(t || ''); return x ? +x[1] * 60 + +x[2] : null; }; const x = m(a), y = m(b); if (x == null || y == null || y <= x) return ''; const d = y - x; return (d >= 60 ? Math.floor(d / 60) + '시간 ' : '') + (d % 60 ? d % 60 + '분' : '').trim(); }
+
+  // 노선: 날짜별 들르는 곳을 왼쪽 → 오른쪽으로. 비행기는 오른쪽으로만
+  function route(S) {
+    const r = $('g2Route'), W = r.clientWidth, H = r.clientHeight; if (!W || !S.length) { r.innerHTML = ''; return; }
+    const col = W / S.length, st = [];
+    S.forEach(function (x, i) { (x.st || x.h.split(/\s*·\s*/).filter(Boolean)).forEach(function (n, k, arr) { st.push([n, col * i + col * (arr.length > 1 ? (k ? .72 : .28) : .5)]); }); });
+    const pts = st.map(function (s, i) { const amp = Math.min(20, H * .2); return [s[1], H / 2 + (i % 2 ? -amp : amp)]; });
+    let d = 'M' + pts[0][0] + ' ' + pts[0][1]; for (let i = 1; i < pts.length; i++) { const p0 = pts[i - 1], p1 = pts[i], mx = (p0[0] + p1[0]) / 2; d += ' C' + mx + ' ' + p0[1] + ' ' + mx + ' ' + p1[1] + ' ' + p1[0] + ' ' + p1[1]; }
+    r.innerHTML = '<svg aria-hidden="true" style="color:var(--ink)"><path d="' + d + '" fill="none" stroke="var(--line)" stroke-width="9" stroke-linecap="round"/><path d="' + d + '" fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round" style="stroke-dasharray:1600;animation:g2draw 2.2s .3s ease-out both"/>' +
+      pts.map(function (p, i) { return '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="5.5" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.6"/><text x="' + p[0] + '" y="' + (i % 2 ? p[1] - 12 : p[1] + 22) + '" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)" style="paint-order:stroke;stroke:var(--surface);stroke-width:4px;font-family:Pretendard,sans-serif">' + esc(st[i][0]) + '</text>'; }).join('') + fly(d, 8, 2.4) + '</svg>';
+  }
+
+  // 에어드롭처럼 퍼지는 숫자 판
+  function orb(el, k, n) {
+    const s = el.querySelector('svg'), W = el.clientWidth, H = el.clientHeight, cx = W / 2, cy = H / 2, R = Math.min(W, H) / 2 - 6; if (!W) return;
+    let g = [R * .55, R * .78, R].map(function (r) { return '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="var(--line)"/>'; }).join('');
+    g += [0, 1.2, 2.4].map(function (dl) { return '<circle class="g2-wave" cx="' + cx + '" cy="' + cy + '" r="' + R * .6 + '" style="animation-delay:' + dl + 's"/>'; }).join('');
+    if (k === 'ppl') { let c = 0; const t = Math.max(1, n); [[R * .78, Math.min(t, 15)], [R, Math.max(0, t - 15)]].forEach(function (ring) { for (let j = 0; j < ring[1]; j++) { const a = j / ring[1] * Math.PI * 2 - Math.PI / 2; c++; g += '<circle class="g2-pop" cx="' + (cx + Math.cos(a) * ring[0]) + '" cy="' + (cy + Math.sin(a) * ring[0]) + '" r="4.2" fill="' + (c % 9 === 0 ? 'var(--accent)' : 'var(--accent-soft)') + '" stroke="var(--accent)" stroke-opacity=".35" style="animation-delay:' + (.3 + c * .025) + 's"/>'; } }); }
+    if (k === 'map') { g += '<g class="g2-spin" style="transform-origin:' + cx + 'px ' + cy + 'px"><path d="M' + cx + ' ' + cy + 'L' + cx + ' ' + (cy - R) + 'A' + R + ' ' + R + ' 0 0 1 ' + (cx + R * Math.sin(.9)) + ' ' + (cy - R * Math.cos(.9)) + 'Z" fill="var(--accent)" opacity=".16"/></g>';
+      for (let j = 0; j < Math.min(n, 12); j++) { const a = j * 2.4, rr = R * (.45 + (j * 37 % 50) / 100); g += '<circle cx="' + (cx + Math.cos(a) * rr) + '" cy="' + (cy + Math.sin(a) * rr) + '" r="3.6" fill="var(--accent)" opacity="' + (j % 2 ? .45 : .9) + '"/>'; } }
+    if (k === 'wx') { const a0 = Math.PI * .8, a1 = Math.PI * 2.2, v = Math.max(0, Math.min(1, n / 25)), arc = function (r, f, t) { return 'M' + (cx + Math.cos(f) * r) + ' ' + (cy + Math.sin(f) * r) + 'A' + r + ' ' + r + ' 0 ' + (t - f > Math.PI ? 1 : 0) + ' 1 ' + (cx + Math.cos(t) * r) + ' ' + (cy + Math.sin(t) * r); };
+      g += '<path d="' + arc(R * .86, a0, a1) + '" fill="none" stroke="var(--line)" stroke-width="8" stroke-linecap="round"/>' + (v ? '<path d="' + arc(R * .86, a0, a0 + (a1 - a0) * v) + '" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" style="stroke-dasharray:1600;animation:g2draw 1.8s .3s ease-out both"/>' : ''); }
+    if (k === 'fx') { g += '<g class="g2-spin" style="transform-origin:' + cx + 'px ' + cy + 'px;animation-duration:24s">'; for (let j = 0; j < 60; j++) { const a = j / 60 * Math.PI * 2, l = j % 5 ? .06 : .12; g += '<line x1="' + (cx + Math.cos(a) * R) + '" y1="' + (cy + Math.sin(a) * R) + '" x2="' + (cx + Math.cos(a) * R * (1 - l)) + '" y2="' + (cy + Math.sin(a) * R * (1 - l)) + '" stroke="' + (j % 15 ? 'var(--line)' : 'var(--accent)') + '" stroke-width="' + (j % 5 ? 1 : 2) + '"/>'; } g += '</g>'; }
+    s.innerHTML = g;
+  }
+  function countUp(b, to, suf) { const t0 = performance.now(); (function f(t) { const k = Math.min(1, (t - t0) / 1200); b.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))) + suf; if (k < 1) requestAnimationFrame(f); })(t0); }
+
+  // 메뉴 · 숫자 판에서 카테고리 열기 (예전 카드를 연 것과 같아요)
+  function openCat(id) { openCategoryId = id; const c = categories.find(function (x) { return x.id === id; }); if (c) addLog('open', c.name); renderCategories(); $('g2More').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  const goEl = function (id) { const e = $(id); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+
+  let last = '', shown = false;
+  function render() {
+    const vis = categories.filter(function (c) { return c.show !== false; }), ds = days(), S = ds.map(sum), L = legs(ds);
+    S.forEach(function (x, i) { if (!x.bed[0] && i && S[i - 1].bed[1] === '숙소') x.bed = S[i - 1].bed.slice(); });   // 체크인이 없는 날은 전날 숙소 그대로
+    const people = vis.find(function (c) { return catType(c) === 'people'; }), map = vis.find(function (c) { return catType(c) === 'map'; });
+    const nP = people ? itemsOf(people.id).length : 0, nM = map ? itemsOf(map.id).length : 0;
+    const wx = parseInt(($('wxTemp') || {}).textContent, 10), fx = fxRate ? Math.round(fxRate * 100) : null;
+    const sig = JSON.stringify([settings.flight || 0, vis.map(function (c) { return [c.id, c.name, itemsOf(c.id).length]; }), S, settings.title, settings.ddayDate, wx, fx, (($('jpText') || {}).textContent || ''), innerWidth > 640, innerWidth > 860]);
+    if (sig === last) return; last = sig;
+    $('g2Title').textContent = String(settings.title || '').replace(/\s*\([^()]*\)\s*$/, '') || '개교 50주년 교직원 해외연수';
+    // 메뉴
+    const ic = { schedule: 'calendar-event', people: 'users', map: 'map-pin', table: 'list-details' };
+    $('g2Side').innerHTML = '<h6>여행</h6><button type="button" data-route=""><i class="ti ti-home"></i>한눈에 보기</button>' +
+      vis.map(function (c) { return '<button type="button" data-route="' + esc(routeOf(c)) + '"><i class="ti ti-' + esc(c.icon || ic[catType(c)]) + '"></i>' + esc(c.name) + '<em>' + itemsOf(c.id).length + '</em></button>'; }).join('') +
+      '<button type="button" data-route="rooms"><i class="ti ti-bed"></i>방 배정<em class="soon">예정</em></button>' +
+      '<button type="button" data-route="photos"><i class="ti ti-photo"></i>사진첩</button>' +
+      '<h6>현지</h6><button type="button" data-route="weather"><i class="ti ti-sun"></i>후쿠오카 날씨</button><button type="button" data-route="exchange"><i class="ti ti-currency-yen"></i>환율 계산</button><button type="button" data-route="japanese"><i class="ti ti-language"></i>일본어 한마디</button>' +
+      '<h6>도움</h6><button type="button" data-route="emergency"><i class="ti ti-urgent"></i>비상 연락</button><button type="button" data-route="ask"><i class="ti ti-message-chatbot"></i>물어보기</button><a class="g2-ext" href="/gt/terms/" target="_blank" rel="noopener"><i class="ti ti-file-text"></i>이용약관<i class="ti ti-external-link"></i></a><a class="g2-ext" href="/gt/privacy/" target="_blank" rel="noopener"><i class="ti ti-shield-lock"></i>개인정보 처리방침<i class="ti ti-external-link"></i></a>';
+    markSide();
+    // 탑승권
+    if (L) {
+      const FL = settings.flight || {}, ob = FL.out || {}, bk = FL.back || {}, air = FL.air || '대한항공';
+      const fake = function (it, t, pl) { return t || pl ? { fields: { 시간: t || F(it, '시간'), 장소: pl || F(it, '장소') } } : it; };
+      const fno = function (x) { return '<span class="g2-chip m"><i class="ti ti-plane"></i>' + esc(air) + ' ' + (x.no ? esc(x.no) : '편명 추후 안내') + '</span>'; };
+      L.o1 = fake(L.o1, ob.dep, ob.from); L.o2 = fake(L.o2, ob.arr, ob.to); L.r1 = fake(L.r1, bk.dep, bk.from); L.r2 = fake(L.r2, bk.arr, bk.to);
+      legHTML($('g2Leg1'), '가는 편 · ' + md(L.d1) + ' (' + dw(L.d1) + ')', L.o1, L.o2, (L.meet ? '<span class="g2-chip m"><i class="ti ti-clock"></i>' + esc(F(L.meet, '시간')) + ' 집결</span>' : '') + '<span class="g2-chip">' + esc(F(L.meet || L.o1, '장소')) + '</span>' + fno(ob), 0);
+      legHTML($('g2Leg2'), '오는 편 · ' + md(L.d2) + ' (' + dw(L.d2) + ')', L.r1, L.r2, (L.go ? '<span class="g2-chip m"><i class="ti ti-clock"></i>' + esc(F(L.go, '시간')) + ' 공항 이동</span>' : '') + fno(bk) + '<span class="g2-chip">' + esc(F(L.r1, '장소')) + '</span>', 0);   // 두 비행기가 똑같이 (2026-12-10 문쌤)
+    }
+    const dv = ddayValue(), open = new Date(2026, 8, 24), dep = parseISODate(settings.ddayDate);
+    const pc = dep ? Math.min(100, Math.max(3, Math.round((Date.now() - open) / (dep - open) * 100))) : 0;
+    if (dv !== null && shown) $('g2Dd').textContent = 'D-' + Math.max(0, dv);
+    if (dv !== null && !shown) { const b = $('g2Dd'); const t = Math.max(0, dv), t0 = performance.now(); (function f(x) { const k = Math.min(1, (x - t0) / 1200); b.textContent = 'D-' + Math.round(t * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); })(t0); }
+    $('g2PctT').textContent = pc + '%'; requestAnimationFrame(function () { $('g2Pct').style.width = pc + '%'; });
+    // 4일 여정
+    const inns = S.filter(function (x) { return x.bed[1] === '숙소'; }).map(function (x) { return x.bed[0]; }), cnt = {};
+    inns.forEach(function (b) { const k = /후쿠오카/.test(b) ? '후쿠오카' : /사세보/.test(b) ? '사세보' : b; cnt[k] = (cnt[k] || 0) + 1; });
+    $('g2Nights').textContent = Object.keys(cnt).map(function (k) { return k + ' ' + cnt[k] + '박'; }).join(' · ');
+    const today = new Date(), tk = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
+    $('g2Days').innerHTML = S.map(function (x, i) { return '<button type="button" class="g2-day' + (x.d === tk ? ' today' : '') + '" data-day="' + i + '"><div class="no">' + (i + 1) + '일째 <span>' + md(x.d) + ' ' + dw(x.d) + '</span></div><div class="h">' + esc(x.h) + '</div><ul>' +
+      x.key.map(function (k) { return '<li>' + (k[0] ? '<b>' + esc(k[0]) + '</b>' : '<i></i>') + esc(k[1]) + '</li>'; }).join('') + '</ul><div class="bed"><i class="ti ti-' + (x.bed[1] === '도착' ? 'plane-arrival' : 'bed') + '"></i><span>' + esc(x.bed[1]) + '<br><b>' + esc(x.bed[0]) + '</b></span></div></button>'; }).join('');
+    route(S);
+    // 숫자 판
+    const st = [['명단', people ? esc(people.name) : '', 'ppl', nP, '명 함께 가요', '<span class="g2-chip">이름은 가려서</span>', people && people.id],
+      ['지도', '들르는 곳', 'map', nM, '곳을 들러요', '<span class="g2-chip">누르면 지도</span>', map && map.id],
+      ['후쿠오카 날씨', '지금', 'wx', isNaN(wx) ? null : wx, (($('wxDesc') || {}).textContent || '').trim() || '불러오는 중', '<span class="g2-chip m">' + esc((($('wxTip') || {}).textContent || '').replace('옷차림: ', '').trim() || '2월 평균 4~12°') + '</span>', 'wxCard'],
+      ['엔화 환율', (($('fxDate') || {}).textContent || '').trim(), 'fx', fx, '원 · 100엔', fx ? '<span class="g2-chip">1,000엔 ' + Math.round(fxRate * 1000).toLocaleString() + '원</span><span class="g2-chip">10,000엔 ' + Math.round(fxRate * 10000).toLocaleString() + '원</span>' : '', 'fxCard']];
+    $('g2Stats').innerHTML = st.map(function (x, i) { return '<article class="g2-card g2-st" style="animation-delay:' + (.15 + i * .08) + 's" data-route="' + ({ ppl: 'people', map: 'map', wx: 'weather', fx: 'exchange' })[x[2]] + '"><header>' + x[0] + '<span>' + x[1] + '</span></header><div class="g2-orb" data-k="' + x[2] + '" data-n="' + (x[3] == null ? '' : x[3]) + '"><svg aria-hidden="true"></svg><div class="num"><b>' + (x[3] == null ? '…' : x[3] + (x[2] === 'wx' ? '°' : '')) + '</b><small>' + esc(x[4]) + '</small></div></div><div class="foot">' + x[5] + '</div></article>'; }).join('');
+    const jt = (($('jpText') || {}).textContent || '').trim(), jr = (($('jpRead') || {}).textContent || '').trim(), jm = (($('jpMean') || {}).textContent || '').trim();
+    $('g2Stats').insertAdjacentHTML('beforeend', '<article class="g2-card g2-st g2-jp" style="animation-delay:.47s" data-route="japanese"><header>일본어 한마디<span>오늘의 표현</span></header><div class="jpb"><div class="ja" lang="ja">' + esc(jt || 'ありがとう') + '</div><div class="rd">' + esc(jr) + '</div><div class="mn">' + esc(jm) + '</div></div><div class="foot"><span class="g2-chip m"><i class="ti ti-volume"></i>듣기 · 더 보기</span></div></article>');
+    $('g2Stats').querySelectorAll('.g2-orb').forEach(function (o) { const n = o.dataset.n === '' ? null : +o.dataset.n; orb(o, o.dataset.k, n || 0); if (n != null && !shown) countUp(o.querySelector('b'), n, o.dataset.k === 'wx' ? '°' : ''); });
+    shown = true;
+  }
+
+  // ── 쪽 나누기 (2026-12-10 문쌤): 주소마다 한 쪽. 폴더 안 짧은 페이지(gt/schedule/index.html 등)가 여기로 넘겨 줘요
+  const TYPE_ROUTE = { schedule: 'schedule', people: 'people', map: 'map' };
+  function routeOf(c) { const t = catType(c), same = categories.filter(function (x) { return x.show !== false && catType(x) === t; }); return TYPE_ROUTE[t] && same[0] === c ? TYPE_ROUTE[t] : 'c-' + c.id; }
+  function catOf(r) { return categories.find(function (c) { return c.show !== false && routeOf(c) === r; }); }
+  const routeFromPath = function () { const m = /\/gt\/([^/?#]+)/.exec(location.pathname); return m && m[1] !== 'index.html' ? decodeURIComponent(m[1]) : ''; };
+  let ROUTE = routeFromPath();
+  try { const r = sessionStorage.getItem('gtRoute'); if (r !== null) { sessionStorage.removeItem('gtRoute'); ROUTE = r; history.replaceState(null, '', '/gt/' + (r ? r + '/' : '') + location.search); } } catch (e) {}
+  function go(r) { if (r !== ROUTE) { closePanel(); ROUTE = r; history.pushState(null, '', '/gt/' + (r ? r + '/' : '')); pageSig = ''; show(); } scrollTo(0, 0); }   // 쪽을 열면 늘 창 맨 위(헤더)부터 (2026-12-10 문쌤)
+  addEventListener('popstate', function () { ROUTE = routeFromPath(); pageSig = ''; show(); scrollTo(0, 0); });
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  function markSide() { $('g2Side').querySelectorAll('[data-route]').forEach(function (b) { b.classList.toggle('on', b.dataset.route === ROUTE); }); }
+  let pageSig = '', roomH = 0;
+  function parkCards() { const box = $('infoCards'); ['wxCard', 'fxCard', 'jpCard'].forEach(function (id) { const c = $(id); if (c && c.parentNode !== box) box.appendChild(c); }); }
+  function show() {
+    if (!({ weather: 1, exchange: 1, japanese: 1 })[ROUTE]) parkCards();
+    const home = !ROUTE; document.querySelectorAll('#g2 .g2-home').forEach(function (el) { el.hidden = !home; el.style.display = home ? '' : 'none'; });
+    $('g2Page').hidden = home; markSide();
+    document.body.classList.toggle('on-ask', ROUTE === 'ask');
+    if (home) { document.title = settings.title || document.title; if (pageSig) { pageSig = ''; last = ''; render(); } return; }
+    // 현지 정보 쪽: 예전 카드를 이 쪽으로 옮겨 보여 줘요 (떠나면 제자리로)
+    const LOCAL = { weather: ['wxCard', '후쿠오카 날씨'], exchange: ['fxCard', '엔화 환율'], japanese: ['jpCard', '일본어 한마디'] };
+    if (LOCAL[ROUTE]) {
+      if (pageSig === ROUTE + (fxRate ? 1 : 0) + (wxData() ? 1 : 0)) return; pageSig = ROUTE + (fxRate ? 1 : 0) + (wxData() ? 1 : 0);
+      $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>' + LOCAL[ROUTE][1] + '</h2></div><div id="g2Local"></div>';
+      localPage(ROUTE, $('g2Local')); document.title = LOCAL[ROUTE][1] + ' · ' + (settings.title || ''); return;
+    }
+    if (ROUTE === 'ask') {
+      if (pageSig !== 'ask') { pageSig = 'ask'; closePanel(); $('g2Page').innerHTML = chatHTML(); document.title = '물어보기 · ' + (settings.title || ''); bindChat(); }
+      return;
+    }
+    if (ROUTE === 'emergency') { const sg = 'em' + JSON.stringify(settings.contacts || ''); if (pageSig === sg) return; pageSig = sg; $('g2Page').innerHTML = emergencyHTML(); document.title = '비상 연락 · ' + (settings.title || ''); return; }
+    if (ROUTE === 'photos') { if (pageSig !== 'photos') { pageSig = 'photos'; $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>사진첩</h2><span class="pg-n">로그인한 분만</span></div><div id="phBox"></div>'; document.title = '사진첩 · ' + (settings.title || ''); photos(); } return; }
+    if (ROUTE === 'rooms') {
+      // 방 배정 (2026-12-10 문쌤: 시안 A 짝 카드). 객실 수는 알리지 않고 '짝 N쌍 예상'만. 호텔마다 짝을 따로 정해요(셋이 친하면 호텔마다 다른 조합).
+      // 방 번호는 호텔 배정표를 받은 뒤 짝마다 붙여요. 남자 선생님 · 여자 선생님 칸을 나눠요. 지금은 틀만: 신청 날짜에 열어요
+      // 신청을 열 때: 다른 칸 빈 자리는 누를 수 없게 하고, 누르면 '이 자리는 다른 칸이에요. 내 이름이 있는 칸의 빈 자리를 골라 주세요.'
+      // 짝 조합에 문제가 생기면(문쌤 2026-12-10 고름): '짝 조합을 한 번 더 확인해 주세요.' · 관리자 화면 이름표는 '확인 필요'
+      const S = days().map(sum), pc = categories.find(function (c) { return c.show !== false && catType(c) === 'people'; });
+      const sex = (pc ? itemsOf(pc.id) : []).map(function (it) { return String((it.fields || {})['성별'] || '').trim(); });
+      const nM = sex.filter(function (x) { return /^(남|남자|M)$/i.test(x); }).length, nF = sex.filter(function (x) { return /^(여|여자|F)$/i.test(x); }).length;
+      const rsig = 'rooms' + roomH + JSON.stringify(S.map(function (x) { return x.bed; })) + nM + ',' + nF;
+      if (pageSig === rsig) return; pageSig = rsig;
+      const H = [[S[0] && S[0].bed[1] === '숙소' ? S[0].bed[0] : '1박 호텔', '1박 · ' + (S[0] ? md(S[0].d) + ' (' + dw(S[0].d) + ')' : '')], [S[1] && S[1].bed[1] === '숙소' ? S[1].bed[0] : '2박 호텔', '2박 · ' + (S[1] ? md(S[1].d) + ' (' + dw(S[1].d) + ') ~ ' + (S[2] ? md(S[2].d) + ' (' + dw(S[2].d) + ')' : '') : '')]];
+      const seat = '<div class="seat e"><i class="ti ti-user-plus"></i>빈 자리</div>';
+      const grid = function (title, n, known) { const k = known ? Math.floor(n / 2) : 6, show = Math.max(1, k);
+        return '<section class="g2-card rmg"><h3>' + title + '<span>' + (known ? n + '명 · 짝 ' + k + '쌍 예상' : '짝 수 미정') + '</span></h3><div class="rooms">' +
+          Array.from({ length: show }, function (_, r) { return '<div class="room pair' + (known ? '' : ' ghost') + '"><h4>짝 ' + (r + 1) + '</h4>' + seat + seat + '</div>'; }).join('') + '</div>' +
+          (known && n % 2 ? '<p class="rm-alone"><b>짝 없는 1명</b> · 1인실 · 3인실은 호텔과 정한 뒤 알려 드려요</p>' : '') +
+          (known ? '' : '<p class="rm-alone mut">명단에 성별을 넣으면 짝 수가 나와요</p>') + '</section>'; };
+      $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>방 배정</h2><span class="pg-n">준비 중</span></div>' +
+        '<section class="g2-card rmn"><i class="ti ti-calendar-time"></i><div><b>호텔마다 같이 쓸 선생님(짝)을 따로 정해요.</b><p>2인 1실이에요. 신청 기간이 되면 빈 자리를 눌러 들어가요. 방 번호는 호텔 배정표를 받으면 짝마다 붙여 알려 드려요. 신청 일정은 추후 공지할게요.</p></div></section>' +
+        '<div class="rm-tabs rmt">' + H.map(function (x, i) { return '<button type="button" data-rh="' + i + '" class="' + (roomH === i ? 'on' : '') + '"><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></button>'; }).join('') + '</div>' +
+        '<div class="rmgs">' + grid('남자 선생님', nM, nM + nF > 0) + grid('여자 선생님', nF, nM + nF > 0) + '</div><p class="lmut">지금은 보기만 할 수 있어요. 빈 자리는 신청 기간에 열려요.</p>';
+      $('g2Page').querySelector('.rmt').addEventListener('click', function (e) { const b = e.target.closest('[data-rh]'); if (b) { roomH = +b.dataset.rh; pageSig = ''; show(); } });
+      document.title = '방 배정 · ' + (settings.title || ''); return;
+    }
+    if (ROUTE === 'policy') {
+      if (pageSig === 'policy') return; pageSig = 'policy';
+      $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>이용약관 · 개인정보 처리방침</h2></div><div class="pol-page">' + document.querySelector('.policy-foot .pol').innerHTML + '</div>';
+      document.title = '이용약관 · 개인정보 처리방침 · ' + (settings.title || ''); return;
+    }
+    const c = catOf(ROUTE);
+    if (!c) { if (!categories.length) { $('g2Page').innerHTML = '<div class="loading">불러오는 중입니다...</div>'; return; } $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><p>이 쪽을 찾지 못했어요.</p>'; pageSig = ''; return; }
+    const sig = JSON.stringify([ROUTE, c.name, c.icon, itemsOf(c.id).map(function (i) { return i.fields; }), isAdmin]); if (sig === pageSig) return; pageSig = sig;
+    const n = itemsOf(c.id).length, t = catType(c), unit = { schedule: '개 일정', people: '명', map: '곳' }[t] || '개';
+    $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>' + esc(c.name) + '</h2><span class="pg-n">' + n + unit + '</span></div><div id="g2Panel"></div>';
+    buildPage(c, $('g2Panel')); document.title = c.name + ' · ' + (settings.title || '');
+    addLog('open', c.name);
+  }
+  $('g2Page').addEventListener('click', function (e) {
+    const a = e.target.closest('a[data-route]'); if (a) { e.preventDefault(); return; }   // 위 click 이 go() 를 불러요
+    if (e.target.closest('[data-copy]')) { const u = location.origin + location.pathname; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('주소를 복사했어요: ' + u); }, function () { prompt('이 주소를 복사하세요', u); }); }
+  });
+  // ── 쪽 안 화면 (2026-12-10 새 디자인): 일정 = 날짜별 카드 + 시간 줄, 명단 = 구분별 이름 타일, 지도 = 목록 | 지도
+  function buildPage(c, box) {
+    const t = catType(c), list = itemsOf(c.id); window.__mapInstances = [];
+    if (!list.length) { box.innerHTML = '<div class="g2-card pg-empty">아직 내용이 없어요.</div>'; return adminBtn(c, box); }
+    if (t === 'schedule') {
+      const ds = days(), S = ds.map(sum); S.forEach(function (x, i) { if (!x.bed[0] && i && S[i - 1].bed[1] === '숙소') x.bed = S[i - 1].bed.slice(); });
+      box.innerHTML = '<nav class="pg-days">' + S.map(function (x, i) { return '<button type="button" data-jump="d' + i + '"><b>' + (i + 1) + '일째</b>' + md(x.d) + ' ' + dw(x.d) + '</button>'; }).join('') + '</nav>' +
+        ds.map(function (d, i) { const x = S[i]; return '<section class="g2-card pg-day" id="d' + i + '" style="animation-delay:' + (i * .06) + 's"><header><div class="dn"><small>' + (i + 1) + '일째</small><b>' + md(d.d) + '</b><span>' + dw(d.d) + '요일</span></div><div class="dt"><h3>' + esc(x.h) + '</h3>' + (x.bed[0] ? '<p><i class="ti ti-' + (x.bed[1] === '도착' ? 'plane-arrival' : 'bed') + '"></i>' + esc(x.bed[1]) + ' · ' + esc(x.bed[0]) + '</p>' : '') + '</div></header><ol class="tl">' +
+          d.list.map(function (it) { const tm = F(it, '시간'), pl = F(it, '장소'); return '<li class="' + (tm ? 'tm' : '') + '"><span class="t">' + esc(tm) + '</span><i></i><div><b>' + esc(F(it, '내용')) + '</b>' + (pl ? '<small><i class="ti ti-map-pin"></i>' + esc(pl) + '</small>' : '') + '</div></li>'; }).join('') + '</ol></section>'; }).join('');
+      box.querySelector('.pg-days').addEventListener('click', function (e) { const b = e.target.closest('[data-jump]'); if (b) { const el = $(b.dataset.jump); scrollTo({ top: el.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth' }); } });
+    } else if (t === 'people') { peoplePage(list, box);
+    } else if (t === 'map') { routeMap(list, box);
+    } else { box.innerHTML = '<div class="g2-card pg-tbl"></div>'; box.firstChild.appendChild(buildTable(c.columns || [], list)); }
+    adminBtn(c, box);
+  }
+  function adminBtn(c, box) { if (!isAdmin) return; const b = document.createElement('button'); b.className = 'panel-edit-btn'; b.innerHTML = '<i class="ti ti-pencil"></i> 관리자: 이 카테고리 내용 입력'; b.addEventListener('click', function () { dashItemCatId = c.id; openDashboard('items'); }); box.appendChild(b); }
+  // 현지 쪽 오른쪽 칸 (2026-12-10 문쌤: 칸이 너무 많이 남아요)
+  function localSide(r) {
+    if (r === 'japanese') return '<h3>표현 모두 보기 <span>' + JP_PHRASES.length + '개</span></h3><div class="jpall">' + JP_PHRASES.map(function (x, i) { return '<button type="button" data-jp="' + i + '"><b lang="ja">' + esc(x.ja) + '</b><small>' + esc(x.read) + '</small><span>' + esc(x.ko) + (x.must ? ' <em>필수</em>' : '') + '</span></button>'; }).join('') + '</div>';
+    if (r === 'exchange') { if (!fxRate) return '<h3>바로 보는 환율표</h3><p class="lmut">환율을 불러오는 중이에요…</p>';
+      const w = function (n) { return Math.round(n).toLocaleString(); };
+      return '<h3>바로 보는 환율표 <span>100엔 = ' + w(fxRate * 100) + '원</span></h3><table class="fxt"><tr><th>엔</th><th>원</th></tr>' + [100, 500, 1000, 2000, 3000, 5000, 10000, 20000, 50000].map(function (y) { return '<tr><td>' + w(y) + '엔</td><td>' + w(y * fxRate) + '원</td></tr>'; }).join('') + '</table>' +
+        '<h3 style="margin-top:14px">원 → 엔</h3><table class="fxt">' + [10000, 50000, 100000, 300000].map(function (k) { return '<tr><td>' + w(k) + '원</td><td>약 ' + w(k / fxRate) + '엔</td></tr>'; }).join('') + '</table><p class="lmut">편의점 · 자판기 · 버스는 동전을 많이 써요. 1,000엔 지폐를 넉넉히 바꿔 가세요.</p>'; }
+    const tips = [['ti-jacket', '겉옷', '얇은 패딩이나 코트 하나. 낮 12° · 아침저녁 4° 안팎'], ['ti-umbrella', '우산', '2월에도 비가 자주 와요. 접는 우산 하나'], ['ti-shoe', '신발', '하우스텐보스 · 다자이후는 많이 걸어요. 편한 운동화'], ['ti-plug', '돼지코', '일본은 110V · 11자 콘센트. 멀티 어댑터 챙기기'], ['ti-pill', '상비약', '감기약 · 소화제 · 밴드 (현지 약은 이름이 낯설어요)']];
+    return '<h3>2월 후쿠오카 · 챙길 것</h3><ul class="pack">' + tips.map(function (x) { return '<li><i class="ti ' + x[0] + '"></i><div><b>' + x[1] + '</b><small>' + x[2] + '</small></div></li>'; }).join('') + '</ul>';
+  }
+  document.addEventListener('click', function (e) { const b = e.target.closest('[data-jp]'); if (b) { showPhrase(+b.dataset.jp); scrollTo({ top: 0, behavior: 'smooth' }); } });
+  // 맨 위 '50 진선여자고등학교' = 홈 단추 (2026-12-10)
+  $('brandHome').addEventListener('click', function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); go(''); });
+  // ── 명단 쪽 (2026-12-10 문쌤): 원래 표현(○○○ 선생님 · 부장선생님 · 교감선생님 · 행정실장님) + 탭 셋
+  let pplTab = 'all';
+  function peoplePage(list, box) {
+    const P = []; let lead = true;
+    list.forEach(function (it) { const p = peopleFields(it.fields); if (!p.구분 && !p.이름) return;
+      if (['교장', '교감', '행정실', '행정실장'].indexOf(p.구분) === -1) lead = false; const chief = lead && p.구분 === '행정실'; if (chief) lead = false;
+      const sx = String((it.fields || {})['성별'] || '').trim();
+      P.push({ g: p.구분, nm: maskName(p.이름), note: p.비고, label: peopleLabel(p.구분, p.이름, chief), sex: /^(남|남자|M)$/i.test(sx) ? '남' : /^(여|여자|F)$/i.test(sx) ? '여' : '' }); });
+    const card = function (x, i) { return '<div class="pp"><span class="av">' + esc(Array.from(x.nm)[0] || '·') + '</span><div><span class="lb">' + x.label + '</span>' + (x.note ? '<small>' + esc(x.note) + '</small>' : '') + '</div>' + (i != null ? '<em>' + (i + 1) + '</em>' : '') + '</div>'; };
+    const grp = function (title, l, k) { return '<section class="g2-card pg-grp" style="animation-delay:' + (k * .04) + 's"><h3>' + esc(title) + '<span>' + l.length + '명</span></h3><div class="pg-ppl">' + l.map(function (x) { return card(x); }).join('') + '</div></section>'; };
+    const by = function (f) { const g = {}, o = []; P.forEach(function (x) { const k = f(x); if (!g[k]) { g[k] = []; o.push(k); } g[k].push(x); }); return o.map(function (k) { return [k, g[k]]; }); };
+    const hasSex = P.some(function (x) { return x.sex; });
+    const body = pplTab === 'all' ? '<section class="g2-card pg-grp"><h3>전체 명단<span>' + P.length + '명</span></h3><div class="pg-ppl all">' + P.map(card).join('') + '</div></section>'
+      : pplTab === 'sex' ? (hasSex ? by(function (x) { return x.sex || '미정'; }).map(function (e, k) { return grp(e[0] === '남' ? '남자 선생님' : e[0] === '여' ? '여자 선생님' : '성별 미정', e[1], k); }).join('') : '<section class="g2-card pg-empty"><b>성별로 나눠 보기는 준비 중이에요.</b><br><small>관리자 화면 › 명단에 \'성별\' 칸(남 · 여)을 채우면 여기에서 나뉘어 보여요.</small></section>')
+      : by(function (x) { return x.g || '함께'; }).map(function (e, k) { return grp(e[0], e[1], k); }).join('');
+    box.innerHTML = '<div class="ptabs">' + [['all', '전체 명단', P.length], ['sex', '성별', hasSex ? '남 ' + P.filter(function (x) { return x.sex === '남'; }).length + ' · 여 ' + P.filter(function (x) { return x.sex === '여'; }).length : '준비 중'], ['g', '구분', by(function (x) { return x.g; }).length + '묶음']].map(function (x) { return '<button type="button" data-pt="' + x[0] + '" class="' + (pplTab === x[0] ? 'on' : '') + '"><b>' + x[1] + '</b><small>' + x[2] + '</small></button>'; }).join('') + '<span class="pg-lock"><i class="ti ti-lock"></i>이름은 가려서 보여요</span></div>' + body;
+    box.querySelector('.ptabs').addEventListener('click', function (e) { const b = e.target.closest('[data-pt]'); if (b) { pplTab = b.dataset.pt; peoplePage(list, box); } });
+  }
+  // ── 지도 쪽 (2026-12-10 문쌤: 일정과 이어서 날짜 탭 넷 + 이동 동선)
+  // 장소를 날짜에 넣는 규칙: 장소 이름에 아래 낱말이 있으면 그 날. 4일째는 전날 호텔에서 출발. 3일째(자유)는 추천 장소라 선 없이 점만
+  const DAY_PLACE = [/나가사키\s*공항|하우스텐보스|사세보|유미하리/, /야나가와|전당포|모모치|라라포트|아고라/, /하카타역|텐진|한큐|다이마루|파르코|유후인|긴린|벳푸|가마도/, /아고라|다자이후|텐만구|캐널|후쿠오카\s*공항/];
+  let mapDay = 0, rmap = null, rlayer = null;
+  // 구글 · OSRM 동선 글(encoded polyline, 정밀도 5) → [[위도, 경도], …]
+  function decodePoly(str) { const out = []; let i = 0, lat = 0, lng = 0; while (i < str.length) { let b, sh = 0, r = 0; do { b = str.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32); lat += r & 1 ? ~(r >> 1) : r >> 1; sh = 0; r = 0; do { b = str.charCodeAt(i++) - 63; r |= (b & 31) << sh; sh += 5; } while (b >= 32); lng += r & 1 ? ~(r >> 1) : r >> 1; out.push([lat / 1e5, lng / 1e5]); } return out; }
+  function routeMap(list, box) {
+    const P = list.map(function (it, i) { const m = mapFields(it.fields); return { id: it.id, dayf: String((it.fields || {})['날짜'] || '').trim(), n: i + 1, name: m.장소명, desc: m.설명, lat: m.lat, lng: m.lng, ok: m.ok, link: m.링크 || (m.ok ? gmapLink(m.lat, m.lng) : '') }; });
+    const ds0 = days(), S = ds0.map(sum), nD = Math.max(S.length, 1);
+    const fromField = function (v) { const m = /(\d{1,2})[./-](\d{1,2})\s*$/.exec(v) || /^\d{4}-(\d{2})-(\d{2})/.exec(v); if (m) { const k = S.findIndex(function (x) { return +x.d.slice(5, 7) === +m[1] && +x.d.slice(8, 10) === +m[2]; }); if (k > -1) return k + 1; } const n = /^(\d)\s*일?/.exec(v); return n ? +n[1] : 0; };
+    const useAI = !!(AIP && AIP.mapDay), anyField = P.some(function (p) { return p.dayf; });
+    let byDay;
+    if (useAI || anyField) {
+      byDay = Array.from({ length: nD }, function () { return []; });
+      P.forEach(function (p) { const d = fromField(p.dayf) || (useAI ? AIP.mapDay[p.id] : 0) || 0; if (d >= 1 && d <= nD) byDay[d - 1].push(p); });
+      (AIP && AIP.route || []).forEach(function (r) { const l = byDay[r.day - 1]; if (!l) return; const ord = r.stops.map(function (id) { return P.find(function (p) { return p.id === id; }); }).filter(Boolean); byDay[r.day - 1] = ord.concat(l.filter(function (p) { return ord.indexOf(p) < 0; })); });
+    } else {
+      byDay = DAY_PLACE.map(function (re, d) { return P.filter(function (p) { return re.test(p.name || ''); }); });
+      if (byDay[3].length && /아고라/.test(byDay[3][0].name || '') === false) { const h = byDay[1].find(function (p) { return /아고라/.test(p.name); }); if (h) byDay[3].unshift(h); }
+    }
+    const tabs = [['전체', P.length + '곳']].concat(byDay.map(function (l, d) { return [(d + 1) + '일째 ' + (S[d] ? md(S[d].d) : ''), S[d] ? S[d].h : '']; }));
+    box.innerHTML = '<div class="rm-tabs">' + tabs.map(function (x, i) { return '<button type="button" data-md="' + (i - 1) + '"><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></button>'; }).join('') + '</div>' +
+      '<div class="rm"><section class="g2-card rm-list" id="rmList"></section><section class="g2-card rm-map"><div id="rmMap"></div><div class="rm-legend" id="rmLeg"></div></section></div>';
+    rmap = L.map('rmMap', { scrollWheelZoom: false }); addBaseTiles(rmap); rlayer = L.layerGroup().addTo(rmap); window.__mapInstances = [rmap];
+    const draw = function () {
+      box.querySelectorAll('[data-md]').forEach(function (b) { b.classList.toggle('on', +b.dataset.md === mapDay); });
+      const aiDay = AIP && AIP.days && S[mapDay] ? AIP.days.find(function (x) { return x.d === S[mapDay].d; }) : null;
+      const stops = (mapDay < 0 ? P : byDay[mapDay] || []).filter(function (p) { return p.ok; }), free = aiDay ? aiDay.route === false : mapDay === 2;
+      rlayer.clearLayers(); const ac = getComputedStyle(document.body).getPropertyValue('--accent').trim();
+      const ms = stops.map(function (p, i) { return L.marker([p.lat, p.lng], { icon: numIcon(mapDay < 0 ? p.n : i + 1) }).bindPopup('<b>' + escapeHtml(p.name) + '</b>' + (p.desc ? '<br>' + escapeHtml(p.desc) : '')).addTo(rlayer); });
+      if (ms.length > 1) rmap.fitBounds(L.featureGroup(ms).getBounds().pad(.18)); else if (ms.length) rmap.setView(ms[0].getLatLng(), 13); else rmap.setView(FUKUOKA, 10);
+      const listHTML = function (legs) { return '<h3>' + (mapDay < 0 ? '모든 장소' : (mapDay + 1) + '일째 · ' + esc(S[mapDay] ? S[mapDay].h : '')) + '<span>' + stops.length + '곳</span></h3>' + (free ? '<p class="lmut">자유 일정 날이라 정해진 길은 없어요. 가 볼 만한 곳이에요.</p>' : '') +
+        '<ol class="rm-st">' + stops.map(function (p, i) { const lg = legs && legs[i - 1]; return (lg ? '<li class="leg"><i class="ti ti-car"></i>' + lg + '</li>' : '') + '<li class="st" data-pi="' + i + '"><span class="no">' + (mapDay < 0 ? p.n : i + 1) + '</span><div><b>' + esc(p.name) + '</b>' + (p.desc ? '<small>' + esc(p.desc) + '</small>' : '') + '</div>' + (p.link ? '<a href="' + esc(p.link) + '" target="_blank" rel="noopener">길찾기</a>' : '') + '</li>'; }).join('') + '</ol>'; };
+      $('rmList').innerHTML = listHTML(null); $('rmLeg').textContent = ''; $('rmLeg').dataset.src = '';
+      $('rmList').querySelectorAll('[data-pi]').forEach(function (li) { li.addEventListener('click', function (e) { if (e.target.closest('a')) return; const m = ms[+li.dataset.pi]; if (m) { rmap.setView(m.getLatLng(), 14); m.openPopup(); } }); });
+      if (mapDay < 0 || free || stops.length < 2) return;
+      // 동선: 차로 가는 길 (OSRM 길찾기, 이 기기에 하루 동안 담아 둬요). 못 받으면 점선 직선
+      const key = 'gtRoute_' + stops.map(function (p) { return p.lat.toFixed(4) + ',' + p.lng.toFixed(4); }).join(';'), day = mapDay;
+      const paint = function (geo, legs) { if (day !== mapDay) return;
+        if (geo) { L.polyline(geo, { color: '#fff', weight: 9, opacity: .9 }).addTo(rlayer); const ln = L.polyline(geo, { color: ac, weight: 5, opacity: .95 }).addTo(rlayer); ms.forEach(function (m) { m.bringToFront && m.bringToFront(); }); rmap.fitBounds(ln.getBounds().pad(.15)); }
+        else L.polyline(stops.map(function (p) { return [p.lat, p.lng]; }), { color: ac, weight: 3, dashArray: '6 8' }).addTo(rlayer);
+        ms.forEach(function (m) { m.remove(); m.addTo(rlayer); });
+        if (legs) { $('rmList').innerHTML = listHTML(legs.map(function (l) { return '차로 약 ' + Math.max(1, Math.round(l.duration / 60)) + '분 · ' + (l.distance / 1000).toFixed(1) + 'km'; }));
+          $('rmList').querySelectorAll('[data-pi]').forEach(function (li) { li.addEventListener('click', function (e) { if (e.target.closest('a')) return; const m = ms[+li.dataset.pi]; if (m) { rmap.setView(m.getLatLng(), 14); m.openPopup(); } }); });
+          const tot = legs.reduce(function (a, l) { return [a[0] + l.duration, a[1] + l.distance]; }, [0, 0]); $('rmLeg').textContent = '하루 이동 · 차로 약 ' + Math.round(tot[0] / 60) + '분 · ' + (tot[1] / 1000).toFixed(0) + 'km' + ($('rmLeg').dataset.src === 'google' ? ' · 구글 길찾기, 그날 오전 예상 교통' : ' (교통 상황에 따라 달라요)'); } };
+      const pre = AIP && (AIP.route || []).find(function (r) { return r.day === mapDay + 1; });
+      if (pre && pre.poly && pre.stops.length === stops.length) { $('rmLeg').dataset.src = pre.src; return paint(decodePoly(pre.poly), pre.legs.map(function (l) { return { duration: l.s, distance: l.m }; })); }
+      let c = null; try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
+      if (c && Date.now() - c.t < 864e5) return paint(c.g, c.l);
+      fetch('https://router.project-osrm.org/route/v1/driving/' + stops.map(function (p) { return p.lng + ',' + p.lat; }).join(';') + '?overview=full&geometries=geojson')
+        .then(function (r) { return r.json(); }).then(function (j) { const rt = j.routes && j.routes[0]; if (!rt) throw 0; const g = rt.geometry.coordinates.map(function (x) { return [x[1], x[0]]; }), l = rt.legs.map(function (x) { return { duration: x.duration, distance: x.distance }; });
+          try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), g: g, l: l })); } catch (e) {} paint(g, l); }).catch(function () { paint(null, null); });
+    };
+    box.querySelector('.rm-tabs').addEventListener('click', function (e) { const b = e.target.closest('[data-md]'); if (b) { mapDay = +b.dataset.md; draw(); } });
+    setTimeout(function () { rmap.invalidateSize(); draw(); }, 60);
+  }
+  // ── 현지 쪽 (2026-12-10 문쌤: 웹에서 꽉 찬 화면) 날씨 · 환율 · 일본어
+  function wxData() { try { const c = JSON.parse(localStorage.getItem('gtWx') || 'null'); return c && c.d; } catch (e) { return null; } }
+  let jpCur = 0;
+  function speakJa(t) { if (!('speechSynthesis' in window)) return; const u = new SpeechSynthesisUtterance(t); u.lang = 'ja-JP'; u.rate = .85; const v = speechSynthesis.getVoices().find(function (x) { return /^ja/i.test(x.lang); }); if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); }
+  function localPage(r, box) {
+    const w = function (n) { return Math.round(n).toLocaleString(); };
+    if (r === 'weather') {
+      const d = wxData(), cur = d && d.current, dl = d && d.daily;
+      const wi = cur ? wxInfo(cur.weather_code) : ['불러오는 중', 'loader'], t = cur ? Math.round(cur.temperature_2m) : null, f = cur ? Math.round(cur.apparent_temperature) : null;
+      const trip = ds2();
+      const dayCard = function (k, mark) { const x = wxInfo(dl.weather_code[k]), dd = parseISODate(dl.time[k]), rain = dl.precipitation_probability_max ? dl.precipitation_probability_max[k] : null;
+        return '<div class="wd' + (mark ? ' trip' : '') + '"><small>' + (mark ? esc(mark) : (dd.getMonth() + 1) + '/' + dd.getDate() + ' ' + DOW[dd.getDay()]) + '</small><i class="ti ti-' + x[1] + '"></i><b>' + Math.round(dl.temperature_2m_max[k]) + '° <span>/ ' + Math.round(dl.temperature_2m_min[k]) + '°</span></b><em>' + x[0] + (rain != null ? ' · 비 ' + rain + '%' : '') + '</em></div>'; };
+      let days = '';
+      if (dl) { const tIdx = trip.map(function (x) { return dl.time.indexOf(x.d); }); if (tIdx.every(function (k) { return k >= 0; })) days = tIdx.map(function (k, i) { return dayCard(k, (i + 1) + '일째 ' + md(trip[i].d)); }).join(''); else days = dl.time.slice(0, 7).map(function (_, k) { return dayCard(k); }).join(''); }
+      const inTrip = days && trip.length && dl && dl.time.indexOf(trip[0].d) >= 0;
+      const tips = [['ti-jacket', '겉옷', '얇은 패딩이나 코트. 낮 12° · 아침저녁 4° 안팎'], ['ti-umbrella', '우산', '2월에도 비가 자주 와요. 접는 우산 하나'], ['ti-shoe', '신발', '하우스텐보스 · 다자이후는 많이 걸어요'], ['ti-plug', '돼지코', '일본은 110V · 11자 콘센트'], ['ti-pill', '상비약', '감기약 · 소화제 · 밴드']];
+      box.innerHTML = '<section class="g2-card lw-now"><div class="big"><i class="ti ti-' + wi[1] + '"></i><b>' + (t == null ? '--' : t) + '°</b><div><strong>' + wi[0] + '</strong><span>체감 ' + (f == null ? '--' : f) + '° · 후쿠오카 지금</span></div></div>' +
+        '<div class="wtip"><i class="ti ti-shirt"></i><div><small>오늘 옷차림</small><b>' + (f == null ? '불러오는 중' : clothesTip(f)) + '</b></div></div>' +
+        '<div class="avg"><small>2월 후쿠오카 평균</small><div class="bar"><i style="left:' + (4 / 20 * 100) + '%;right:' + (100 - 12 / 20 * 100) + '%"></i>' + (t != null ? '<u style="left:' + Math.max(0, Math.min(100, t / 20 * 100)) + '%"></u>' : '') + '</div><div class="ax"><span>0°</span><span>최저 4°</span><span>최고 12°</span><span>20°</span></div></div></section>' +
+        '<h3 class="lh">' + (inTrip ? '연수 기간 예보' : '앞으로 7일') + (inTrip ? '' : '<small>연수 날 예보는 출발 2주 전부터 보여요</small>') + '</h3><div class="wds">' + (days || '<p class="lmut">예보를 불러오는 중이에요…</p>') + '</div>' +
+        '<h3 class="lh">챙길 것</h3><div class="packs">' + tips.map(function (x) { return '<div class="g2-card pk"><i class="ti ' + x[0] + '"></i><b>' + x[1] + '</b><small>' + x[2] + '</small></div>'; }).join('') + '</div><p class="lmut">날씨: Open-Meteo · 30분마다 새로 받아요</p>';
+      return;
+    }
+    if (r === 'exchange') {
+      if (!fxRate) { box.innerHTML = '<p class="lmut">환율을 불러오는 중이에요…</p>'; return; }
+      box.innerHTML = '<section class="g2-card lx"><div class="rate"><small>100엔은 지금</small><b>' + w(fxRate * 100) + '<span>원</span></b><em>' + esc((($('fxDate') || {}).textContent || '').trim()) + ' · ExchangeRate-API</em></div>' +
+        '<div class="calc"><label><input id="lxY" inputmode="numeric" value="1,000"><span>엔</span></label><i class="ti ti-arrows-left-right"></i><label><input id="lxW" inputmode="numeric"><span>원</span></label></div>' +
+        '<div class="qk">' + [100, 500, 1000, 3000, 5000, 10000].map(function (y) { return '<button type="button" data-y="' + y + '">' + w(y) + '엔</button>'; }).join('') + '</div></section>' +
+        '<div class="lx2"><section class="g2-card"><h3>엔 → 원</h3><table class="fxt">' + [100, 500, 1000, 2000, 3000, 5000, 10000, 20000, 50000].map(function (y) { return '<tr><td>' + w(y) + '엔</td><td>' + w(y * fxRate) + '원</td></tr>'; }).join('') + '</table></section>' +
+        '<section class="g2-card"><h3>원 → 엔</h3><table class="fxt">' + [10000, 30000, 50000, 100000, 200000, 300000, 500000].map(function (k) { return '<tr><td>' + w(k) + '원</td><td>약 ' + w(k / fxRate) + '엔</td></tr>'; }).join('') + '</table></section>' +
+        '<section class="g2-card"><h3>쓸 때 알아 두기</h3><ul class="pack"><li><i class="ti ti-coins"></i><div><b>동전</b><small>편의점 · 자판기 · 버스는 동전을 많이 써요. 동전 지갑 하나</small></div></li><li><i class="ti ti-credit-card"></i><div><b>카드</b><small>큰 가게는 카드가 되지만, 작은 가게 · 신사는 현금만 받는 곳이 있어요</small></div></li><li><i class="ti ti-receipt"></i><div><b>환율 차이</b><small>실제 환전 · 카드 결제 환율과는 조금 달라요</small></div></li></ul></section></div>';
+      const Y = $('lxY'), W = $('lxW'), num = function (v) { return +String(v).replace(/[^0-9.]/g, '') || 0; };
+      const fromY = function () { W.value = w(num(Y.value) * fxRate); }, fromW = function () { Y.value = w(num(W.value) / fxRate); };
+      Y.addEventListener('input', fromY); W.addEventListener('input', fromW); fromY();
+      box.querySelector('.qk').addEventListener('click', function (e) { const b = e.target.closest('[data-y]'); if (b) { Y.value = w(+b.dataset.y); fromY(); } });
+      return;
+    }
+    // 일본어
+    const P = JP_PHRASES, draw = function () { const x = P[jpCur];
+      box.querySelector('.jf').innerHTML = '<small>' + (jpCur + 1) + ' / ' + P.length + (x.must ? ' · <em>필수</em>' : '') + '</small><b lang="ja">' + esc(x.ja) + '</b><span class="rd">' + esc(x.read) + '</span><span class="ko">' + esc(x.ko) + '</span><p><i class="ti ti-bulb"></i>' + esc(x.tip || '') + '</p>' +
+        '<div class="jb"><button type="button" data-j="-1"><i class="ti ti-chevron-left"></i>이전</button><button type="button" class="pl" data-j="0"><i class="ti ti-volume"></i>듣기</button><button type="button" data-j="1">다음<i class="ti ti-chevron-right"></i></button></div>';
+      box.querySelectorAll('[data-jp2]').forEach(function (b) { b.classList.toggle('on', +b.dataset.jp2 === jpCur); }); };
+    box.innerHTML = '<div class="lj"><section class="g2-card jf"></section><section class="g2-card jl"><h3>표현 모두 보기 <span>' + P.length + '개</span></h3><div class="jg">' + P.map(function (x, i) { return '<button type="button" data-jp2="' + i + '"><b lang="ja">' + esc(x.ja) + '</b><small>' + esc(x.read) + '</small><span>' + esc(x.ko) + '</span></button>'; }).join('') + '</div></section></div><p class="lmut">듣기는 이 기기에 들어 있는 일본어 음성으로 읽어요.</p>';
+    box.addEventListener('click', function (e) { const a = e.target.closest('[data-j]'), b = e.target.closest('[data-jp2]');
+      if (a) { const k = +a.dataset.j; if (k) { jpCur = (jpCur + k + P.length) % P.length; draw(); } else speakJa(P[jpCur].ja); }
+      if (b) { jpCur = +b.dataset.jp2; draw(); speakJa(P[jpCur].ja); } });
+    draw();
+  }
+  function ds2() { return days(); }
+  // 위 새로고침 단추 = 강력 새로고침: 저장된 화면 · 날씨 · 환율 담아 둔 것을 비우고 서버에서 새로 받아요 (질문 기록 · 고른 디자인은 그대로)
+  $('hardRefresh').addEventListener('click', function () {
+    this.classList.add('spin');
+    try { ['gtWx', 'gtFx', 'gtFx2'].forEach(function (k) { localStorage.removeItem(k); }); Object.keys(localStorage).filter(function (k) { return k.indexOf('gtRoute_') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); } catch (e) {}
+    const done = function () { location.reload(); };
+    Promise.all([fetch(location.pathname, { cache: 'reload' }).catch(function () {}), fetch('/gt/', { cache: 'reload' }).catch(function () {}), (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }) : null)]).then(done, done);
+  });
+  // ── 비상 연락 (2026-12-10): 일본 긴급번호 · 영사관(외교부 주후쿠오카 총영사관 안내, 2026-12 확인) + 관리자가 넣는 인솔 · 여행사 · 호텔
+  const SOS = [
+    ['일본 경찰', '110', '사건 · 도난 · 분실 신고', 'shield'], ['구급 · 화재', '119', '다치거나 아플 때, 불이 났을 때', 'ambulance'],
+    ['주후쿠오카 대한민국 총영사관', '+81-92-771-0461', '평일 9:00 ~ 17:30 (점심 12:00 ~ 13:30)', 'building-embassy'],
+    ['총영사관 · 업무시간 밖 사건 · 사고', '+81-80-8588-2806', '밤 · 주말 긴급할 때', 'alert-triangle'],
+    ['총영사관 · 업무시간 밖 여권 분실', '+81-80-2956-6736', '여권을 잃어버렸을 때', 'id'],
+    ['영사콜센터 (24시간, 한국어)', '+82-2-3210-0404', '해외 어디서나 사건 · 사고 상담', 'headset']];
+  function emergencyHTML() {
+    const tel = function (n) { return 'tel:' + String(n).replace(/[^+0-9]/g, ''); };
+    const card = function (x) { return '<a class="g2-card sos" href="' + tel(x[1]) + '"><i class="ti ti-' + x[3] + '"></i><div><small>' + esc(x[0]) + '</small><b>' + esc(x[1]) + '</b><span>' + esc(x[2]) + '</span></div><em><i class="ti ti-phone"></i></em></a>'; };
+    const mine = String(settings.contacts || '').split('\n').map(function (l) { return l.split('|').map(function (x) { return x.trim(); }); }).filter(function (x) { return x[0] && x[1]; });
+    return '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>비상 연락</h2><span class="pg-n">누르면 전화</span></div>' +
+      '<h3 class="lh">우리 연수</h3>' + (mine.length ? '<div class="soss">' + mine.map(function (x) { return card([x[0], x[1], x[2] || '', 'user-star']); }).join('') + '</div>' : '<p class="lmut">인솔 선생님 · 여행사 · 호텔 번호는 출발 전에 관리자가 넣어 드려요.</p>') +
+      '<h3 class="lh">일본 · 영사관</h3><div class="soss">' + SOS.map(card).join('') + '</div>' +
+      '<p class="lmut">해외에서 한국 번호로 걸 때는 앞에 +82, 일본 번호는 일본 안에서 0으로 시작해 걸어도 돼요 (예: 092-771-0461). 번호는 외교부 주후쿠오카 총영사관 안내를 옮겼어요.</p>';
+  }
+  // ── 연수 당일 (2026-12-10): 연수 날짜면 첫 화면 맨 위에 '지금 · 다음'. 미리 보기: 주소 끝 ?now=2027-02-20T07:30
+  let nowSig = '';
+  function nowDate() { const q = /[?&]now=([0-9T:-]+)/.exec(location.search); if (q) try { sessionStorage.setItem('gtNow', q[1]); } catch (e) {} let v = null; try { v = sessionStorage.getItem('gtNow'); } catch (e) {} if (v) { const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?/.exec(v); if (m) return new Date(+m[1], +m[2] - 1, +m[3], +(m[4] || 9), +(m[5] || 0)); } return new Date(); }
+  function today() {
+    const box = $('g2Today'); if (!box) return; const n = nowDate(), key = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
+    const ds = days(), i = ds.findIndex(function (d) { return d.d === key; });
+    if (i < 0) { box.hidden = true; box.innerHTML = ''; nowSig = ''; return; }
+    const hm = n.getHours() * 60 + n.getMinutes(), mOf = function (t) { const x = /^(\d{1,2}):(\d{2})/.exec(t || ''); return x ? +x[1] * 60 + +x[2] : null; };
+    let eff = -1; const rows = ds[i].list.map(function (it) { const m = mOf(F(it, '시간')); if (m != null) eff = m; return { it: it, m: m, eff: eff }; });
+    let cur = -1; rows.forEach(function (r, k) { if (r.eff > -1 && r.eff <= hm) cur = k; });
+    const nx = rows.find(function (r, k) { return k > cur && r.m != null && r.m > hm; });
+    const left = nx ? nx.m - hm : null, S = ds.map(sum)[i];
+    const sg = key + cur + (nx ? nx.m : '') + (left != null ? Math.floor(left / 5) : ''); if (sg === nowSig) return; nowSig = sg;
+    box.hidden = false;
+    box.innerHTML = '<div class="td-h"><span class="live"><i></i>오늘 ' + (i + 1) + '일째</span><b>' + esc(S.h) + '</b><small>' + md(key) + ' (' + dw(key) + ') · ' + String(n.getHours()).padStart(2, '0') + ':' + String(n.getMinutes()).padStart(2, '0') + '</small></div>' +
+      '<div class="td-g"><div class="td-now"><small>지금</small><b>' + (cur > -1 ? esc(F(rows[cur].it, '내용')) : rows.some(function (r) { return r.m != null; }) ? '하루를 시작해요' : '오늘은 시간 없이 차례대로 다녀요') + '</b>' + (cur > -1 && F(rows[cur].it, '장소') ? '<span><i class="ti ti-map-pin"></i>' + esc(F(rows[cur].it, '장소')) + '</span>' : '') + '</div>' +
+      '<div class="td-next"><small>다음</small>' + (nx ? '<b><em>' + esc(F(nx.it, '시간')) + '</em> ' + esc(F(nx.it, '내용')) + '</b><span>' + (left < 60 ? left + '분 남았어요' : Math.floor(left / 60) + '시간 ' + (left % 60) + '분 남았어요') + '</span>' : (rows.some(function (r) { return r.m != null; }) ? '<b>오늘 정해진 시간 일정은 끝났어요</b>' : '<b>오른쪽 차례대로 움직여요</b><span>인솔 선생님 안내를 따라 주세요</span>')) + '</div>' +
+      '<ol class="td-l">' + rows.map(function (r, k) { return '<li class="' + (k < cur ? 'past' : k === cur ? 'cur' : '') + '"><em>' + esc(F(r.it, '시간') || '·') + '</em>' + esc(F(r.it, '내용')) + '</li>'; }).join('') + '</ol></div>';
+  }
+  // ── 사진첩 (2026-12-10): 구글 로그인한 분만 보기 · 올리기, 고치기 · 지우기는 올린 분과 관리자
+  // 관리자 로그인(기본 앱)이 바뀌지 않게 이름 붙은 앱 'gtPhotos' 로 로그인해요 (AGENTS 규칙)
+  let PH = null, phUser = null, phList = [], phDay = -1, phUnsub = null, phBusy = '';
+  function phApp() { if (!PH) { const a = firebase.initializeApp(firebaseConfig, 'gtPhotos'); PH = { auth: a.auth(), db: a.firestore(), st: a.storage() }; PH.auth.onAuthStateChanged(function (u) { phUser = u; if (phUnsub) { phUnsub(); phUnsub = null; } if (u) phUnsub = PH.db.collection('gt_photos').orderBy('at', 'desc').limit(500).onSnapshot(function (sn) { phList = sn.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }); photos(); }, function (e) { phBusy = '사진을 읽지 못했어요 (' + (e.code || e.message) + ')'; photos(); }); else phList = []; photos(); }); } return PH; }
+  const phAdmin = function () { return phUser && isAdminEmail(phUser.email); };
+  function photos() {
+    const box = $('phBox'); if (!box) return; phApp(); const S = days().map(sum);
+    if (!phUser) { box.innerHTML = '<section class="g2-card ph-in"><i class="ti ti-photo-heart"></i><div><b>연수 사진을 함께 모아요</b><p>구글 계정으로 로그인한 선생님만 사진을 보고 올릴 수 있어요. 올린 사진은 올린 분이 고치고 지울 수 있어요.</p><button type="button" class="btn-g" id="phIn"><b>G</b> 구글 계정으로 로그인</button><p class="lmut">로그인해도 이 사이트의 관리자 화면에는 영향이 없어요.</p></div></section>'; return; }
+    const tabs = [[-1, '전체', phList.length]].concat(S.map(function (x, i) { return [i + 1, (i + 1) + '일째 ' + md(x.d), phList.filter(function (p) { return p.day === i + 1; }).length]; })).concat([[0, '날짜 없음', phList.filter(function (p) { return !p.day; }).length]]);
+    const vis = phList.filter(function (p) { return phDay < 0 || (p.day || 0) === phDay; });
+    box.innerHTML = '<div class="ph-bar"><span>' + esc(phUser.displayName || phUser.email) + ' 님</span><label class="ph-up"><i class="ti ti-upload"></i>사진 올리기<input type="file" id="phFile" accept="image/*" multiple hidden></label><button type="button" class="cp" id="phOut">로그아웃</button></div>' +
+      (phBusy ? '<p class="note">' + esc(phBusy) + '</p>' : '') +
+      '<div class="rm-tabs ph-tabs">' + tabs.map(function (t) { return '<button type="button" data-pd="' + t[0] + '" class="' + (phDay === t[0] ? 'on' : '') + '"><b>' + esc(t[1]) + '</b><small>' + t[2] + '장</small></button>'; }).join('') + '</div>' +
+      (vis.length ? '<div class="ph-grid">' + vis.map(function (p) { return '<button type="button" class="ph" data-pid="' + esc(p.id) + '"><img src="' + esc(p.url) + '" alt="' + esc(p.cap || '연수 사진') + '" loading="lazy"><span>' + esc(p.cap || p.name || '') + '</span></button>'; }).join('') + '</div>' : '<p class="lmut">아직 사진이 없어요. [사진 올리기]로 첫 사진을 올려 주세요.</p>') +
+      '<p class="lmut">사진 속 다른 선생님 얼굴은 미리 동의를 받고 올려 주세요. 사진은 로그인한 분만 볼 수 있어요.</p>';
+  }
+  function phShrink(f) { return new Promise(function (ok, no) { const img = new Image(), u = URL.createObjectURL(f); img.onload = function () { const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(function (b) { b ? ok({ b: b, w: c.width, h: c.height }) : no(new Error('blob')); }, 'image/jpeg', .85); }; img.onerror = no; img.src = u; }); }
+  async function phUpload(files) {
+    const P = phApp(), u = phUser; let n = 0;
+    for (const f of files) {
+      phBusy = '올리는 중… ' + (++n) + ' / ' + files.length; photos();
+      try { const r = await phShrink(f), path = 'gt/photos/' + u.uid + '/' + Date.now() + '_' + Math.random().toString(36).slice(2, 8) + '.jpg', ref = P.st.ref(path);
+        await ref.put(r.b, { contentType: 'image/jpeg' }); const url = await ref.getDownloadURL();
+        await P.db.collection('gt_photos').add({ uid: u.uid, name: String(u.displayName || '').slice(0, 30), path: path, url: url, cap: '', day: phDay > 0 ? phDay : 0, w: r.w, h: r.h, at: firebase.firestore.FieldValue.serverTimestamp() });
+      } catch (e) { phBusy = '올리지 못한 사진이 있어요 (' + (e.code || e.message) + ')'; photos(); return; }
+    }
+    phBusy = ''; photos();
+  }
+  function phOpen(id) {
+    const p = phList.find(function (x) { return x.id === id; }); if (!p) return; const mine = phUser && (p.uid === phUser.uid || phAdmin()), S = days().map(sum);
+    document.body.insertAdjacentHTML('beforeend', '<div class="ph-lb" id="phLb"><div class="ph-lbi"><img src="' + esc(p.url) + '" alt=""><div class="ph-side"><button type="button" class="cp ph-x" data-phx><i class="ti ti-x"></i></button><small>' + esc(p.name || '') + ' 님이 올림</small>' +
+      (mine ? '<label>설명<input id="phCap" maxlength="100" value="' + esc(p.cap || '') + '" placeholder="예: 야나가와 뱃놀이"></label><label>날짜<select id="phD"><option value="0">날짜 없음</option>' + S.map(function (x, i) { return '<option value="' + (i + 1) + '"' + (p.day === i + 1 ? ' selected' : '') + '>' + (i + 1) + '일째 ' + md(x.d) + '</option>'; }).join('') + '</select></label><div class="ph-act"><button type="button" class="btn-p" data-phs>저장</button><button type="button" class="cp" data-phdel>지우기</button></div>' : '<p>' + esc(p.cap || '') + '</p>') + '</div></div></div>');
+    const lb = $('phLb'), close = function () { lb.remove(); };
+    lb.addEventListener('click', function (e) {
+      if (e.target === lb || e.target.closest('[data-phx]')) close();
+      if (e.target.closest('[data-phs]')) PH.db.collection('gt_photos').doc(id).update({ cap: $('phCap').value.trim().slice(0, 100), day: +$('phD').value }).then(close, function (er) { alert('저장하지 못했어요 (' + (er.code || er.message) + ')'); });
+      if (e.target.closest('[data-phdel]') && confirm('이 사진을 지울까요?')) PH.st.ref(p.path).delete().catch(function () {}).then(function () { return PH.db.collection('gt_photos').doc(id).delete(); }).then(close, function (er) { alert('지우지 못했어요 (' + (er.code || er.message) + ')'); });
+    });
+  }
+  document.addEventListener('click', function (e) {
+    if (e.target.id === 'phIn') { const pv = new firebase.auth.GoogleAuthProvider(); pv.setCustomParameters({ prompt: 'select_account' }); phApp().auth.signInWithPopup(pv).catch(function (er) { if (!/popup-closed|cancelled/.test(er.code || '')) alert('로그인하지 못했어요 (' + (er.code || er.message) + ')'); }); }
+    if (e.target.id === 'phOut') phApp().auth.signOut();
+    const t = e.target.closest('[data-pd]'); if (t) { phDay = +t.dataset.pd; photos(); }
+    const ph = e.target.closest('[data-pid]'); if (ph) phOpen(ph.dataset.pid);
+  });
+  document.addEventListener('change', function (e) { if (e.target.id === 'phFile' && e.target.files.length) phUpload(Array.from(e.target.files)); });
+  // ── 인터넷 없이 보기 (2026-12-10): 한 번 연 화면 · 부품을 이 기기에 담아 둬요 (sw.js). 자료는 Firestore 가 기기에 담아 둬요
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/gt/sw.js', { scope: '/gt/' }).catch(function () {});
+  // 공지 한 줄: 관리자 '메모'에서 보이게 한 것 · 중요한 것 먼저. 여러 개면 [공지 N] 으로 펼쳐요
+  let noteOpen = false, noteSig = '';
+  function notice() {
+    const l = sortedMemos().filter(function (m) { return m.show !== false; }), sh = l.filter(function (m) { return m.important; }).concat(l.filter(function (m) { return !m.important; }));
+    const sig = JSON.stringify([sh.map(function (m) { return [m.id, m.content, m.date, m.important]; }), noteOpen]); if (sig === noteSig) return; noteSig = sig;
+    const line = function (m) { return '<p class="ln"><b class="' + (m.important ? '' : 'lo') + '">' + (m.important ? '중요' : '공지') + '</b>' + (m.date ? '<time>' + esc(m.date) + '</time>' : '') + '<u>' + esc(m.content || '') + '</u></p>'; };
+    $('g2Notice').innerHTML = !sh.length ? '' : line(sh[0]).replace(/<\/p>$/, (sh.length > 1 ? '<button type="button" class="more" id="g2NoteMore">' + (noteOpen ? '접기' : '공지 ' + sh.length) + '</button>' : '') + '</p>') + (noteOpen && sh.length > 1 ? '<div class="rest">' + sh.slice(1).map(line).join('') + '</div>' : '');
+  }
+  $('g2Notice').addEventListener('click', function (e) { if (e.target.id === 'g2NoteMore') { noteOpen = !noteOpen; notice(); } });
+  // 물어보기 (2026-12-10 문쌤: Claude API): 화면에 공개된 연수 자료(일정 · 숙소 · 항공편 · 날씨 · 환율 · 공지)를 moontr 서버 gtAsk 로 보내 Claude 가 답해요.
+  // 명단(이름)은 보내지 않아요. 서버가 안 되거나 하루 횟수를 넘으면 아래 규칙 답(ruleAnswer)으로 대신해요
+  const SUG = ['첫날 몇 시까지 어디로 가요?', '숙소가 어디예요?', '자유일정은 언제예요?', '옷은 어떻게 입어요?', '귀국 비행기는 몇 시?'];
+  $('g2Sug').innerHTML = SUG.map(function (s) { return '<button type="button">' + esc(s) + '</button>'; }).join('');
+  let typing = 0;
+  function ruleAnswer(q) {
+    const ds = days(), S = ds.map(sum), L = legs(ds); let t = '', src = [];
+    const line = function (it) { return md(F(it, '날짜')) + ' ' + (F(it, '시간') ? F(it, '시간') + ' ' : '') + F(it, '내용') + (F(it, '장소') ? ' (' + F(it, '장소') + ')' : ''); };
+    if (/집결|몇\s*시|첫날|출발/.test(q) && L && L.meet) { t = md(L.d1) + ' ' + F(L.meet, '시간') + '까지 ' + F(L.meet, '장소') + '으로 모여요. ' + (L.o1 ? F(L.o1, '시간') + ' 출발, ' : '') + (L.o2 ? F(L.o2, '시간') + '에 ' + F(L.o2, '장소') + ' 도착이에요.' : ''); src = ['일정 1일째', '탑승권 가는 편']; }
+    else if (/귀국|돌아|마지막|비행기/.test(q) && L && L.r1) { t = '마지막 날 ' + md(L.d2) + (L.go ? ' ' + F(L.go, '시간') + '에 공항으로 이동하고, ' : ' ') + F(L.r1, '시간') + ' ' + code(F(L.r1, '장소'))[1] + ' 출발 → ' + (L.r2 ? F(L.r2, '시간') + ' ' + code(F(L.r2, '장소'))[1] + ' 도착이에요.' : ''); src = ['탑승권 오는 편']; }
+    else if (/숙소|호텔|자\b|잠/.test(q)) { t = S.filter(function (x) { return x.bed[1] === '숙소'; }).map(function (x) { return md(x.d) + ' ' + x.bed[0]; }).join(', ') + '에서 자요.'; src = ['일정 체크인']; }
+    else if (/날씨|옷|추워|추운|입/.test(q)) { t = '후쿠오카는 지금 ' + (($('wxTemp') || {}).textContent || '') + ', ' + (($('wxDesc') || {}).textContent || '') + '이에요. ' + ((($('wxTip') || {}).textContent) || '') + ' 2월 후쿠오카는 평균 4~12°C로 쌀쌀해요.'; src = ['후쿠오카 날씨']; }
+    else if (/환전|엔|환율|돈/.test(q) && fxRate) { t = '지금 100엔은 약 ' + Math.round(fxRate * 100) + '원이에요. 1,000엔이면 약 ' + Math.round(fxRate * 1000).toLocaleString() + '원, 10,000엔이면 약 ' + Math.round(fxRate * 10000).toLocaleString() + '원이에요. 실제 환전 · 카드 환율과는 조금 달라요.'; src = ['엔화 환율']; }
+    else { const words = q.replace(/[?？!.,]/g, ' ').split(/\s+/).filter(function (w) { return w.length > 1; }).map(function (w) { return w.replace(/(은|는|이|가|을|를|에|에서|으로|로|요|예요|이에요|언제|어디)$/, ''); }).filter(function (w) { return w.length > 1; });
+      const hits = [].concat.apply([], ds.map(function (d) { return d.list; })).filter(function (it) { const s = F(it, '내용') + ' ' + F(it, '장소'); return words.some(function (w) { return s.indexOf(w) > -1; }); });
+      if (/자유/.test(q) || hits.length) { const h = hits.length ? hits : [].concat.apply([], ds.map(function (d) { return d.list; })).filter(function (it) { return /자유/.test(F(it, '내용')); }); t = h.slice(0, 5).map(line).join(' · ') + (h.length > 5 ? ' 외 ' + (h.length - 5) + '개' : '') + ''; src = ['일정']; }
+      else { t = S.map(function (x, i) { return (i + 1) + '일째 ' + x.h; }).join(' → ') + '. 더 자세한 건 왼쪽 메뉴의 일정을 눌러 보세요.'; src = ['4일 여정']; } }
+    return { t: t, src: src };
+  }
+  const ASK_URL = 'https://asia-northeast3-moon-d528d.cloudfunctions.net/gtAsk';
+  const askDev = function () { try { let d = localStorage.getItem('gtDev'); if (!d) { d = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); localStorage.setItem('gtDev', d); } return d; } catch (e) { return 'd-nostore-' + Date.now().toString(36); } };
+  // Claude 에게 줄 연수 자료: 이 화면에 이미 보이는 것만 (이름 명단은 넣지 않아요)
+  function askCtx() {
+    const ds = days(), S = ds.map(sum), L = legs(ds), out = [];
+    const y0 = ds.length && parseISODate(ds[0].d); if (y0) out.push('[연수 기간] ' + y0.getFullYear() + '년 ' + md(ds[0].d) + '(' + dw(ds[0].d) + ') ~ ' + md(ds[ds.length - 1].d) + '(' + dw(ds[ds.length - 1].d) + '), 요일은 자료가 맞아요');
+    const ln = function (it) { return (F(it, '시간') ? F(it, '시간') + ' ' : '') + F(it, '내용') + (F(it, '장소') ? ' (' + F(it, '장소') + ')' : ''); };
+    ds.forEach(function (d, i) { out.push('[' + (i + 1) + '일째 ' + md(d.d) + '(' + dw(d.d) + ')] ' + S[i].h); d.list.forEach(function (it) { out.push('  - ' + ln(it)); }); });
+    out.push('[숙소] ' + S.filter(function (x) { return x.bed[1] === '숙소'; }).map(function (x) { return md(x.d) + ' ' + x.bed[0]; }).join(', '));
+    if (L) out.push('[항공편 · 집결] ' + ['meet', 'o1', 'o2', 'go', 'r1', 'r2'].filter(function (k) { return L[k]; }).map(function (k) { return ({ meet: '집결', o1: '가는 편 출발', o2: '가는 편 도착', go: '공항 이동', r1: '오는 편 출발', r2: '오는 편 도착' })[k] + ' ' + F(L[k], '시간') + ' ' + F(L[k], '장소'); }).join(' / '));
+    const wx = ['wxTemp', 'wxDesc', 'wxTip'].map(function (k) { return (($(k) || {}).textContent || '').trim(); }).filter(Boolean).join(', '); if (wx) out.push('[후쿠오카 날씨 지금] ' + wx);
+    if (fxRate) out.push('[엔화 환율] 100엔 = 약 ' + Math.round(fxRate * 100) + '원');
+    const ns = sortedMemos().filter(function (m) { return m.show !== false; }).map(function (m) { return (m.date ? m.date + ' ' : '') + (m.content || ''); }); if (ns.length) out.push('[공지] ' + ns.join(' / '));
+    return out.join('\n').slice(0, 12000);
+  }
+  let asking = false;
+  async function answer(q) {
+    q = q.trim(); if (!q || asking) return;   // 질문 · 답은 이 기기에만 남기고, 서버는 숫자만 세요
+    asking = true; if (!($('askPanel') || ROUTE === 'ask')) openPanel(false);
+    const th = $('chatTh'); if (th) { th.insertAdjacentHTML('beforeend', '<div class="m u wait"><div class="bb">' + esc(q) + '</div></div><div class="m a wait"><span class="cav sm"><i class="ti ti-sparkles"></i></span><div class="bb"><span class="g2-caret"></span> 자료를 보고 있어요…</div></div>'); th.scrollTop = th.scrollHeight; }
+    let t = '', src = [];
+    try {
+      const hist = readLog().slice(-4).map(function (x) { return { q: x.q, a: x.a }; });
+      const ctl = new AbortController(), tm = setTimeout(function () { ctl.abort(); }, 60000);
+      const r = await fetch(ASK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: q.slice(0, 300), device: askDev(), ctx: askCtx(), history: hist }), signal: ctl.signal });
+      clearTimeout(tm); const j = await r.json().catch(function () { return {}; });
+      if (r.ok && j.answer) { t = j.answer; src = j.sources || []; } else if (r.status === 429) { const b = ruleAnswer(q); t = (j.message || '오늘 물어볼 수 있는 횟수를 다 썼어요.') + ' 자료에서 찾은 답이에요: ' + b.t; src = b.src; }
+    } catch (e) {}
+    if (!t) { const b = ruleAnswer(q); t = b.t; src = b.src; }
+    asking = false; saveLog(q, t, src);
+    if ($('askPanel') || ROUTE === 'ask') drawChat(true); else openPanel(true);
+  }
+  // ── 물어보기 대화 창 (/gt/ask, 2026-12-10 문쌤: 하나의 창에서 대화). 기록은 위 '내 질문 기록'과 같은 이 기기 저장
+  let chatNew = false;
+  function chatHTML() { return '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>물어보기</h2><span class="pg-n">이 기기에만 기록</span></div>' + chatSection(); }
+  function chatSection() {
+    return '<section class="g2-card chat"><header><span class="cav"><i class="ti ti-sparkles"></i></span><div><b>연수 도우미</b><small>AI(Claude)가 연수 자료로 답해요 · 대화 기록은 이 기기에만 남고 관리자도 볼 수 없어요</small></div><button type="button" class="cp" id="chatWipe">대화 지우기</button></header>' +
+      '<div class="th" id="chatTh" aria-live="polite"></div>' +
+      '<div class="cf"><div class="g2-sug" id="chatSug">' + SUG.map(function (x) { return '<button type="button">' + esc(x) + '</button>'; }).join('') + '</div>' +
+      '<form class="g2-box" id="chatForm"><i class="ti ti-sparkles" aria-hidden="true"></i><input id="chatQ" placeholder="무엇이든 물어보세요" autocomplete="off" aria-label="질문"><button type="submit">보내기</button></form></div></section>';
+  }
+  function drawChat(animate) {
+    const th = $('chatTh'); if (!th) return; const l = readLog();
+    const when = function (at) { const d = new Date(at); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+    th.innerHTML = (l.length ? '' : '<div class="m a"><span class="cav sm"><i class="ti ti-sparkles"></i></span><div class="bb">안녕하세요! 해외연수 일정 · 숙소 · 날씨 · 환율을 물어보세요. 아래 예시를 눌러도 돼요.</div></div>') +
+      l.map(function (x, i) { return '<div class="m u"><div class="bb">' + esc(x.q) + '</div><time>' + when(x.at) + '</time></div><div class="m a"><span class="cav sm"><i class="ti ti-sparkles"></i></span><div><div class="bb"' + (animate && i === l.length - 1 ? ' data-type="' + esc(x.a) + '"' : '') + '>' + (animate && i === l.length - 1 ? '<span class="g2-caret"></span>' : esc(x.a)) + '</div>' + ((x.s || []).length ? '<div class="src">' + x.s.map(function (z) { return '<i>근거 · ' + esc(z) + '</i>'; }).join('') + '</div>' : '') + '</div></div>'; }).join('');
+    th.scrollTop = th.scrollHeight;
+    const el = th.querySelector('[data-type]'); if (el) { const t = el.dataset.type; let i = 0; clearInterval(typing); typing = setInterval(function () { i += 2; el.innerHTML = esc(t.slice(0, i)) + (i < t.length ? '<span class="g2-caret"></span>' : ''); th.scrollTop = th.scrollHeight; if (i >= t.length) clearInterval(typing); }, 20); }
+  }
+  // 대화 창 단추 잇기 (쪽 · 옆 창 둘 다 같은 모양)
+  function bindChat() {
+    $('chatForm').addEventListener('submit', function (e) { e.preventDefault(); const q = $('chatQ').value; $('chatQ').value = ''; answer(q); });
+    $('chatSug').addEventListener('click', function (e) { const b = e.target.closest('button'); if (b) answer(b.textContent); });
+    $('chatWipe').addEventListener('click', function () { if (!confirm('이 기기에 남은 대화를 모두 지울까요?')) return; try { localStorage.removeItem(LOGK); } catch (x) {} drawLog(); drawChat(false); });
+    drawChat(chatNew); chatNew = false; setTimeout(function () { $('chatQ') && $('chatQ').focus({ preventScroll: true }); }, 60);
+  }
+  // 오른쪽 아래 '물어보기' 단추 → 옆 대화 창 (2026-12-10 문쌤 시안 6). 물어보기 쪽에서는 단추를 숨겨요
+  function openPanel(fresh) {
+    if (ROUTE === 'ask') { $('chatQ') && $('chatQ').focus(); return; }
+    if (!$('askPanel')) { document.body.insertAdjacentHTML('beforeend', '<div class="ask-panel" id="askPanel" role="dialog" aria-label="연수 도우미"><button type="button" class="ap-x" id="apX" aria-label="닫기"><i class="ti ti-x"></i></button><a class="ap-full" href="/gt/ask/" id="apFull">크게 보기</a>' + chatSection() + '</div>');
+      $('apX').addEventListener('click', closePanel); $('apFull').addEventListener('click', function (e) { e.preventDefault(); go('ask'); }); bindChat(); }
+    else if (fresh) drawChat(true);
+    document.body.classList.add('ap-on');
+  }
+  function closePanel() { const p = $('askPanel'); if (p) p.remove(); document.body.classList.remove('ap-on'); }
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanel(); });
+  document.body.insertAdjacentHTML('beforeend', '<button type="button" class="ask-fab" id="askFab"><i class="ti ti-sparkles"></i><span>물어보기</span></button>');
+  $('askFab').addEventListener('click', function () { if ($('askPanel')) closePanel(); else openPanel(false); });
+  try { if (!sessionStorage.getItem('gtFabHi')) { sessionStorage.setItem('gtFabHi', '1'); $('askFab').insertAdjacentHTML('beforeend', '<em class="fab-hi">무엇이든 물어보세요</em>'); setTimeout(function () { const h = document.querySelector('.fab-hi'); if (h) h.remove(); }, 6000); } } catch (e) {}
+  const phHero = function () { $('heroQ').placeholder = innerWidth < 640 ? '연수에 대해 물어보세요' : '연수에 대해 물어보세요 · 예: 첫날 몇 시까지 어디로 가요?'; }; phHero(); addEventListener('resize', phHero);
+  $('heroAsk').addEventListener('submit', function (e) { e.preventDefault(); const q = $('heroQ').value.trim(); if (!q) { openPanel(false); return; } $('heroQ').value = ''; answer(q); });
+  // 내 질문 기록: 이 기기 브라우저에만 (최근 30개). 서버 · 관리자에게 보내지 않아요
+  const LOGK = 'gtAskLog';
+  const readLog = function () { try { return JSON.parse(localStorage.getItem(LOGK) || '[]'); } catch (e) { return []; } };
+  function drawLog() {
+    const l = readLog(); $('g2LogN').textContent = l.length;
+    const when = function (at) { const d = new Date(at); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+    $('g2LogList').innerHTML = l.length ? l.slice().reverse().map(function (x) { return '<div class="it"><div class="q">' + esc(x.q) + '<small>' + when(x.at) + '</small></div><div class="a">' + esc(x.a) + '</div></div>'; }).join('') +
+      '<div class="ft"><span>이 기기에만 저장돼요 · 최근 30개</span><button type="button" id="g2LogDel">모두 지우기</button></div>' : '<div class="empty">아직 질문한 기록이 없어요. 위 칸에 물어보면 여기에 쌓여요.</div>';
+  }
+  function saveLog(q, a, src) { try { const l = readLog(); l.push({ q: q.slice(0, 200), a: String(a).slice(0, 600), s: src || [], at: Date.now() }); chatNew = true; localStorage.setItem(LOGK, JSON.stringify(l.slice(-30))); } catch (e) {} drawLog(); }
+  $('g2LogList').addEventListener('click', function (e) { if (e.target.id !== 'g2LogDel') return; if (!confirm('이 기기에 남은 질문 기록을 모두 지울까요?')) return; try { localStorage.removeItem(LOGK); } catch (x) {} drawLog(); });
+  drawLog();
+  $('g2Sug').addEventListener('click', function (e) { const b = e.target.closest('button'); if (b) { $('g2Q').value = b.textContent; answer(b.textContent); } });
+  $('g2Form').addEventListener('submit', function (e) { e.preventDefault(); answer($('g2Q').value); });
+  document.getElementById('g2').addEventListener('click', function (e) {
+    const r = e.target.closest('[data-route]'), g = e.target.closest('[data-go]'), d = e.target.closest('[data-day]');
+    if (r) go(r.dataset.route);
+    else if (g) { const k = g.dataset.go; if (k === 'ask') { if (ROUTE) go(''); setTimeout(function () { $('g2Q').focus(); goEl('g2Form'); }, 50); } else goEl(k); }
+    else if (d) go('schedule');
+  });
+
+  // 위 큰 스크립트가 다시 그릴 때 같이 그려요 (날씨 · 환율은 따로 오니 잠깐씩 다시 봐요)
+  const base = renderAll; renderAll = function () { base(); render(); notice(); show(); today(); };
+  // 2초마다 다시 보던 것 대신 (2026-12-10): 날씨 · 환율 · 일본어 글이 바뀔 때만 다시 그려요. 당일 '지금 · 다음'은 1분마다
+  const mo = new MutationObserver(function () { clearTimeout(mo.t); mo.t = setTimeout(function () { render(); show(); }, 150); });
+  ['wxTemp', 'wxDesc', 'fxRate', 'fxDate', 'jpText'].forEach(function (id) { const e = $(id); if (e) mo.observe(e, { childList: true, characterData: true, subtree: true }); });
+  setInterval(today, 60000);
+  let rt = 0; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { last = ''; render(); }, 200); });
+  let rw = 0; new ResizeObserver(function () { const w = $('g2Route').clientWidth; if (w && Math.abs(w - rw) > 4) { rw = w; last = ''; render(); } }).observe($('g2Route'));
+  render(); notice(); show(); today();
+})();
