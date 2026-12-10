@@ -968,6 +968,11 @@
   .room .seat{ display:flex; align-items:center; gap:6px; border-radius:8px; padding:6px 8px; font-size:13px; margin-top:4px; border:1.5px dashed var(--line); color:var(--muted); }
   .room.ghost{ opacity:.55; } .room.more{ display:grid; place-items:center; text-align:center; font-size:12.5px; color:var(--muted); border-style:dashed; }
   @media (max-width:900px){ .rmgs{ grid-template-columns:1fr; } }
+  .sex-pick{ display:inline-flex; gap:6px; white-space:nowrap; }
+  .sex-pick .sx{ display:inline-flex; align-items:center; gap:4px; border:1px solid var(--line); border-radius:8px; padding:4px 9px; font-size:13px; font-weight:700; cursor:pointer; background:var(--surface); }
+  .sex-pick .sx:has(input:checked).sx-m{ background:#E3EEFA; border-color:#7FA6D6; color:#1F5F9E; }
+  .sex-pick .sx:has(input:checked).sx-f{ background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
+  .sex-pick input{ margin:0; accent-color:var(--accent); }
 </style>
 <script>try{ if(window.top !== window) document.documentElement.classList.add('in-hub'); }catch(e){ document.documentElement.classList.add('in-hub'); }</script>
 </head>
@@ -2996,6 +3001,23 @@
 
     // 행 공통: 칸 입력 + 종류별 버튼
     function wireRow(tr, inputs, info) {
+      // 명단 성별: 칸 대신 [남] [여] 체크 (2026-12-10 문쌤). 있는 줄은 누르면 바로 저장, 새 줄은 [추가] 때 같이 저장
+      if (type === 'people' && inputs['성별']) {
+        const inp = inputs['성별'], cur = /^(남|남자|M)$/i.test(inp.value.trim()) ? '남' : /^(여|여자|F)$/i.test(inp.value.trim()) ? '여' : '';
+        inp.value = cur; inp.style.display = 'none';
+        const wrap = el('span', { class: 'sex-pick' });
+        ['남', '여'].forEach(function (v) {
+          const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = cur === v; cb.setAttribute('aria-label', v);
+          const lab = el('label', { class: 'sx sx-' + (v === '남' ? 'm' : 'f') }, [cb, v]);
+          cb.addEventListener('change', function () {
+            const nv = cb.checked ? v : ''; inp.value = nv;
+            wrap.querySelectorAll('input').forEach(function (o) { if (o !== cb) o.checked = false; });
+            if (info && info.id) db.collection('gt_items').doc(info.id).update({ 'fields.성별': nv }).then(function () { toast((nv ? nv + '으로' : '성별을 비워') + ' 저장했습니다.'); }).catch(function (err) { toast(errText(err), true); });
+          });
+          wrap.appendChild(lab);
+        });
+        inp.parentNode.insertBefore(wrap, inp);
+      }
       if (type === 'map') {
         // "33.59, 130.40" 붙여넣기 → 위도 · 경도 나눠 넣기
         inputs['위도'].addEventListener('input', function() {
@@ -3116,7 +3138,7 @@
         inputs[c] = makeInput(type, c, v);
         tr.appendChild(el('td', {}, [inputs[c]]));
       });
-      const info = { tr: tr, inputs: inputs, n: idx + 1 };
+      const info = { tr: tr, inputs: inputs, n: idx + 1, id: it.id };
       rowsInfo.push(info);
       const rowRec = { tr: tr, inputs: inputs, it: it, check: check, dayKey: type === 'schedule' ? fieldOf(it, '날짜') : null };
       existing.push(rowRec);
