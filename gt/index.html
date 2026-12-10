@@ -973,6 +973,41 @@
   .sex-pick .sx:has(input:checked).sx-m{ background:#E3EEFA; border-color:#7FA6D6; color:#1F5F9E; }
   .sex-pick .sx:has(input:checked).sx-f{ background:var(--accent-soft); border-color:var(--accent); color:var(--accent); }
   .sex-pick input{ margin:0; accent-color:var(--accent); }
+  /* 질문 칸: 제목 칸 오른쪽(시안 4) + 오른쪽 아래 단추 · 옆 창(시안 6) — 2026-12-10 */
+  #g2Form, #g2Sug, #g2Log{ display:none; }
+  .hero-in{ display:grid; grid-template-columns:minmax(0,1fr) minmax(280px,520px); column-gap:28px; align-items:center; }
+  .hero-in > *:not(.hero-ask){ grid-column:1; }
+  .hero-ask{ grid-column:2; grid-row:1 / span 4; display:flex; align-items:center; gap:10px; background:var(--surface); border:1.5px solid var(--line); border-radius:16px; padding:7px 7px 7px 16px; box-shadow:0 14px 30px -18px rgba(0,0,0,.3); font-family:'Pretendard',sans-serif; position:relative; z-index:3; }
+  .hero-ask:focus-within{ border-color:var(--accent); box-shadow:0 0 0 4px var(--accent-soft); }
+  .hero-ask > i{ color:var(--accent); font-size:20px; } .hero-ask input{ flex:1; min-width:0; border:0; outline:0; background:none; font:inherit; font-size:15.5px; color:var(--ink); padding:9px 0; }
+  .hero-ask button{ border:0; background:var(--accent); color:var(--on-accent); border-radius:11px; padding:10px 18px; font:inherit; font-weight:800; cursor:pointer; }
+  .ask-fab{ position:fixed; right:14px; bottom:calc(54px + env(safe-area-inset-bottom,0px)); z-index:70; display:flex; align-items:center; gap:7px; border:0; background:var(--accent); color:var(--on-accent); border-radius:999px; padding:12px 18px; font:inherit; font-family:'Pretendard',sans-serif; font-weight:800; font-size:15px; cursor:pointer; box-shadow:0 12px 26px -10px rgba(0,0,0,.45); transition:transform .2s; }
+  .ask-fab:hover{ transform:translateY(-2px); } .ask-fab i{ font-size:19px; }
+  .fab-hi{ position:absolute; right:0; bottom:calc(100% + 10px); white-space:nowrap; font-style:normal; font-size:13px; font-weight:700; background:var(--ink); color:var(--bg); padding:7px 12px; border-radius:10px; animation:g2up .4s ease both; }
+  .fab-hi::after{ content:""; position:absolute; right:26px; top:100%; border:6px solid transparent; border-top-color:var(--ink); }
+  body.on-ask .ask-fab, body.ap-on .ask-fab .fab-hi{ display:none; }
+  .ask-panel{ position:fixed; right:16px; top:calc(70px + env(safe-area-inset-top,0px)); bottom:calc(110px + env(safe-area-inset-bottom,0px)); width:min(400px,calc(100vw - 32px)); z-index:80; display:flex; flex-direction:column; font-family:'Pretendard',sans-serif; animation:g2up .3s ease both; }
+  .ask-panel .chat{ flex:1; height:auto; min-height:0; background:var(--surface); box-shadow:0 24px 50px -18px rgba(0,0,0,.45); }
+  .ask-panel .chat header{ padding-right:96px; } .ask-panel .chat header .cp{ display:none; }
+  .ask-panel .ap-x, .ask-panel .ap-full{ position:absolute; top:12px; z-index:2; border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:8px; font:inherit; font-size:12.5px; cursor:pointer; text-decoration:none; }
+  .ask-panel .ap-x{ right:12px; width:32px; height:30px; display:grid; place-items:center; } .ask-panel .ap-full{ right:50px; padding:5px 9px; }
+  .ask-panel .chat .m{ max-width:90%; }
+  @media (max-width:900px){ .hero-in{ grid-template-columns:1fr; } .hero-ask{ grid-column:1; grid-row:auto; margin-top:10px; } }
+  @media (max-width:600px){ .ask-fab span{ display:none; } .ask-fab{ padding:14px; } .ask-panel{ left:8px; right:8px; width:auto; top:calc(56px + env(safe-area-inset-top,0px)); bottom:calc(8px + env(safe-area-inset-bottom,0px)); } .hero-ask input{ font-size:16px; } }
+  /* 점검 고침 (2026-12-10): 시계 막대 늘어남 · 폰 질문 칸 순서 · 가로 화면 머리 높이 · 옆 창 움직임 */
+  .hero-in .clock-dday-widget{ justify-self:start; width:auto; }
+  .hero-ask{ order:9; }
+  .ask-panel{ animation:none; z-index:120; } .ask-panel .chat, .ask-panel .chat *{ animation:none !important; opacity:1; } .ask-fab{ z-index:110; } body.ap-on .ask-fab{ display:none; }
+  .g2-route path[style*="g2draw"]{ animation:none !important; stroke-dasharray:none !important; }
+  @media (max-width:900px){ .hero-in{ padding-top:12px; padding-bottom:12px; } }
+  @media (max-width:600px){ .hero .kicker{ display:none; } .hero h1{ font-size:calc(24px * var(--head-scale)); } .hero .subtitle{ margin-top:4px; font-size:13px; } }
+  @media (orientation:landscape) and (max-height:520px){
+    .hero-in{ grid-template-columns:minmax(0,1fr) minmax(240px,420px); padding-top:8px; padding-bottom:8px; }
+    .hero-ask{ grid-column:2; grid-row:1 / span 4; margin-top:0; }
+    .hero .kicker{ display:none; } .hero h1{ font-size:calc(22px * var(--head-scale)); } .hero .subtitle{ margin-top:2px; font-size:12.5px; }
+    .clock-dday-widget{ margin-top:4px; }
+    .ask-panel{ top:8px; bottom:8px; }
+  }
 </style>
 <script>try{ if(window.top !== window) document.documentElement.classList.add('in-hub'); }catch(e){ document.documentElement.classList.add('in-hub'); }</script>
 </head>
@@ -1029,6 +1064,7 @@
     <p class="kicker" id="pageKicker">FUKUOKA · FEBRUARY</p>
     <h1 id="pageTitle">50주년 해외연수(GT)</h1>
     <p class="subtitle" id="pageSubtitle"></p>
+    <form class="hero-ask" id="heroAsk" autocomplete="off"><i class="ti ti-sparkles" aria-hidden="true"></i><input id="heroQ" placeholder="연수에 대해 물어보세요 · 예: 첫날 몇 시까지 어디로 가요?" aria-label="연수에 대해 물어보기"><button type="submit">묻기</button></form>
   </div>
 </header>
 
@@ -3690,7 +3726,7 @@
   const routeFromPath = function () { const m = /\/gt\/([^/?#]+)/.exec(location.pathname); return m && m[1] !== 'index.html' ? decodeURIComponent(m[1]) : ''; };
   let ROUTE = routeFromPath();
   try { const r = sessionStorage.getItem('gtRoute'); if (r !== null) { sessionStorage.removeItem('gtRoute'); ROUTE = r; history.replaceState(null, '', '/gt/' + (r ? r + '/' : '') + location.search); } } catch (e) {}
-  function go(r) { if (r !== ROUTE) { ROUTE = r; history.pushState(null, '', '/gt/' + (r ? r + '/' : '')); pageSig = ''; show(); } scrollTo(0, 0); }   // 쪽을 열면 늘 창 맨 위(헤더)부터 (2026-12-10 문쌤)
+  function go(r) { if (r !== ROUTE) { closePanel(); ROUTE = r; history.pushState(null, '', '/gt/' + (r ? r + '/' : '')); pageSig = ''; show(); } scrollTo(0, 0); }   // 쪽을 열면 늘 창 맨 위(헤더)부터 (2026-12-10 문쌤)
   addEventListener('popstate', function () { ROUTE = routeFromPath(); pageSig = ''; show(); scrollTo(0, 0); });
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   function markSide() { $('g2Side').querySelectorAll('[data-route]').forEach(function (b) { b.classList.toggle('on', b.dataset.route === ROUTE); }); }
@@ -3700,6 +3736,7 @@
     if (!({ weather: 1, exchange: 1, japanese: 1 })[ROUTE]) parkCards();
     const home = !ROUTE; document.querySelectorAll('#g2 .g2-home').forEach(function (el) { el.hidden = !home; el.style.display = home ? '' : 'none'; });
     $('g2Page').hidden = home; markSide();
+    document.body.classList.toggle('on-ask', ROUTE === 'ask');
     if (home) { document.title = settings.title || document.title; if (pageSig) { pageSig = ''; last = ''; render(); } return; }
     // 현지 정보 쪽: 예전 카드를 이 쪽으로 옮겨 보여 줘요 (떠나면 제자리로)
     const LOCAL = { weather: ['wxCard', '후쿠오카 날씨'], exchange: ['fxCard', '엔화 환율'], japanese: ['jpCard', '일본어 한마디'] };
@@ -3709,11 +3746,7 @@
       localPage(ROUTE, $('g2Local')); document.title = LOCAL[ROUTE][1] + ' · ' + (settings.title || ''); return;
     }
     if (ROUTE === 'ask') {
-      if (pageSig !== 'ask') { pageSig = 'ask'; $('g2Page').innerHTML = chatHTML(); document.title = '물어보기 · ' + (settings.title || '');
-        $('chatForm').addEventListener('submit', function (e) { e.preventDefault(); const q = $('chatQ').value; $('chatQ').value = ''; answer(q); });
-        $('chatSug').addEventListener('click', function (e) { const b = e.target.closest('button'); if (b) answer(b.textContent); });
-        $('chatWipe').addEventListener('click', function () { if (!confirm('이 기기에 남은 대화를 모두 지울까요?')) return; try { localStorage.removeItem(LOGK); } catch (x) {} drawLog(); drawChat(false); });
-        drawChat(chatNew); chatNew = false; setTimeout(function () { $('chatQ') && $('chatQ').focus({ preventScroll: true }); }, 50); }
+      if (pageSig !== 'ask') { pageSig = 'ask'; closePanel(); $('g2Page').innerHTML = chatHTML(); document.title = '물어보기 · ' + (settings.title || ''); bindChat(); }
       return;
     }
     if (ROUTE === 'rooms') {
@@ -3923,13 +3956,13 @@
       if (/자유/.test(q) || hits.length) { const h = hits.length ? hits : [].concat.apply([], ds.map(function (d) { return d.list; })).filter(function (it) { return /자유/.test(F(it, '내용')); }); t = h.slice(0, 5).map(line).join(' · ') + (h.length > 5 ? ' 외 ' + (h.length - 5) + '개' : '') + ''; src = ['일정']; }
       else { t = S.map(function (x, i) { return (i + 1) + '일째 ' + x.h; }).join(' → ') + '. 더 자세한 건 왼쪽 메뉴의 일정을 눌러 보세요.'; src = ['4일 여정']; } }
     saveLog(q, t, src);
-    if (ROUTE !== 'ask') go('ask'); else drawChat(true);
+    if ($('askPanel') || ROUTE === 'ask') drawChat(true); else openPanel(true);
   }
   // ── 물어보기 대화 창 (/gt/ask, 2026-12-10 문쌤: 하나의 창에서 대화). 기록은 위 '내 질문 기록'과 같은 이 기기 저장
   let chatNew = false;
-  function chatHTML() {
-    return '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>물어보기</h2><span class="pg-n">이 기기에만 기록</span></div>' +
-      '<section class="g2-card chat"><header><span class="cav"><i class="ti ti-sparkles"></i></span><div><b>연수 도우미</b><small>일정 · 날씨 · 환율에서 찾아 답해요 · 대화는 이 기기에만 남고 관리자도 볼 수 없어요</small></div><button type="button" class="cp" id="chatWipe">대화 지우기</button></header>' +
+  function chatHTML() { return '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>물어보기</h2><span class="pg-n">이 기기에만 기록</span></div>' + chatSection(); }
+  function chatSection() {
+    return '<section class="g2-card chat"><header><span class="cav"><i class="ti ti-sparkles"></i></span><div><b>연수 도우미</b><small>일정 · 날씨 · 환율에서 찾아 답해요 · 대화는 이 기기에만 남고 관리자도 볼 수 없어요</small></div><button type="button" class="cp" id="chatWipe">대화 지우기</button></header>' +
       '<div class="th" id="chatTh" aria-live="polite"></div>' +
       '<div class="cf"><div class="g2-sug" id="chatSug">' + SUG.map(function (x) { return '<button type="button">' + esc(x) + '</button>'; }).join('') + '</div>' +
       '<form class="g2-box" id="chatForm"><i class="ti ti-sparkles" aria-hidden="true"></i><input id="chatQ" placeholder="무엇이든 물어보세요" autocomplete="off" aria-label="질문"><button type="submit">보내기</button></form></div></section>';
@@ -3942,6 +3975,28 @@
     th.scrollTop = th.scrollHeight;
     const el = th.querySelector('[data-type]'); if (el) { const t = el.dataset.type; let i = 0; clearInterval(typing); typing = setInterval(function () { i += 2; el.innerHTML = esc(t.slice(0, i)) + (i < t.length ? '<span class="g2-caret"></span>' : ''); th.scrollTop = th.scrollHeight; if (i >= t.length) clearInterval(typing); }, 20); }
   }
+  // 대화 창 단추 잇기 (쪽 · 옆 창 둘 다 같은 모양)
+  function bindChat() {
+    $('chatForm').addEventListener('submit', function (e) { e.preventDefault(); const q = $('chatQ').value; $('chatQ').value = ''; answer(q); });
+    $('chatSug').addEventListener('click', function (e) { const b = e.target.closest('button'); if (b) answer(b.textContent); });
+    $('chatWipe').addEventListener('click', function () { if (!confirm('이 기기에 남은 대화를 모두 지울까요?')) return; try { localStorage.removeItem(LOGK); } catch (x) {} drawLog(); drawChat(false); });
+    drawChat(chatNew); chatNew = false; setTimeout(function () { $('chatQ') && $('chatQ').focus({ preventScroll: true }); }, 60);
+  }
+  // 오른쪽 아래 '물어보기' 단추 → 옆 대화 창 (2026-12-10 문쌤 시안 6). 물어보기 쪽에서는 단추를 숨겨요
+  function openPanel(fresh) {
+    if (ROUTE === 'ask') { $('chatQ') && $('chatQ').focus(); return; }
+    if (!$('askPanel')) { document.body.insertAdjacentHTML('beforeend', '<div class="ask-panel" id="askPanel" role="dialog" aria-label="연수 도우미"><button type="button" class="ap-x" id="apX" aria-label="닫기"><i class="ti ti-x"></i></button><a class="ap-full" href="/gt/ask/" id="apFull">크게 보기</a>' + chatSection() + '</div>');
+      $('apX').addEventListener('click', closePanel); $('apFull').addEventListener('click', function (e) { e.preventDefault(); go('ask'); }); bindChat(); }
+    else if (fresh) drawChat(true);
+    document.body.classList.add('ap-on');
+  }
+  function closePanel() { const p = $('askPanel'); if (p) p.remove(); document.body.classList.remove('ap-on'); }
+  addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanel(); });
+  document.body.insertAdjacentHTML('beforeend', '<button type="button" class="ask-fab" id="askFab"><i class="ti ti-sparkles"></i><span>물어보기</span></button>');
+  $('askFab').addEventListener('click', function () { if ($('askPanel')) closePanel(); else openPanel(false); });
+  try { if (!sessionStorage.getItem('gtFabHi')) { sessionStorage.setItem('gtFabHi', '1'); $('askFab').insertAdjacentHTML('beforeend', '<em class="fab-hi">무엇이든 물어보세요</em>'); setTimeout(function () { const h = document.querySelector('.fab-hi'); if (h) h.remove(); }, 6000); } } catch (e) {}
+  const phHero = function () { $('heroQ').placeholder = innerWidth < 640 ? '연수에 대해 물어보세요' : '연수에 대해 물어보세요 · 예: 첫날 몇 시까지 어디로 가요?'; }; phHero(); addEventListener('resize', phHero);
+  $('heroAsk').addEventListener('submit', function (e) { e.preventDefault(); const q = $('heroQ').value.trim(); if (!q) { openPanel(false); return; } $('heroQ').value = ''; answer(q); });
   // 내 질문 기록: 이 기기 브라우저에만 (최근 30개). 서버 · 관리자에게 보내지 않아요
   const LOGK = 'gtAskLog';
   const readLog = function () { try { return JSON.parse(localStorage.getItem(LOGK) || '[]'); } catch (e) { return []; } };
