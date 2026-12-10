@@ -665,8 +665,8 @@
   .g2-log{ margin-top:10px; text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:14px; }
   .g2-log summary{ cursor:pointer; padding:10px 16px; font-size:14px; font-weight:700; list-style:none; display:flex; align-items:center; gap:8px; }
   .g2-log summary::-webkit-details-marker{ display:none; }
-  .g2-log summary::after{ content:"펼치기"; margin-left:auto; font-size:12.5px; font-weight:500; color:var(--accent); }
-  .g2-log[open] summary::after{ content:"접기"; }
+  .g2-log summary::after{ content:"대화 창 열기 ›"; margin-left:auto; font-size:12.5px; font-weight:500; color:var(--accent); }
+  .g2-log[open] summary::after{ content:"대화 창 열기 ›"; }
   .g2-log summary .g2-pv{ font-size:12px; font-weight:500; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .g2-log summary span{ font-size:11.5px; background:var(--accent-soft); color:var(--accent); padding:1px 7px; border-radius:5px; }
   .g2-log .it{ padding:10px 16px; border-top:1px solid var(--line); font-size:14px; }
@@ -864,6 +864,36 @@
   .pg-tbl{ padding:12px; overflow-x:auto; }
   @media (max-width:860px){ .pg-map .map-wrap{ grid-template-columns:1fr; } .pg-map .map-container{ order:0; position:relative; top:0; height:320px; } .pg-days{ top:52px; } }
   @media (max-width:560px){ .pg-ppl{ grid-template-columns:repeat(2,minmax(0,1fr)); } .pg-day .dn b{ font-size:22px; } .pg-day .tl li{ grid-template-columns:44px 12px minmax(0,1fr); } .pg-day .tl li::before{ left:57px; } }
+  /* 대화 창 · 현지 쪽 (2026-12-10) */
+  .chat{ display:flex; flex-direction:column; height:clamp(420px,calc(100vh - 320px),640px); overflow:hidden; }
+  .chat header{ display:flex; align-items:center; gap:12px; padding:12px 16px; border-bottom:1px solid var(--line); }
+  .chat header b{ display:block; font-size:16px; } .chat header small{ font-size:12.5px; color:var(--muted); }
+  .chat header .cp{ margin-left:auto; border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:8px; padding:6px 10px; font:inherit; font-size:12.5px; cursor:pointer; }
+  .cav{ width:38px; height:38px; flex:none; border-radius:12px; background:var(--accent); color:var(--on-accent); display:grid; place-items:center; font-size:19px; }
+  .cav.sm{ width:30px; height:30px; border-radius:10px; font-size:15px; background:var(--accent-soft); color:var(--accent); }
+  .chat .th{ flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:12px; background:linear-gradient(var(--bg),var(--surface)); }
+  .chat .m{ display:flex; gap:8px; max-width:80%; animation:g2up .35s ease both; }
+  .chat .m.u{ align-self:flex-end; flex-direction:column; align-items:flex-end; }
+  .chat .m.u .bb{ background:var(--accent); color:var(--on-accent); border-radius:16px 16px 4px 16px; }
+  .chat .m.a .bb{ background:var(--surface); border:1px solid var(--line); border-radius:4px 16px 16px 16px; }
+  .chat .bb{ padding:10px 14px; font-size:15px; line-height:1.6; word-break:keep-all; overflow-wrap:anywhere; }
+  .chat .m time{ font-size:11px; color:var(--muted); margin-top:2px; }
+  .chat .src{ display:flex; flex-wrap:wrap; gap:4px; margin-top:4px; } .chat .src i{ font-style:normal; font-size:11.5px; color:var(--muted); background:var(--bg); border:1px solid var(--line); border-radius:6px; padding:0 7px; }
+  .chat .cf{ padding:10px 14px 14px; border-top:1px solid var(--line); background:var(--surface); }
+  .chat .cf .g2-sug{ justify-content:flex-start; margin:0 0 8px; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
+  .chat .cf .g2-sug button{ flex:none; }
+  .g2-local{ max-width:none; display:grid; grid-template-columns:minmax(0,5fr) minmax(0,6fr); gap:16px; align-items:start; }
+  .g2-local .lside{ padding:16px 18px; }
+  .g2-local .lside h3{ margin:0 0 10px; font-size:15px; display:flex; align-items:center; gap:8px; }
+  .g2-local .lside h3 span{ font-size:12px; color:var(--accent); background:var(--accent-soft); padding:1px 7px; border-radius:5px; }
+  .lmut{ font-size:13px; color:var(--muted); margin:8px 0 0; }
+  .jpall{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .jpall button{ text-align:left; border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:12px; padding:9px 12px; font:inherit; cursor:pointer; transition:border-color .2s,transform .2s; }
+  .jpall button:hover{ border-color:var(--accent); transform:translateY(-2px); }
+  .jpall b{ display:block; font-size:15.5px; } .jpall small{ display:block; font-size:12px; color:var(--accent); font-weight:700; } .jpall span{ font-size:13px; color:var(--muted); } .jpall em{ font-style:normal; font-size:11px; color:var(--accent); }
+  .fxt{ width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; } .fxt th,.fxt td{ padding:7px 10px; border-bottom:1px solid var(--line); text-align:right; font-size:14.5px; } .fxt th{ font-size:12.5px; color:var(--muted); } .fxt td:first-child,.fxt th:first-child{ text-align:left; } .fxt td:last-child{ font-weight:800; color:var(--accent); }
+  .pack{ list-style:none; margin:0; padding:0; display:grid; gap:8px; } .pack li{ display:flex; gap:12px; align-items:flex-start; border:1px solid var(--line); border-radius:12px; padding:10px 12px; } .pack li > i{ font-size:22px; color:var(--accent); } .pack b{ display:block; font-size:15px; } .pack small{ font-size:13px; color:var(--muted); }
+  @media (max-width:860px){ .g2-local{ grid-template-columns:1fr; } .chat{ height:calc(100vh - 120px); } .chat .m{ max-width:92%; } }
 </style>
 <script>try{ if(window.top !== window) document.documentElement.classList.add('in-hub'); }catch(e){ document.documentElement.classList.add('in-hub'); }</script>
 </head>
@@ -942,7 +972,7 @@
       <form class="g2-box" id="g2Form"><i class="ti ti-sparkles" aria-hidden="true"></i><input id="g2Q" placeholder="연수에 대해 물어보세요 · 예: 첫날 몇 시까지 어디로 가요?" autocomplete="off" aria-label="연수에 대해 물어보기"><button type="submit">묻기</button></form>
       <div class="g2-sug" id="g2Sug"></div>
       <div class="g2-ans" id="g2Ans" hidden><div class="av"><i class="ti ti-sparkles" aria-hidden="true"></i></div><div><div class="q" id="g2AnsQ"></div><div class="t" id="g2AnsT"></div><div class="src" id="g2AnsS"></div></div></div>
-      <details class="g2-log" id="g2Log"><summary>내 질문 기록 <span id="g2LogN">0</span><small class="g2-pv"><i class="ti ti-lock"></i>질문과 답은 이 기기에만 기록돼요 · 관리자도 볼 수 없어요</small></summary><div id="g2LogList"></div></details>
+      <details class="g2-log" id="g2Log"><summary data-route="ask">내 질문 기록 <span id="g2LogN">0</span><small class="g2-pv"><i class="ti ti-lock"></i>질문과 답은 이 기기에만 기록돼요 · 관리자도 볼 수 없어요</small></summary><div id="g2LogList"></div></details>
     </div>
     <div class="g2-two g2-home">
       <section class="g2-card g2-pass" aria-label="탑승권">
@@ -3511,7 +3541,7 @@
     $('g2Side').innerHTML = '<h6>여행</h6><button type="button" data-route=""><i class="ti ti-home"></i>한눈에 보기</button>' +
       vis.map(function (c) { return '<button type="button" data-route="' + esc(routeOf(c)) + '"><i class="ti ti-' + esc(c.icon || ic[catType(c)]) + '"></i>' + esc(c.name) + '<em>' + itemsOf(c.id).length + '</em></button>'; }).join('') +
       '<h6>현지</h6><button type="button" data-route="weather"><i class="ti ti-sun"></i>후쿠오카 날씨</button><button type="button" data-route="exchange"><i class="ti ti-currency-yen"></i>환율 계산</button><button type="button" data-route="japanese"><i class="ti ti-language"></i>일본어 한마디</button>' +
-      '<h6>도움</h6><button type="button" data-go="ask"><i class="ti ti-sparkles"></i>물어보기</button><a class="g2-ext" href="/gt/terms/" target="_blank" rel="noopener"><i class="ti ti-file-text"></i>이용약관<i class="ti ti-external-link"></i></a><a class="g2-ext" href="/gt/privacy/" target="_blank" rel="noopener"><i class="ti ti-shield-lock"></i>개인정보 처리방침<i class="ti ti-external-link"></i></a>';
+      '<h6>도움</h6><button type="button" data-route="ask"><i class="ti ti-message-chatbot"></i>물어보기</button><a class="g2-ext" href="/gt/terms/" target="_blank" rel="noopener"><i class="ti ti-file-text"></i>이용약관<i class="ti ti-external-link"></i></a><a class="g2-ext" href="/gt/privacy/" target="_blank" rel="noopener"><i class="ti ti-shield-lock"></i>개인정보 처리방침<i class="ti ti-external-link"></i></a>';
     markSide();
     // 탑승권
     if (L) {
@@ -3566,7 +3596,15 @@
     if (LOCAL[ROUTE]) {
       if (pageSig === ROUTE) return; pageSig = ROUTE; parkCards();
       $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>' + LOCAL[ROUTE][1] + '</h2><button type="button" class="cp" data-copy>주소 복사</button></div><div class="g2-local" id="g2Local"></div>';
-      $('g2Local').appendChild($(LOCAL[ROUTE][0])); document.title = LOCAL[ROUTE][1] + ' · ' + (settings.title || ''); return;
+      $('g2Local').appendChild($(LOCAL[ROUTE][0])); $('g2Local').insertAdjacentHTML('beforeend', '<div class="g2-card lside" id="g2Side2">' + localSide(ROUTE) + '</div>'); document.title = LOCAL[ROUTE][1] + ' · ' + (settings.title || ''); return;
+    }
+    if (ROUTE === 'ask') {
+      if (pageSig !== 'ask') { pageSig = 'ask'; $('g2Page').innerHTML = chatHTML(); document.title = '물어보기 · ' + (settings.title || '');
+        $('chatForm').addEventListener('submit', function (e) { e.preventDefault(); const q = $('chatQ').value; $('chatQ').value = ''; answer(q); });
+        $('chatSug').addEventListener('click', function (e) { const b = e.target.closest('button'); if (b) answer(b.textContent); });
+        $('chatWipe').addEventListener('click', function () { if (!confirm('이 기기에 남은 대화를 모두 지울까요?')) return; try { localStorage.removeItem(LOGK); } catch (x) {} drawLog(); drawChat(false); });
+        drawChat(chatNew); chatNew = false; setTimeout(function () { $('chatQ') && $('chatQ').focus({ preventScroll: true }); }, 50); }
+      return;
     }
     if (ROUTE === 'policy') {
       if (pageSig === 'policy') return; pageSig = 'policy';
@@ -3606,6 +3644,17 @@
     adminBtn(c, box);
   }
   function adminBtn(c, box) { if (!isAdmin) return; const b = document.createElement('button'); b.className = 'panel-edit-btn'; b.innerHTML = '<i class="ti ti-pencil"></i> 관리자: 이 카테고리 내용 입력'; b.addEventListener('click', function () { dashItemCatId = c.id; openDashboard('items'); }); box.appendChild(b); }
+  // 현지 쪽 오른쪽 칸 (2026-12-10 문쌤: 칸이 너무 많이 남아요)
+  function localSide(r) {
+    if (r === 'japanese') return '<h3>표현 모두 보기 <span>' + JP_PHRASES.length + '개</span></h3><div class="jpall">' + JP_PHRASES.map(function (x, i) { return '<button type="button" data-jp="' + i + '"><b lang="ja">' + esc(x.ja) + '</b><small>' + esc(x.read) + '</small><span>' + esc(x.ko) + (x.must ? ' <em>필수</em>' : '') + '</span></button>'; }).join('') + '</div>';
+    if (r === 'exchange') { if (!fxRate) return '<h3>바로 보는 환율표</h3><p class="lmut">환율을 불러오는 중이에요…</p>';
+      const w = function (n) { return Math.round(n).toLocaleString(); };
+      return '<h3>바로 보는 환율표 <span>100엔 = ' + w(fxRate * 100) + '원</span></h3><table class="fxt"><tr><th>엔</th><th>원</th></tr>' + [100, 500, 1000, 2000, 3000, 5000, 10000, 20000, 50000].map(function (y) { return '<tr><td>' + w(y) + '엔</td><td>' + w(y * fxRate) + '원</td></tr>'; }).join('') + '</table>' +
+        '<h3 style="margin-top:14px">원 → 엔</h3><table class="fxt">' + [10000, 50000, 100000, 300000].map(function (k) { return '<tr><td>' + w(k) + '원</td><td>약 ' + w(k / fxRate) + '엔</td></tr>'; }).join('') + '</table><p class="lmut">편의점 · 자판기 · 버스는 동전을 많이 써요. 1,000엔 지폐를 넉넉히 바꿔 가세요.</p>'; }
+    const tips = [['ti-jacket', '겉옷', '얇은 패딩이나 코트 하나. 낮 12° · 아침저녁 4° 안팎'], ['ti-umbrella', '우산', '2월에도 비가 자주 와요. 접는 우산 하나'], ['ti-shoe', '신발', '하우스텐보스 · 다자이후는 많이 걸어요. 편한 운동화'], ['ti-plug', '돼지코', '일본은 110V · 11자 콘센트. 멀티 어댑터 챙기기'], ['ti-pill', '상비약', '감기약 · 소화제 · 밴드 (현지 약은 이름이 낯설어요)']];
+    return '<h3>2월 후쿠오카 · 챙길 것</h3><ul class="pack">' + tips.map(function (x) { return '<li><i class="ti ' + x[0] + '"></i><div><b>' + x[1] + '</b><small>' + x[2] + '</small></div></li>'; }).join('') + '</ul>';
+  }
+  document.addEventListener('click', function (e) { const b = e.target.closest('[data-jp]'); if (b) { showPhrase(+b.dataset.jp); scrollTo({ top: 0, behavior: 'smooth' }); } });
   // 공지 한 줄: 관리자 '메모'에서 보이게 한 것 · 중요한 것 먼저. 여러 개면 [공지 N] 으로 펼쳐요
   let noteOpen = false, noteSig = '';
   function notice() {
@@ -3632,10 +3681,25 @@
       const hits = [].concat.apply([], ds.map(function (d) { return d.list; })).filter(function (it) { const s = F(it, '내용') + ' ' + F(it, '장소'); return words.some(function (w) { return s.indexOf(w) > -1; }); });
       if (/자유/.test(q) || hits.length) { const h = hits.length ? hits : [].concat.apply([], ds.map(function (d) { return d.list; })).filter(function (it) { return /자유/.test(F(it, '내용')); }); t = h.slice(0, 5).map(line).join(' · ') + (h.length > 5 ? ' 외 ' + (h.length - 5) + '개' : '') + ''; src = ['일정']; }
       else { t = S.map(function (x, i) { return (i + 1) + '일째 ' + x.h; }).join(' → ') + '. 더 자세한 건 왼쪽 메뉴의 일정을 눌러 보세요.'; src = ['4일 여정']; } }
-    $('g2Ans').hidden = false; $('g2AnsQ').textContent = q; $('g2AnsS').innerHTML = src.map(function (s) { return '<i>근거 · ' + esc(s) + '</i>'; }).join('');
-    const el = $('g2AnsT'); let i = 0; clearInterval(typing); el.innerHTML = '<span class="g2-caret"></span>';
-    saveLog(q, t);
-    typing = setInterval(function () { i += 2; el.innerHTML = esc(t.slice(0, i)) + (i < t.length ? '<span class="g2-caret"></span>' : ''); if (i >= t.length) clearInterval(typing); }, 22);
+    saveLog(q, t, src);
+    if (ROUTE !== 'ask') go('ask'); else drawChat(true);
+  }
+  // ── 물어보기 대화 창 (/gt/ask, 2026-12-10 문쌤: 하나의 창에서 대화). 기록은 위 '내 질문 기록'과 같은 이 기기 저장
+  let chatNew = false;
+  function chatHTML() {
+    return '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>물어보기</h2><span class="pg-n">이 기기에만 기록</span><button type="button" class="cp" data-copy>주소 복사</button></div>' +
+      '<section class="g2-card chat"><header><span class="cav"><i class="ti ti-sparkles"></i></span><div><b>연수 도우미</b><small>일정 · 날씨 · 환율에서 찾아 답해요 · 대화는 이 기기에만 남고 관리자도 볼 수 없어요</small></div><button type="button" class="cp" id="chatWipe">대화 지우기</button></header>' +
+      '<div class="th" id="chatTh" aria-live="polite"></div>' +
+      '<div class="cf"><div class="g2-sug" id="chatSug">' + SUG.map(function (x) { return '<button type="button">' + esc(x) + '</button>'; }).join('') + '</div>' +
+      '<form class="g2-box" id="chatForm"><i class="ti ti-sparkles" aria-hidden="true"></i><input id="chatQ" placeholder="무엇이든 물어보세요" autocomplete="off" aria-label="질문"><button type="submit">보내기</button></form></div></section>';
+  }
+  function drawChat(animate) {
+    const th = $('chatTh'); if (!th) return; const l = readLog();
+    const when = function (at) { const d = new Date(at); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+    th.innerHTML = (l.length ? '' : '<div class="m a"><span class="cav sm"><i class="ti ti-sparkles"></i></span><div class="bb">안녕하세요! 해외연수 일정 · 숙소 · 날씨 · 환율을 물어보세요. 아래 예시를 눌러도 돼요.</div></div>') +
+      l.map(function (x, i) { return '<div class="m u"><div class="bb">' + esc(x.q) + '</div><time>' + when(x.at) + '</time></div><div class="m a"><span class="cav sm"><i class="ti ti-sparkles"></i></span><div><div class="bb"' + (animate && i === l.length - 1 ? ' data-type="' + esc(x.a) + '"' : '') + '>' + (animate && i === l.length - 1 ? '<span class="g2-caret"></span>' : esc(x.a)) + '</div>' + ((x.s || []).length ? '<div class="src">' + x.s.map(function (z) { return '<i>근거 · ' + esc(z) + '</i>'; }).join('') + '</div>' : '') + '</div></div>'; }).join('');
+    th.scrollTop = th.scrollHeight;
+    const el = th.querySelector('[data-type]'); if (el) { const t = el.dataset.type; let i = 0; clearInterval(typing); typing = setInterval(function () { i += 2; el.innerHTML = esc(t.slice(0, i)) + (i < t.length ? '<span class="g2-caret"></span>' : ''); th.scrollTop = th.scrollHeight; if (i >= t.length) clearInterval(typing); }, 20); }
   }
   // 내 질문 기록: 이 기기 브라우저에만 (최근 30개). 서버 · 관리자에게 보내지 않아요
   const LOGK = 'gtAskLog';
@@ -3646,7 +3710,7 @@
     $('g2LogList').innerHTML = l.length ? l.slice().reverse().map(function (x) { return '<div class="it"><div class="q">' + esc(x.q) + '<small>' + when(x.at) + '</small></div><div class="a">' + esc(x.a) + '</div></div>'; }).join('') +
       '<div class="ft"><span>이 기기에만 저장돼요 · 최근 30개</span><button type="button" id="g2LogDel">모두 지우기</button></div>' : '<div class="empty">아직 질문한 기록이 없어요. 위 칸에 물어보면 여기에 쌓여요.</div>';
   }
-  function saveLog(q, a) { try { const l = readLog(); l.push({ q: q.slice(0, 200), a: String(a).slice(0, 600), at: Date.now() }); localStorage.setItem(LOGK, JSON.stringify(l.slice(-30))); } catch (e) {} drawLog(); }
+  function saveLog(q, a, src) { try { const l = readLog(); l.push({ q: q.slice(0, 200), a: String(a).slice(0, 600), s: src || [], at: Date.now() }); chatNew = true; localStorage.setItem(LOGK, JSON.stringify(l.slice(-30))); } catch (e) {} drawLog(); }
   $('g2LogList').addEventListener('click', function (e) { if (e.target.id !== 'g2LogDel') return; if (!confirm('이 기기에 남은 질문 기록을 모두 지울까요?')) return; try { localStorage.removeItem(LOGK); } catch (x) {} drawLog(); });
   drawLog();
   $('g2Sug').addEventListener('click', function (e) { const b = e.target.closest('button'); if (b) { $('g2Q').value = b.textContent; answer(b.textContent); } });
