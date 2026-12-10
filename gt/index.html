@@ -36,7 +36,7 @@
 
 <style>
   /* 온글잎 윤탱이와 친구들 (눈누). 불러오지 못하면 '나눔펜'으로 대신 표시됩니다. */
-  @font-face{ font-family:'OwnglyphYuntaeng'; src:url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2608211801@font-160/font-160/온글잎 윤탱체.woff2') format('woff2'); font-weight:400; font-display:swap; }
+  @font-face{ font-family:'OngleipUnz'; src:url('fonts/unz.woff2') format('woff2'); font-weight:400; font-display:swap; }   /* 윤탱체 대신 (2026-12-10) */
   @font-face{ font-family:'OngleipRyudung'; src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2405-2@1.0/Ownglyph_ryuttung-Rg.woff2') format('woff2'); font-weight:normal; font-display:swap; }
 
   /* ───────── 디자인 3가지 (2월 후쿠오카) ───────── */
@@ -78,9 +78,9 @@
   }
 
   /* ───────── 글꼴 조합 (제목 / 본문) ─────────
-     고운바탕 / 윤탱체+개구(손글씨 본문) / 류뚱체+고운돋움(동글한 정자 본문) */
+     고운바탕 / 언즈체+개구(손글씨 본문) / 류뚱체+고운돋움(동글한 정자 본문) */
   :root, body[data-font="classic"]{ --f-head:'Gowun Batang',serif; --f-body:'Gowun Batang',serif; --head-w:700; --head-scale:1; --body-scale:1; }
-  body[data-font="yuntaeng"]{ --f-head:'OwnglyphYuntaeng','Nanum Pen Script',cursive; --f-body:'Gaegu',cursive; --head-w:400; --head-scale:1.2; --body-scale:1.15; }
+  body[data-font="yuntaeng"]{ --f-head:'OngleipUnz','Nanum Pen Script',cursive; --f-body:'Gaegu',cursive; --head-w:400; --head-scale:1.2; --body-scale:1.15; }
   body[data-font="ryudung"]{ --f-head:'OngleipRyudung','Nanum Pen Script',cursive; --f-body:'Gowun Dodum',sans-serif; --head-w:400; --head-scale:1.15; --body-scale:1.05; }
 
   *{box-sizing:border-box;}
@@ -676,7 +676,6 @@
   .g2-log .ft button{ border:1px solid var(--line); background:none; color:var(--ink); border-radius:8px; padding:5px 10px; font:inherit; font-size:12.5px; cursor:pointer; }
   .g2-log .empty{ padding:12px 16px; border-top:1px solid var(--line); font-size:13px; color:var(--muted); }
   /* 공지: 상자 없이 검색창 위 한 줄 (2026-12-10 문쌤 시안 1, 언즈체). 예전 공지 상자는 숨겨요 */
-  @font-face{ font-family:'OngleipUnz'; src:url('fonts/unz.woff2') format('woff2'); font-display:swap; }
   #memoSection{ display:none; }
   .g2-notice{ margin:0 0 14px; text-align:center; }
   .g2-notice .ln{ font-family:'OngleipUnz','Gowun Dodum',sans-serif; font-size:clamp(22px,2.6vw,30px); line-height:1.3; color:var(--ink); margin:0; }
@@ -734,7 +733,7 @@
   .g2-day li b{ font-size:12px; color:var(--accent); font-variant-numeric:tabular-nums; flex:none; }
   .g2-day li i{ width:5px; height:5px; border-radius:2px; background:var(--line); flex:none; transform:translateY(-2px); }
   .g2-day .bed{ margin:9px -12px 0; padding:8px 12px 10px; border-top:1px dashed var(--line); font-size:12px; color:var(--muted); display:flex; gap:6px; }
-  .g2-day .bed b{ color:var(--ink); font-weight:600; }
+  .g2-day .bed b{ color:var(--ink); font-weight:600; display:inline-block; margin-top:1px; font-size:12.5px; line-height:1.4; }
   .g2-stats{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-top:16px; }
   .g2-st{ padding:14px 16px 16px; display:flex; flex-direction:column; cursor:pointer; transition:transform .25s; }
   .g2-st:hover{ transform:translateY(-3px); }
@@ -1023,7 +1022,7 @@
   ];
   const FONTS = [
     { id: 'classic',    name: '고운바탕 · 단정한 명조', face: "'Gowun Batang',serif" },
-    { id: 'yuntaeng',   name: '윤탱체 + 개구', face: "'OwnglyphYuntaeng','Nanum Pen Script',cursive" },
+    { id: 'yuntaeng',   name: '언즈체 + 개구', face: "'OngleipUnz','Nanum Pen Script',cursive" },   // 2026-12-10 윤탱체 → 언즈체 (id 는 그대로)
     { id: 'ryudung',    name: '류뚱체 + 고운돋움', face: "'OngleipRyudung','Nanum Pen Script',cursive" }
   ];
   function readPref(key) { try { return localStorage.getItem(key) || ''; } catch(e) { return ''; } }
@@ -3438,7 +3437,7 @@
     $('g2Nights').textContent = Object.keys(cnt).map(function (k) { return k + ' ' + cnt[k] + '박'; }).join(' · ');
     const today = new Date(), tk = today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0') + '-' + String(today.getDate()).padStart(2, '0');
     $('g2Days').innerHTML = S.map(function (x, i) { return '<button type="button" class="g2-day' + (x.d === tk ? ' today' : '') + '" data-day="' + i + '"><div class="no">' + (i + 1) + '일째 <span>' + md(x.d) + ' ' + dw(x.d) + '</span></div><div class="h">' + esc(x.h) + '</div><ul>' +
-      x.key.map(function (k) { return '<li>' + (k[0] ? '<b>' + esc(k[0]) + '</b>' : '<i></i>') + esc(k[1]) + '</li>'; }).join('') + '</ul><div class="bed"><i class="ti ti-' + (x.bed[1] === '도착' ? 'plane-arrival' : 'bed') + '"></i><span>' + esc(x.bed[1]) + ' <b>' + esc(x.bed[0]) + '</b></span></div></button>'; }).join('');
+      x.key.map(function (k) { return '<li>' + (k[0] ? '<b>' + esc(k[0]) + '</b>' : '<i></i>') + esc(k[1]) + '</li>'; }).join('') + '</ul><div class="bed"><i class="ti ti-' + (x.bed[1] === '도착' ? 'plane-arrival' : 'bed') + '"></i><span>' + esc(x.bed[1]) + '<br><b>' + esc(x.bed[0]) + '</b></span></div></button>'; }).join('');
     route(S);
     // 숫자 판
     const st = [['명단', people ? esc(people.name) : '', 'ppl', nP, '명 함께 가요', '<span class="g2-chip">이름은 가려서</span>', people && people.id],
