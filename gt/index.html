@@ -945,6 +945,20 @@
   .hard-rf:hover{ border-color:var(--accent); color:var(--accent); }
   .hard-rf i{ font-size:16px; } .hard-rf.spin i{ animation:g2spin .8s linear infinite; }
   @media (max-width:560px){ .hard-rf span{ display:none; } .hard-rf{ padding:6px 8px; } }
+  /* 명단 탭 · 방 배정 (2026-12-10) */
+  .ptabs{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:12px; }
+  .ptabs button{ border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:12px; padding:8px 14px; font:inherit; text-align:left; cursor:pointer; min-width:120px; }
+  .ptabs button b{ display:block; font-size:14.5px; } .ptabs button small{ font-size:12px; color:var(--muted); }
+  .ptabs button.on{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); } .ptabs button.on small{ color:var(--on-accent); opacity:.85; }
+  .pg-ppl .lb{ font-size:14.5px; } .pg-ppl .lb .name-star{ font-weight:800; }
+  .pg-ppl.all{ grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); }
+  .pg-ppl .pp{ position:relative; } .pg-ppl .pp em{ position:absolute; right:10px; top:8px; font-style:normal; font-size:11px; color:var(--muted); }
+  .pg-empty small{ color:var(--muted); }
+  .g2-side em.soon{ background:var(--accent-soft); color:var(--accent); }
+  .rmn{ display:flex; gap:16px; align-items:center; padding:20px 24px; margin-bottom:12px; background:linear-gradient(90deg,var(--accent-soft),var(--surface) 70%); }
+  .rmn > i{ font-size:40px; color:var(--accent); } .rmn b{ font-size:20px; } .rmn p{ margin:4px 0 0; color:var(--muted); }
+  .rmh{ display:grid; grid-template-columns:1fr 1fr; gap:12px; } .rmh section{ padding:16px 20px; } .rmh small{ font-size:12.5px; color:var(--accent); font-weight:700; } .rmh b{ display:block; font-size:18px; margin:4px 0; } .rmh p{ margin:0; color:var(--muted); font-size:13.5px; display:flex; gap:6px; align-items:center; }
+  @media (max-width:640px){ .rmh{ grid-template-columns:1fr; } }
 </style>
 <script>try{ if(window.top !== window) document.documentElement.classList.add('in-hub'); }catch(e){ document.documentElement.classList.add('in-hub'); }</script>
 </head>
@@ -3604,6 +3618,7 @@
     const ic = { schedule: 'calendar-event', people: 'users', map: 'map-pin', table: 'list-details' };
     $('g2Side').innerHTML = '<h6>여행</h6><button type="button" data-route=""><i class="ti ti-home"></i>한눈에 보기</button>' +
       vis.map(function (c) { return '<button type="button" data-route="' + esc(routeOf(c)) + '"><i class="ti ti-' + esc(c.icon || ic[catType(c)]) + '"></i>' + esc(c.name) + '<em>' + itemsOf(c.id).length + '</em></button>'; }).join('') +
+      '<button type="button" data-route="rooms"><i class="ti ti-bed"></i>방 배정<em class="soon">예정</em></button>' +
       '<h6>현지</h6><button type="button" data-route="weather"><i class="ti ti-sun"></i>후쿠오카 날씨</button><button type="button" data-route="exchange"><i class="ti ti-currency-yen"></i>환율 계산</button><button type="button" data-route="japanese"><i class="ti ti-language"></i>일본어 한마디</button>' +
       '<h6>도움</h6><button type="button" data-route="ask"><i class="ti ti-message-chatbot"></i>물어보기</button><a class="g2-ext" href="/gt/terms/" target="_blank" rel="noopener"><i class="ti ti-file-text"></i>이용약관<i class="ti ti-external-link"></i></a><a class="g2-ext" href="/gt/privacy/" target="_blank" rel="noopener"><i class="ti ti-shield-lock"></i>개인정보 처리방침<i class="ti ti-external-link"></i></a>';
     markSide();
@@ -3670,6 +3685,14 @@
         drawChat(chatNew); chatNew = false; setTimeout(function () { $('chatQ') && $('chatQ').focus({ preventScroll: true }); }, 50); }
       return;
     }
+    if (ROUTE === 'rooms') {
+      const S = days().map(sum), rsig = 'rooms' + JSON.stringify(S.map(function (x) { return x.bed; }));
+      if (pageSig === rsig) return; pageSig = rsig; const h1 = (S[0] && S[0].bed[1] === '숙소') ? S[0].bed[0] : '1박 호텔', h2 = (S[1] && S[1].bed[1] === '숙소') ? S[1].bed[0] : '2박 호텔';
+      $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>방 배정</h2><span class="pg-n">준비 중</span></div>' +
+        '<section class="g2-card rmn"><i class="ti ti-calendar-time"></i><div><b>방 배정은 추후 일정을 공지할게요.</b><p>2인 1실이에요. 선생님들이 함께 쓸 짝을 골라 신청하는 방식으로 할 예정이에요. 신청 날짜는 공지로 알려 드릴게요.</p></div></section>' +
+        '<div class="rmh">' + [[h1, '1박 · ' + (S[0] ? md(S[0].d) + ' (' + dw(S[0].d) + ')' : '')], [h2, '2박 · ' + (S[1] ? md(S[1].d) + ' (' + dw(S[1].d) + ') ~ ' + (S[2] ? md(S[2].d) + ' (' + dw(S[2].d) + ')' : '') : '')]].map(function (x, i) { return '<section class="g2-card"><small>' + (i ? '둘째 호텔' : '첫째 호텔') + ' · ' + esc(x[1]) + '</small><b>' + esc(x[0]) + '</b><p><i class="ti ti-users"></i>2인 1실 · 짝 신청 예정</p></section>'; }).join('') + '</div>';
+      document.title = '방 배정 · ' + (settings.title || ''); return;
+    }
     if (ROUTE === 'policy') {
       if (pageSig === 'policy') return; pageSig = 'policy';
       $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>이용약관 · 개인정보 처리방침</h2></div><div class="pol-page">' + document.querySelector('.policy-foot .pol').innerHTML + '</div>';
@@ -3697,10 +3720,7 @@
         ds.map(function (d, i) { const x = S[i]; return '<section class="g2-card pg-day" id="d' + i + '" style="animation-delay:' + (i * .06) + 's"><header><div class="dn"><small>' + (i + 1) + '일째</small><b>' + md(d.d) + '</b><span>' + dw(d.d) + '요일</span></div><div class="dt"><h3>' + esc(x.h) + '</h3>' + (x.bed[0] ? '<p><i class="ti ti-' + (x.bed[1] === '도착' ? 'plane-arrival' : 'bed') + '"></i>' + esc(x.bed[1]) + ' · ' + esc(x.bed[0]) + '</p>' : '') + '</div></header><ol class="tl">' +
           d.list.map(function (it) { const tm = F(it, '시간'), pl = F(it, '장소'); return '<li class="' + (tm ? 'tm' : '') + '"><span class="t">' + esc(tm) + '</span><i></i><div><b>' + esc(F(it, '내용')) + '</b>' + (pl ? '<small><i class="ti ti-map-pin"></i>' + esc(pl) + '</small>' : '') + '</div></li>'; }).join('') + '</ol></section>'; }).join('');
       box.querySelector('.pg-days').addEventListener('click', function (e) { const b = e.target.closest('[data-jump]'); if (b) { const el = $(b.dataset.jump); scrollTo({ top: el.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth' }); } });
-    } else if (t === 'people') {
-      const g = {}, order = []; list.forEach(function (it) { const p = peopleFields(it.fields); if (!p.구분 && !p.이름) return; const k = p.구분 || '함께'; if (!g[k]) { g[k] = []; order.push(k); } g[k].push(p); });
-      box.innerHTML = '<div class="pg-chips">' + order.map(function (k) { return '<span class="g2-chip">' + esc(k) + ' <b>' + g[k].length + '</b></span>'; }).join('') + '<span class="pg-lock"><i class="ti ti-lock"></i>이름은 가려서 보여요</span></div>' +
-        order.map(function (k, i) { return '<section class="g2-card pg-grp" style="animation-delay:' + (i * .05) + 's"><h3>' + esc(k) + '<span>' + g[k].length + '명</span></h3><div class="pg-ppl">' + g[k].map(function (p) { const nm = maskName(p.이름); return '<div class="pp"><span class="av">' + esc(Array.from(nm)[0] || '·') + '</span><div><b>' + esc(nm) + '</b>' + (p.비고 ? '<small>' + esc(p.비고) + '</small>' : '') + '</div></div>'; }).join('') + '</div></section>'; }).join('');
+    } else if (t === 'people') { peoplePage(list, box);
     } else if (t === 'map') { routeMap(list, box);
     } else { box.innerHTML = '<div class="g2-card pg-tbl"></div>'; box.firstChild.appendChild(buildTable(c.columns || [], list)); }
     adminBtn(c, box);
@@ -3719,6 +3739,24 @@
   document.addEventListener('click', function (e) { const b = e.target.closest('[data-jp]'); if (b) { showPhrase(+b.dataset.jp); scrollTo({ top: 0, behavior: 'smooth' }); } });
   // 맨 위 '50 진선여자고등학교' = 홈 단추 (2026-12-10)
   $('brandHome').addEventListener('click', function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); go(''); });
+  // ── 명단 쪽 (2026-12-10 문쌤): 원래 표현(○○○ 선생님 · 부장선생님 · 교감선생님 · 행정실장님) + 탭 셋
+  let pplTab = 'all';
+  function peoplePage(list, box) {
+    const P = []; let lead = true;
+    list.forEach(function (it) { const p = peopleFields(it.fields); if (!p.구분 && !p.이름) return;
+      if (['교장', '교감', '행정실', '행정실장'].indexOf(p.구분) === -1) lead = false; const chief = lead && p.구분 === '행정실'; if (chief) lead = false;
+      const sx = String((it.fields || {})['성별'] || '').trim();
+      P.push({ g: p.구분, nm: maskName(p.이름), note: p.비고, label: peopleLabel(p.구분, p.이름, chief), sex: /^(남|남자|M)$/i.test(sx) ? '남' : /^(여|여자|F)$/i.test(sx) ? '여' : '' }); });
+    const card = function (x, i) { return '<div class="pp"><span class="av">' + esc(Array.from(x.nm)[0] || '·') + '</span><div><span class="lb">' + x.label + '</span>' + (x.note ? '<small>' + esc(x.note) + '</small>' : '') + '</div>' + (i != null ? '<em>' + (i + 1) + '</em>' : '') + '</div>'; };
+    const grp = function (title, l, k) { return '<section class="g2-card pg-grp" style="animation-delay:' + (k * .04) + 's"><h3>' + esc(title) + '<span>' + l.length + '명</span></h3><div class="pg-ppl">' + l.map(function (x) { return card(x); }).join('') + '</div></section>'; };
+    const by = function (f) { const g = {}, o = []; P.forEach(function (x) { const k = f(x); if (!g[k]) { g[k] = []; o.push(k); } g[k].push(x); }); return o.map(function (k) { return [k, g[k]]; }); };
+    const hasSex = P.some(function (x) { return x.sex; });
+    const body = pplTab === 'all' ? '<section class="g2-card pg-grp"><h3>전체 명단<span>' + P.length + '명</span></h3><div class="pg-ppl all">' + P.map(card).join('') + '</div></section>'
+      : pplTab === 'sex' ? (hasSex ? by(function (x) { return x.sex || '미정'; }).map(function (e, k) { return grp(e[0] === '남' ? '남자 선생님' : e[0] === '여' ? '여자 선생님' : '성별 미정', e[1], k); }).join('') : '<section class="g2-card pg-empty"><b>성별로 나눠 보기는 준비 중이에요.</b><br><small>관리자 화면 › 명단에 \'성별\' 칸(남 · 여)을 채우면 여기에서 나뉘어 보여요.</small></section>')
+      : by(function (x) { return x.g || '함께'; }).map(function (e, k) { return grp(e[0], e[1], k); }).join('');
+    box.innerHTML = '<div class="ptabs">' + [['all', '전체 명단', P.length], ['sex', '성별', hasSex ? '남 ' + P.filter(function (x) { return x.sex === '남'; }).length + ' · 여 ' + P.filter(function (x) { return x.sex === '여'; }).length : '준비 중'], ['g', '구분', by(function (x) { return x.g; }).length + '묶음']].map(function (x) { return '<button type="button" data-pt="' + x[0] + '" class="' + (pplTab === x[0] ? 'on' : '') + '"><b>' + x[1] + '</b><small>' + x[2] + '</small></button>'; }).join('') + '<span class="pg-lock"><i class="ti ti-lock"></i>이름은 가려서 보여요</span></div>' + body;
+    box.querySelector('.ptabs').addEventListener('click', function (e) { const b = e.target.closest('[data-pt]'); if (b) { pplTab = b.dataset.pt; peoplePage(list, box); } });
+  }
   // ── 지도 쪽 (2026-12-10 문쌤: 일정과 이어서 날짜 탭 넷 + 이동 동선)
   // 장소를 날짜에 넣는 규칙: 장소 이름에 아래 낱말이 있으면 그 날. 4일째는 전날 호텔에서 출발. 3일째(자유)는 추천 장소라 선 없이 점만
   const DAY_PLACE = [/나가사키\s*공항|하우스텐보스|사세보|유미하리/, /야나가와|전당포|모모치|라라포트|아고라/, /하카타역|텐진|한큐|다이마루|파르코|유후인|긴린|벳푸|가마도/, /아고라|다자이후|텐만구|캐널|후쿠오카\s*공항/];
