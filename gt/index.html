@@ -3756,6 +3756,7 @@
       // 방 배정 (2026-12-10 문쌤: 시안 A 짝 카드). 객실 수는 알리지 않고 '짝 N쌍 예상'만. 호텔마다 짝을 따로 정해요(셋이 친하면 호텔마다 다른 조합).
       // 방 번호는 호텔 배정표를 받은 뒤 짝마다 붙여요. 남자 선생님 · 여자 선생님 칸을 나눠요. 지금은 틀만: 신청 날짜에 열어요
       // 신청을 열 때: 다른 칸 빈 자리는 누를 수 없게 하고, 누르면 '이 자리는 다른 칸이에요. 내 이름이 있는 칸의 빈 자리를 골라 주세요.'
+      // 짝 조합에 문제가 생기면(문쌤 2026-12-10 고름): '짝 조합을 한 번 더 확인해 주세요.' · 관리자 화면 이름표는 '확인 필요'
       const S = days().map(sum), pc = categories.find(function (c) { return c.show !== false && catType(c) === 'people'; });
       const sex = (pc ? itemsOf(pc.id) : []).map(function (it) { return String((it.fields || {})['성별'] || '').trim(); });
       const nM = sex.filter(function (x) { return /^(남|남자|M)$/i.test(x); }).length, nF = sex.filter(function (x) { return /^(여|여자|F)$/i.test(x); }).length;
@@ -3945,12 +3946,12 @@
     $('g2Notice').innerHTML = !sh.length ? '' : line(sh[0]).replace(/<\/p>$/, (sh.length > 1 ? '<button type="button" class="more" id="g2NoteMore">' + (noteOpen ? '접기' : '공지 ' + sh.length) + '</button>' : '') + '</p>') + (noteOpen && sh.length > 1 ? '<div class="rest">' + sh.slice(1).map(line).join('') + '</div>' : '');
   }
   $('g2Notice').addEventListener('click', function (e) { if (e.target.id === 'g2NoteMore') { noteOpen = !noteOpen; notice(); } });
-  // 물어보기: 일정 · 날씨 · 환율에서 찾아 답해요 (나중에 Claude 를 붙이면 이 자리에서 바꿔요)
+  // 물어보기 (2026-12-10 문쌤: Claude API): 화면에 공개된 연수 자료(일정 · 숙소 · 항공편 · 날씨 · 환율 · 공지)를 moontr 서버 gtAsk 로 보내 Claude 가 답해요.
+  // 명단(이름)은 보내지 않아요. 서버가 안 되거나 하루 횟수를 넘으면 아래 규칙 답(ruleAnswer)으로 대신해요
   const SUG = ['첫날 몇 시까지 어디로 가요?', '숙소가 어디예요?', '자유일정은 언제예요?', '옷은 어떻게 입어요?', '귀국 비행기는 몇 시?'];
   $('g2Sug').innerHTML = SUG.map(function (s) { return '<button type="button">' + esc(s) + '</button>'; }).join('');
   let typing = 0;
-  function answer(q) {
-    q = q.trim(); if (!q) return;   // 질문 글은 어디에도 남기지 않아요
+  function ruleAnswer(q) {
     const ds = days(), S = ds.map(sum), L = legs(ds); let t = '', src = [];
     const line = function (it) { return md(F(it, '날짜')) + ' ' + (F(it, '시간') ? F(it, '시간') + ' ' : '') + F(it, '내용') + (F(it, '장소') ? ' (' + F(it, '장소') + ')' : ''); };
     if (/집결|몇\s*시|첫날|출발/.test(q) && L && L.meet) { t = md(L.d1) + ' ' + F(L.meet, '시간') + '까지 ' + F(L.meet, '장소') + '으로 모여요. ' + (L.o1 ? F(L.o1, '시간') + ' 출발, ' : '') + (L.o2 ? F(L.o2, '시간') + '에 ' + F(L.o2, '장소') + ' 도착이에요.' : ''); src = ['일정 1일째', '탑승권 가는 편']; }
@@ -3962,14 +3963,44 @@
       const hits = [].concat.apply([], ds.map(function (d) { return d.list; })).filter(function (it) { const s = F(it, '내용') + ' ' + F(it, '장소'); return words.some(function (w) { return s.indexOf(w) > -1; }); });
       if (/자유/.test(q) || hits.length) { const h = hits.length ? hits : [].concat.apply([], ds.map(function (d) { return d.list; })).filter(function (it) { return /자유/.test(F(it, '내용')); }); t = h.slice(0, 5).map(line).join(' · ') + (h.length > 5 ? ' 외 ' + (h.length - 5) + '개' : '') + ''; src = ['일정']; }
       else { t = S.map(function (x, i) { return (i + 1) + '일째 ' + x.h; }).join(' → ') + '. 더 자세한 건 왼쪽 메뉴의 일정을 눌러 보세요.'; src = ['4일 여정']; } }
-    saveLog(q, t, src);
+    return { t: t, src: src };
+  }
+  const ASK_URL = 'https://asia-northeast3-moon-d528d.cloudfunctions.net/gtAsk';
+  const askDev = function () { try { let d = localStorage.getItem('gtDev'); if (!d) { d = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10); localStorage.setItem('gtDev', d); } return d; } catch (e) { return 'd-nostore-' + Date.now().toString(36); } };
+  // Claude 에게 줄 연수 자료: 이 화면에 이미 보이는 것만 (이름 명단은 넣지 않아요)
+  function askCtx() {
+    const ds = days(), S = ds.map(sum), L = legs(ds), out = [];
+    const ln = function (it) { return (F(it, '시간') ? F(it, '시간') + ' ' : '') + F(it, '내용') + (F(it, '장소') ? ' (' + F(it, '장소') + ')' : ''); };
+    ds.forEach(function (d, i) { out.push('[' + (i + 1) + '일째 ' + md(d.d) + '(' + dw(d.d) + ')] ' + S[i].h); d.list.forEach(function (it) { out.push('  - ' + ln(it)); }); });
+    out.push('[숙소] ' + S.filter(function (x) { return x.bed[1] === '숙소'; }).map(function (x) { return md(x.d) + ' ' + x.bed[0]; }).join(', '));
+    if (L) out.push('[항공편 · 집결] ' + ['meet', 'o1', 'o2', 'go', 'r1', 'r2'].filter(function (k) { return L[k]; }).map(function (k) { return ({ meet: '집결', o1: '가는 편 출발', o2: '가는 편 도착', go: '공항 이동', r1: '오는 편 출발', r2: '오는 편 도착' })[k] + ' ' + F(L[k], '시간') + ' ' + F(L[k], '장소'); }).join(' / '));
+    const wx = ['wxTemp', 'wxDesc', 'wxTip'].map(function (k) { return (($(k) || {}).textContent || '').trim(); }).filter(Boolean).join(', '); if (wx) out.push('[후쿠오카 날씨 지금] ' + wx);
+    if (fxRate) out.push('[엔화 환율] 100엔 = 약 ' + Math.round(fxRate * 100) + '원');
+    const ns = sortedMemos().filter(function (m) { return m.show !== false; }).map(function (m) { return (m.date ? m.date + ' ' : '') + (m.content || ''); }); if (ns.length) out.push('[공지] ' + ns.join(' / '));
+    return out.join('\n').slice(0, 12000);
+  }
+  let asking = false;
+  async function answer(q) {
+    q = q.trim(); if (!q || asking) return;   // 질문 · 답은 이 기기에만 남기고, 서버는 숫자만 세요
+    asking = true; if (!($('askPanel') || ROUTE === 'ask')) openPanel(false);
+    const th = $('chatTh'); if (th) { th.insertAdjacentHTML('beforeend', '<div class="m u wait"><div class="bb">' + esc(q) + '</div></div><div class="m a wait"><span class="cav sm"><i class="ti ti-sparkles"></i></span><div class="bb"><span class="g2-caret"></span> 자료를 보고 있어요…</div></div>'); th.scrollTop = th.scrollHeight; }
+    let t = '', src = [];
+    try {
+      const hist = readLog().slice(-4).map(function (x) { return { q: x.q, a: x.a }; });
+      const ctl = new AbortController(), tm = setTimeout(function () { ctl.abort(); }, 60000);
+      const r = await fetch(ASK_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ q: q.slice(0, 300), device: askDev(), ctx: askCtx(), history: hist }), signal: ctl.signal });
+      clearTimeout(tm); const j = await r.json().catch(function () { return {}; });
+      if (r.ok && j.answer) { t = j.answer; src = j.sources || []; } else if (r.status === 429) { const b = ruleAnswer(q); t = (j.message || '오늘 물어볼 수 있는 횟수를 다 썼어요.') + ' 자료에서 찾은 답이에요: ' + b.t; src = b.src; }
+    } catch (e) {}
+    if (!t) { const b = ruleAnswer(q); t = b.t; src = b.src; }
+    asking = false; saveLog(q, t, src);
     if ($('askPanel') || ROUTE === 'ask') drawChat(true); else openPanel(true);
   }
   // ── 물어보기 대화 창 (/gt/ask, 2026-12-10 문쌤: 하나의 창에서 대화). 기록은 위 '내 질문 기록'과 같은 이 기기 저장
   let chatNew = false;
   function chatHTML() { return '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>물어보기</h2><span class="pg-n">이 기기에만 기록</span></div>' + chatSection(); }
   function chatSection() {
-    return '<section class="g2-card chat"><header><span class="cav"><i class="ti ti-sparkles"></i></span><div><b>연수 도우미</b><small>일정 · 날씨 · 환율에서 찾아 답해요 · 대화는 이 기기에만 남고 관리자도 볼 수 없어요</small></div><button type="button" class="cp" id="chatWipe">대화 지우기</button></header>' +
+    return '<section class="g2-card chat"><header><span class="cav"><i class="ti ti-sparkles"></i></span><div><b>연수 도우미</b><small>AI(Claude)가 연수 자료로 답해요 · 대화 기록은 이 기기에만 남고 관리자도 볼 수 없어요</small></div><button type="button" class="cp" id="chatWipe">대화 지우기</button></header>' +
       '<div class="th" id="chatTh" aria-live="polite"></div>' +
       '<div class="cf"><div class="g2-sug" id="chatSug">' + SUG.map(function (x) { return '<button type="button">' + esc(x) + '</button>'; }).join('') + '</div>' +
       '<form class="g2-box" id="chatForm"><i class="ti ti-sparkles" aria-hidden="true"></i><input id="chatQ" placeholder="무엇이든 물어보세요" autocomplete="off" aria-label="질문"><button type="submit">보내기</button></form></div></section>';
