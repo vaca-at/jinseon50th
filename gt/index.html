@@ -667,6 +667,7 @@
   .g2-log summary::-webkit-details-marker{ display:none; }
   .g2-log summary::after{ content:"펼치기"; margin-left:auto; font-size:12.5px; font-weight:500; color:var(--accent); }
   .g2-log[open] summary::after{ content:"접기"; }
+  .g2-log summary .g2-pv{ font-size:12px; font-weight:500; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .g2-log summary span{ font-size:11.5px; background:var(--accent-soft); color:var(--accent); padding:1px 7px; border-radius:5px; }
   .g2-log .it{ padding:10px 16px; border-top:1px solid var(--line); font-size:14px; }
   .g2-log .it .q{ font-weight:700; display:flex; justify-content:space-between; gap:8px; }
@@ -784,6 +785,38 @@
     .g2-st{ padding:12px; }
   }
   @media (prefers-reduced-motion: reduce){ .g2 *, .g2 *::before, .g2 *::after{ animation:none !important; transition:none !important; } }
+  /* 한 화면에 보이게 (2026-12-10 문쌤: 헤더가 너무 커요) */
+  .topbar-in{ max-width:1280px; padding:7px 16px 6px; }
+  .hero-in{ max-width:1280px; padding:16px 20px 14px; }
+  .hero h1{ font-size:calc(clamp(24px,3.4vw,36px) * var(--head-scale)); }
+  .hero .kicker{ margin-bottom:4px; }
+  .hero .subtitle{ margin-top:6px; font-size:14px; }
+  .clock-dday-widget{ margin-top:8px; }
+  .hero-deco{ width:560px; height:560px; }
+  .g2{ margin-top:14px; }
+  #infoCards, #g2More{ display:none; }
+  .g2-local{ max-width:560px; }
+  .g2-local .info-card{ animation:g2up .5s ease both; }
+  .g2-notice{ margin-bottom:10px; }
+  .g2-notice .ln{ font-size:clamp(20px,2.2vw,26px); }
+  .g2-ask{ margin-bottom:14px; }
+  .g2-sug{ margin-top:8px; }
+  .g2-priv{ margin-top:6px; }
+  .g2-log{ margin-top:8px; } .g2-log summary{ padding:7px 14px; }
+  .g2-leg{ padding:10px 20px 9px; } .g2-ph{ padding:12px 20px 10px; } .g2-ddw{ padding:8px 20px 12px; } .g2-dd{ font-size:34px; }
+  .g2-trip{ padding:14px 16px; } .g2-route{ min-height:78px; max-height:110px; margin:4px 4px 8px; }
+  .g2-stats{ grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin-top:14px; }
+  .g2-orb{ height:118px; } .g2-orb .num b{ font-size:34px; }
+  .g2-st{ padding:12px 14px 14px; }
+  .g2-jp .jpb{ flex:1; display:flex; flex-direction:column; justify-content:center; text-align:center; gap:3px; padding:8px 0; }
+  .g2-jp .ja{ font-size:clamp(17px,1.6vw,21px); font-weight:800; line-height:1.3; word-break:break-all; }
+  .g2-jp .rd{ font-size:12.5px; color:var(--accent); font-weight:700; } .g2-jp .mn{ font-size:13px; color:var(--muted); }
+  .g2-side a.g2-ext{ display:flex; align-items:center; gap:10px; padding:8px 10px; border-radius:10px; font-size:14.5px; color:var(--ink); text-decoration:none; }
+  .g2-side a.g2-ext:hover{ background:var(--accent-soft); } .g2-side a.g2-ext i.ti{ font-size:18px; opacity:.85; } .g2-side a.g2-ext i.ti:last-child{ margin-left:auto; font-size:14px; opacity:.5; }
+  .pol-links{ text-align:center; } .pol-links a{ color:inherit; text-decoration:underline; text-underline-offset:3px; }
+  @media (max-width:1100px){ .g2-stats{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
+  @media (max-width:640px){ .g2-stats{ grid-template-columns:repeat(2,minmax(0,1fr)); } .g2-jp{ grid-column:1/-1; } }
+  @media (max-width:860px){ .g2-side a.g2-ext{ flex:none; white-space:nowrap; } }
 </style>
 <script>try{ if(window.top !== window) document.documentElement.classList.add('in-hub'); }catch(e){ document.documentElement.classList.add('in-hub'); }</script>
 </head>
@@ -862,8 +895,7 @@
       <form class="g2-box" id="g2Form"><i class="ti ti-sparkles" aria-hidden="true"></i><input id="g2Q" placeholder="연수에 대해 물어보세요 · 예: 첫날 몇 시까지 어디로 가요?" autocomplete="off" aria-label="연수에 대해 물어보기"><button type="submit">묻기</button></form>
       <div class="g2-sug" id="g2Sug"></div>
       <div class="g2-ans" id="g2Ans" hidden><div class="av"><i class="ti ti-sparkles" aria-hidden="true"></i></div><div><div class="q" id="g2AnsQ"></div><div class="t" id="g2AnsT"></div><div class="src" id="g2AnsS"></div></div></div>
-      <p class="g2-priv"><i class="ti ti-lock" aria-hidden="true"></i>질문과 답은 <b>이 기기에만</b> 기록돼요. 서버로 보내지 않아서 다른 선생님이나 관리자는 볼 수 없어요.</p>
-      <details class="g2-log" id="g2Log"><summary>내 질문 기록 <span id="g2LogN">0</span></summary><div id="g2LogList"></div></details>
+      <details class="g2-log" id="g2Log"><summary>내 질문 기록 <span id="g2LogN">0</span><small class="g2-pv"><i class="ti ti-lock"></i>질문과 답은 이 기기에만 기록돼요 · 관리자도 볼 수 없어요</small></summary><div id="g2LogList"></div></details>
     </div>
     <div class="g2-two g2-home">
       <section class="g2-card g2-pass" aria-label="탑승권">
@@ -944,10 +976,8 @@
     <span class="footer-text">진선여자고등학교</span>
     <img id="schoolLogo" src="/gt/logo.png" alt="진선여자고등학교 로고">
   </div>
-  <div class="policy-foot">
-    <details>
-      <summary>50주년 해외연수 · 이용약관 · <b>개인정보 처리방침</b></summary>
-      <div class="pol">
+  <div class="policy-foot"><nav class="pol-links">50주년 해외연수 · <a href="/gt/terms/" target="_blank" rel="noopener">이용약관</a> · <a href="/gt/privacy/" target="_blank" rel="noopener"><b>개인정보 처리방침</b></a></nav>
+    <div class="pol" hidden>
         <h4>이용약관</h4>
         <ul><li>연수 안내를 보기 위한 목적으로만 이용해 주세요.</li><li>안내 내용(명단·일정 등)을 외부에 옮기지 마세요.</li></ul>
         <h4>개인정보 처리방침</h4>
@@ -955,9 +985,7 @@
         <ul><li>일반 화면의 명단에는 이름을 "이*호"처럼 가려서 보여 줍니다.</li><li>화면 모양·글꼴 선택은 이 기기의 브라우저에만 저장됩니다.</li><li>물어보기 칸의 질문과 답은 이 기기의 브라우저에만 저장되고(최근 30개), 서버로 보내지 않습니다. 관리자도 볼 수 없으며, [내 질문 기록 › 모두 지우기]로 지울 수 있습니다.</li><li>저장 위치: Google Firebase · 지도는 외부 지도 서비스로 열립니다.</li><li>왼쪽 아래 방문 수는 횟수만 세고, 누가 들어왔는지는 남기지 않습니다.</li></ul>
         <p>기록을 보거나 지우고 싶을 때, 궁금한 점: anstjsdud@sen.go.kr</p>
         <p class="small">마지막 수정일 2026년 12월 10일 · 현재 운영 방식을 정리한 안내로, 법률 검토를 거친 문서가 아닙니다.</p>
-      </div>
-    </details>
-  </div>
+      </div></div>
 
   <button class="admin-toggle" id="adminToggleBtn">관리자 모드</button>
   <div class="admin-login-panel" id="adminLoginPanel">
@@ -3428,15 +3456,15 @@
     const people = vis.find(function (c) { return catType(c) === 'people'; }), map = vis.find(function (c) { return catType(c) === 'map'; });
     const nP = people ? itemsOf(people.id).length : 0, nM = map ? itemsOf(map.id).length : 0;
     const wx = parseInt(($('wxTemp') || {}).textContent, 10), fx = fxRate ? Math.round(fxRate * 100) : null;
-    const sig = JSON.stringify([vis.map(function (c) { return [c.id, c.name, itemsOf(c.id).length]; }), S, settings.title, settings.ddayDate, wx, fx, innerWidth > 640, innerWidth > 860]);
+    const sig = JSON.stringify([vis.map(function (c) { return [c.id, c.name, itemsOf(c.id).length]; }), S, settings.title, settings.ddayDate, wx, fx, (($('jpText') || {}).textContent || ''), innerWidth > 640, innerWidth > 860]);
     if (sig === last) return; last = sig;
     $('g2Title').textContent = String(settings.title || '').replace(/\s*\([^()]*\)\s*$/, '') || '개교 50주년 교직원 해외연수';
     // 메뉴
     const ic = { schedule: 'calendar-event', people: 'users', map: 'map-pin', table: 'list-details' };
     $('g2Side').innerHTML = '<h6>여행</h6><button type="button" data-route=""><i class="ti ti-home"></i>한눈에 보기</button>' +
       vis.map(function (c) { return '<button type="button" data-route="' + esc(routeOf(c)) + '"><i class="ti ti-' + esc(c.icon || ic[catType(c)]) + '"></i>' + esc(c.name) + '<em>' + itemsOf(c.id).length + '</em></button>'; }).join('') +
-      '<h6>현지</h6><button type="button" data-go="wxCard"><i class="ti ti-sun"></i>후쿠오카 날씨</button><button type="button" data-go="fxCard"><i class="ti ti-currency-yen"></i>환율 계산</button><button type="button" data-go="jpCard"><i class="ti ti-language"></i>일본어 한마디</button>' +
-      '<h6>도움</h6><button type="button" data-go="ask"><i class="ti ti-sparkles"></i>물어보기</button><button type="button" data-route="policy"><i class="ti ti-file-text"></i>이용약관</button>';
+      '<h6>현지</h6><button type="button" data-route="weather"><i class="ti ti-sun"></i>후쿠오카 날씨</button><button type="button" data-route="exchange"><i class="ti ti-currency-yen"></i>환율 계산</button><button type="button" data-route="japanese"><i class="ti ti-language"></i>일본어 한마디</button>' +
+      '<h6>도움</h6><button type="button" data-go="ask"><i class="ti ti-sparkles"></i>물어보기</button><a class="g2-ext" href="/gt/terms/" target="_blank" rel="noopener"><i class="ti ti-file-text"></i>이용약관<i class="ti ti-external-link"></i></a><a class="g2-ext" href="/gt/privacy/" target="_blank" rel="noopener"><i class="ti ti-shield-lock"></i>개인정보 처리방침<i class="ti ti-external-link"></i></a>';
     markSide();
     // 탑승권
     if (L) {
@@ -3461,7 +3489,9 @@
       ['지도', '들르는 곳', 'map', nM, '곳을 들러요', '<span class="g2-chip">누르면 지도</span>', map && map.id],
       ['후쿠오카 날씨', '지금', 'wx', isNaN(wx) ? null : wx, (($('wxDesc') || {}).textContent || '').trim() || '불러오는 중', '<span class="g2-chip m">' + esc((($('wxTip') || {}).textContent || '').replace('옷차림: ', '').trim() || '2월 평균 4~12°') + '</span>', 'wxCard'],
       ['엔화 환율', (($('fxDate') || {}).textContent || '').trim(), 'fx', fx, '원 · 100엔', fx ? '<span class="g2-chip">1,000엔 ' + Math.round(fxRate * 1000).toLocaleString() + '원</span><span class="g2-chip">10,000엔 ' + Math.round(fxRate * 10000).toLocaleString() + '원</span>' : '', 'fxCard']];
-    $('g2Stats').innerHTML = st.map(function (x, i) { return '<article class="g2-card g2-st" style="animation-delay:' + (.15 + i * .08) + 's" ' + (x[2] === 'wx' || x[2] === 'fx' ? 'data-go="' + esc(x[6] || '') + '"' : 'data-route="' + (x[2] === 'ppl' ? 'people' : 'map') + '"') + '><header>' + x[0] + '<span>' + x[1] + '</span></header><div class="g2-orb" data-k="' + x[2] + '" data-n="' + (x[3] == null ? '' : x[3]) + '"><svg aria-hidden="true"></svg><div class="num"><b>' + (x[3] == null ? '…' : x[3] + (x[2] === 'wx' ? '°' : '')) + '</b><small>' + esc(x[4]) + '</small></div></div><div class="foot">' + x[5] + '</div></article>'; }).join('');
+    $('g2Stats').innerHTML = st.map(function (x, i) { return '<article class="g2-card g2-st" style="animation-delay:' + (.15 + i * .08) + 's" data-route="' + ({ ppl: 'people', map: 'map', wx: 'weather', fx: 'exchange' })[x[2]] + '"><header>' + x[0] + '<span>' + x[1] + '</span></header><div class="g2-orb" data-k="' + x[2] + '" data-n="' + (x[3] == null ? '' : x[3]) + '"><svg aria-hidden="true"></svg><div class="num"><b>' + (x[3] == null ? '…' : x[3] + (x[2] === 'wx' ? '°' : '')) + '</b><small>' + esc(x[4]) + '</small></div></div><div class="foot">' + x[5] + '</div></article>'; }).join('');
+    const jt = (($('jpText') || {}).textContent || '').trim(), jr = (($('jpRead') || {}).textContent || '').trim(), jm = (($('jpMean') || {}).textContent || '').trim();
+    $('g2Stats').insertAdjacentHTML('beforeend', '<article class="g2-card g2-st g2-jp" style="animation-delay:.47s" data-route="japanese"><header>일본어 한마디<span>오늘의 표현</span></header><div class="jpb"><div class="ja" lang="ja">' + esc(jt || 'ありがとう') + '</div><div class="rd">' + esc(jr) + '</div><div class="mn">' + esc(jm) + '</div></div><div class="foot"><span class="g2-chip m"><i class="ti ti-volume"></i>듣기 · 더 보기</span></div></article>');
     $('g2Stats').querySelectorAll('.g2-orb').forEach(function (o) { const n = o.dataset.n === '' ? null : +o.dataset.n; orb(o, o.dataset.k, n || 0); if (n != null && !shown) countUp(o.querySelector('b'), n, o.dataset.k === 'wx' ? '°' : ''); });
     shown = true;
   }
@@ -3477,10 +3507,19 @@
   addEventListener('popstate', function () { ROUTE = routeFromPath(); pageSig = ''; show(); });
   function markSide() { $('g2Side').querySelectorAll('[data-route]').forEach(function (b) { b.classList.toggle('on', b.dataset.route === ROUTE); }); }
   let pageSig = '';
+  function parkCards() { const box = $('infoCards'); ['wxCard', 'fxCard', 'jpCard'].forEach(function (id) { const c = $(id); if (c && c.parentNode !== box) box.appendChild(c); }); }
   function show() {
+    if (!({ weather: 1, exchange: 1, japanese: 1 })[ROUTE]) parkCards();
     const home = !ROUTE; document.querySelectorAll('#g2 .g2-home').forEach(function (el) { el.hidden = !home; el.style.display = home ? '' : 'none'; });
     $('g2Page').hidden = home; markSide();
     if (home) { document.title = settings.title || document.title; if (pageSig) { pageSig = ''; last = ''; render(); } return; }
+    // 현지 정보 쪽: 예전 카드를 이 쪽으로 옮겨 보여 줘요 (떠나면 제자리로)
+    const LOCAL = { weather: ['wxCard', '후쿠오카 날씨'], exchange: ['fxCard', '엔화 환율'], japanese: ['jpCard', '일본어 한마디'] };
+    if (LOCAL[ROUTE]) {
+      if (pageSig === ROUTE) return; pageSig = ROUTE; parkCards();
+      $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>' + LOCAL[ROUTE][1] + '</h2><button type="button" class="cp" data-copy>주소 복사</button></div><div class="g2-local" id="g2Local"></div>';
+      $('g2Local').appendChild($(LOCAL[ROUTE][0])); document.title = LOCAL[ROUTE][1] + ' · ' + (settings.title || ''); return;
+    }
     if (ROUTE === 'policy') {
       if (pageSig === 'policy') return; pageSig = 'policy';
       $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>이용약관 · 개인정보 처리방침</h2><button type="button" class="cp" data-copy>주소 복사</button></div><div class="pol-page">' + document.querySelector('.policy-foot .pol').innerHTML + '</div>';
@@ -3497,8 +3536,6 @@
     const a = e.target.closest('a[data-route]'); if (a) { e.preventDefault(); return; }   // 위 click 이 go() 를 불러요
     if (e.target.closest('[data-copy]')) { const u = location.origin + location.pathname; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('주소를 복사했어요: ' + u); }, function () { prompt('이 주소를 복사하세요', u); }); }
   });
-  // 맨 아래 '이용약관 · 개인정보 처리방침'을 누르면 약관 쪽으로 (예전에는 접힌 글이 열렸어요)
-  document.querySelector('.policy-foot summary').addEventListener('click', function (e) { e.preventDefault(); go('policy'); });
   // 공지 한 줄: 관리자 '메모'에서 보이게 한 것 · 중요한 것 먼저. 여러 개면 [공지 N] 으로 펼쳐요
   let noteOpen = false, noteSig = '';
   function notice() {
