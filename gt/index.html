@@ -16,9 +16,9 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <!-- 아이콘: 브라우저 탭(icon.svg) · 휴대폰 홈 화면에 추가할 때(apple-touch-icon.png) — 매화 -->
-<link rel="icon" href="icon.svg" type="image/svg+xml">
-<link rel="icon" href="icon-512.png" type="image/png" sizes="512x512">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="/gt/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/gt/icon-512.png" type="image/png" sizes="512x512">
+<link rel="apple-touch-icon" href="/gt/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-title" content="해외연수">
 <meta name="theme-color" content="#FBF6F0">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,7 +36,7 @@
 
 <style>
   /* 온글잎 윤탱이와 친구들 (눈누). 불러오지 못하면 '나눔펜'으로 대신 표시됩니다. */
-  @font-face{ font-family:'OngleipUnz'; src:url('fonts/unz.woff2') format('woff2'); font-weight:400; font-display:swap; }   /* 윤탱체 대신 (2026-12-10) */
+  @font-face{ font-family:'OngleipUnz'; src:url('/gt/fonts/unz.woff2') format('woff2'); font-weight:400; font-display:swap; }   /* 윤탱체 대신 (2026-12-10) */
   @font-face{ font-family:'OngleipRyudung'; src:url('https://cdn.jsdelivr.net/gh/projectnoonnu/2405-2@1.0/Ownglyph_ryuttung-Rg.woff2') format('woff2'); font-weight:normal; font-display:swap; }
 
   /* ───────── 디자인 3가지 (2월 후쿠오카) ───────── */
@@ -687,6 +687,21 @@
   .g2-notice .rest{ margin-top:8px; display:grid; gap:2px; }
   .g2-notice .rest .ln{ font-size:clamp(18px,2vw,22px); color:var(--muted); }
   .g2-notice .ln{ animation:g2up .6s cubic-bezier(.2,.7,.2,1) both; }
+  /* 쪽 나누기 (2026-12-10): /gt/ 한눈에 · /gt/schedule/ 일정 · /gt/people/ 명단 · /gt/map/ 지도 · /gt/policy/ 약관. 예전 카드 줄은 숨기고, 현지 세 칸은 모든 쪽 아래에 */
+  #main{ display:none; }
+  .g2-more{ max-width:1000px; margin:34px auto 10px; }
+  .g2-page .pg-h{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 12px; }
+  .g2-page .pg-h a{ font-size:13.5px; color:var(--muted); text-decoration:none; }
+  .g2-page .pg-h a:hover{ color:var(--accent); }
+  .g2-page .pg-h h2{ margin:0; font-family:var(--f-head); font-weight:var(--head-w); font-size:calc(28px * var(--head-scale)); }
+  .g2-page .pg-h .cp{ margin-left:auto; border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:8px; padding:6px 11px; font:inherit; font-size:13px; cursor:pointer; }
+  .g2-page .content-panel{ display:block; animation:g2up .5s ease both; }
+  .g2-page .content-panel-head{ display:none; }
+  .g2-page .pol-page{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:18px 22px; font-size:14px; line-height:1.75; }
+  .g2-page .pol-page h4{ margin:14px 0 4px; font-size:15px; } .g2-page .pol-page table{ width:100%; border-collapse:collapse; margin:6px 0; }
+  .g2-page .pol-page th, .g2-page .pol-page td{ border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
+  a.g2-lk{ text-decoration:none; }
+  body{ padding-bottom:56px; }
   .g2-two{ display:grid; grid-template-columns:minmax(0,4.3fr) minmax(0,7.7fr); gap:16px; align-items:stretch; }
   .g2-card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); animation:g2up .6s cubic-bezier(.2,.7,.2,1) both; }
   .g2-pass{ overflow:hidden; display:flex; flex-direction:column; }
@@ -841,7 +856,8 @@
 <section class="g2" id="g2" aria-label="한눈에 보기">
   <nav class="g2-side" id="g2Side" aria-label="메뉴"></nav>
   <div class="g2-main">
-    <div class="g2-ask">
+    <div class="g2-page" id="g2Page" hidden></div>
+    <div class="g2-ask g2-home">
       <div class="g2-notice" id="g2Notice"></div>
       <form class="g2-box" id="g2Form"><i class="ti ti-sparkles" aria-hidden="true"></i><input id="g2Q" placeholder="연수에 대해 물어보세요 · 예: 첫날 몇 시까지 어디로 가요?" autocomplete="off" aria-label="연수에 대해 물어보기"><button type="submit">묻기</button></form>
       <div class="g2-sug" id="g2Sug"></div>
@@ -849,7 +865,7 @@
       <p class="g2-priv"><i class="ti ti-lock" aria-hidden="true"></i>질문과 답은 <b>이 기기에만</b> 기록돼요. 서버로 보내지 않아서 다른 선생님이나 관리자는 볼 수 없어요.</p>
       <details class="g2-log" id="g2Log"><summary>내 질문 기록 <span id="g2LogN">0</span></summary><div id="g2LogList"></div></details>
     </div>
-    <div class="g2-two">
+    <div class="g2-two g2-home">
       <section class="g2-card g2-pass" aria-label="탑승권">
         <div class="g2-ph"><small>BOARDING PASS</small><b id="g2Title">개교 50주년 교직원 해외연수</b></div>
         <div class="g2-leg" id="g2Leg1"></div>
@@ -865,10 +881,10 @@
         <div class="g2-days" id="g2Days"></div>
       </section>
     </div>
-    <section class="g2-stats" id="g2Stats"></section>
+    <section class="g2-stats g2-home" id="g2Stats"></section>
   </div>
 </section>
-<h2 class="g2-more" id="g2More">자세히 보기 · 일정 전체 · 명단 · 지도</h2>
+<h2 class="g2-more" id="g2More">현지 정보 · 날씨 · 환율 · 일본어</h2>
 
 <main id="main"><div class="loading">불러오는 중입니다...</div></main>
 
@@ -926,7 +942,7 @@
 <footer>
   <div class="footer-brand">
     <span class="footer-text">진선여자고등학교</span>
-    <img id="schoolLogo" src="logo.png" alt="진선여자고등학교 로고">
+    <img id="schoolLogo" src="/gt/logo.png" alt="진선여자고등학교 로고">
   </div>
   <div class="policy-foot">
     <details>
@@ -3417,10 +3433,11 @@
     $('g2Title').textContent = String(settings.title || '').replace(/\s*\([^()]*\)\s*$/, '') || '개교 50주년 교직원 해외연수';
     // 메뉴
     const ic = { schedule: 'calendar-event', people: 'users', map: 'map-pin', table: 'list-details' };
-    $('g2Side').innerHTML = '<h6>여행</h6><button type="button" class="on" data-go="g2"><i class="ti ti-home"></i>한눈에 보기</button>' +
-      vis.map(function (c) { return '<button type="button" data-cat="' + esc(c.id) + '"><i class="ti ti-' + esc(c.icon || ic[catType(c)]) + '"></i>' + esc(c.name) + '<em>' + itemsOf(c.id).length + '</em></button>'; }).join('') +
+    $('g2Side').innerHTML = '<h6>여행</h6><button type="button" data-route=""><i class="ti ti-home"></i>한눈에 보기</button>' +
+      vis.map(function (c) { return '<button type="button" data-route="' + esc(routeOf(c)) + '"><i class="ti ti-' + esc(c.icon || ic[catType(c)]) + '"></i>' + esc(c.name) + '<em>' + itemsOf(c.id).length + '</em></button>'; }).join('') +
       '<h6>현지</h6><button type="button" data-go="wxCard"><i class="ti ti-sun"></i>후쿠오카 날씨</button><button type="button" data-go="fxCard"><i class="ti ti-currency-yen"></i>환율 계산</button><button type="button" data-go="jpCard"><i class="ti ti-language"></i>일본어 한마디</button>' +
-      '<h6>도움</h6><button type="button" data-go="ask"><i class="ti ti-sparkles"></i>물어보기</button>';
+      '<h6>도움</h6><button type="button" data-go="ask"><i class="ti ti-sparkles"></i>물어보기</button><button type="button" data-route="policy"><i class="ti ti-file-text"></i>이용약관</button>';
+    markSide();
     // 탑승권
     if (L) {
       legHTML($('g2Leg1'), '가는 편 · ' + md(L.d1) + ' (' + dw(L.d1) + ')', L.o1, L.o2, (L.meet ? '<span class="g2-chip m"><i class="ti ti-clock"></i>' + esc(F(L.meet, '시간')) + ' 집결</span>' : '') + '<span class="g2-chip">' + esc(F(L.meet || L.o1, '장소')) + '</span><span class="g2-chip">편명 추후 안내</span>', 0);
@@ -3444,11 +3461,44 @@
       ['지도', '들르는 곳', 'map', nM, '곳을 들러요', '<span class="g2-chip">누르면 지도</span>', map && map.id],
       ['후쿠오카 날씨', '지금', 'wx', isNaN(wx) ? null : wx, (($('wxDesc') || {}).textContent || '').trim() || '불러오는 중', '<span class="g2-chip m">' + esc((($('wxTip') || {}).textContent || '').replace('옷차림: ', '').trim() || '2월 평균 4~12°') + '</span>', 'wxCard'],
       ['엔화 환율', (($('fxDate') || {}).textContent || '').trim(), 'fx', fx, '원 · 100엔', fx ? '<span class="g2-chip">1,000엔 ' + Math.round(fxRate * 1000).toLocaleString() + '원</span><span class="g2-chip">10,000엔 ' + Math.round(fxRate * 10000).toLocaleString() + '원</span>' : '', 'fxCard']];
-    $('g2Stats').innerHTML = st.map(function (x, i) { return '<article class="g2-card g2-st" style="animation-delay:' + (.15 + i * .08) + 's" data-' + (x[2] === 'wx' || x[2] === 'fx' ? 'go' : 'cat') + '="' + esc(x[6] || '') + '"><header>' + x[0] + '<span>' + x[1] + '</span></header><div class="g2-orb" data-k="' + x[2] + '" data-n="' + (x[3] == null ? '' : x[3]) + '"><svg aria-hidden="true"></svg><div class="num"><b>' + (x[3] == null ? '…' : x[3] + (x[2] === 'wx' ? '°' : '')) + '</b><small>' + esc(x[4]) + '</small></div></div><div class="foot">' + x[5] + '</div></article>'; }).join('');
+    $('g2Stats').innerHTML = st.map(function (x, i) { return '<article class="g2-card g2-st" style="animation-delay:' + (.15 + i * .08) + 's" ' + (x[2] === 'wx' || x[2] === 'fx' ? 'data-go="' + esc(x[6] || '') + '"' : 'data-route="' + (x[2] === 'ppl' ? 'people' : 'map') + '"') + '><header>' + x[0] + '<span>' + x[1] + '</span></header><div class="g2-orb" data-k="' + x[2] + '" data-n="' + (x[3] == null ? '' : x[3]) + '"><svg aria-hidden="true"></svg><div class="num"><b>' + (x[3] == null ? '…' : x[3] + (x[2] === 'wx' ? '°' : '')) + '</b><small>' + esc(x[4]) + '</small></div></div><div class="foot">' + x[5] + '</div></article>'; }).join('');
     $('g2Stats').querySelectorAll('.g2-orb').forEach(function (o) { const n = o.dataset.n === '' ? null : +o.dataset.n; orb(o, o.dataset.k, n || 0); if (n != null && !shown) countUp(o.querySelector('b'), n, o.dataset.k === 'wx' ? '°' : ''); });
     shown = true;
   }
 
+  // ── 쪽 나누기 (2026-12-10 문쌤): 주소마다 한 쪽. 폴더 안 짧은 페이지(gt/schedule/index.html 등)가 여기로 넘겨 줘요
+  const TYPE_ROUTE = { schedule: 'schedule', people: 'people', map: 'map' };
+  function routeOf(c) { const t = catType(c), same = categories.filter(function (x) { return x.show !== false && catType(x) === t; }); return TYPE_ROUTE[t] && same[0] === c ? TYPE_ROUTE[t] : 'c-' + c.id; }
+  function catOf(r) { return categories.find(function (c) { return c.show !== false && routeOf(c) === r; }); }
+  const routeFromPath = function () { const m = /\/gt\/([^/?#]+)/.exec(location.pathname); return m && m[1] !== 'index.html' ? decodeURIComponent(m[1]) : ''; };
+  let ROUTE = routeFromPath();
+  try { const r = sessionStorage.getItem('gtRoute'); if (r !== null) { sessionStorage.removeItem('gtRoute'); ROUTE = r; history.replaceState(null, '', '/gt/' + (r ? r + '/' : '') + location.search); } } catch (e) {}
+  function go(r) { if (r === ROUTE) { scrollTo({ top: $('g2').offsetTop - 10, behavior: 'smooth' }); return; } ROUTE = r; history.pushState(null, '', '/gt/' + (r ? r + '/' : '')); pageSig = ''; show(); scrollTo({ top: $('g2').offsetTop - 10, behavior: 'smooth' }); }
+  addEventListener('popstate', function () { ROUTE = routeFromPath(); pageSig = ''; show(); });
+  function markSide() { $('g2Side').querySelectorAll('[data-route]').forEach(function (b) { b.classList.toggle('on', b.dataset.route === ROUTE); }); }
+  let pageSig = '';
+  function show() {
+    const home = !ROUTE; document.querySelectorAll('#g2 .g2-home').forEach(function (el) { el.hidden = !home; el.style.display = home ? '' : 'none'; });
+    $('g2Page').hidden = home; markSide();
+    if (home) { document.title = settings.title || document.title; if (pageSig) { pageSig = ''; last = ''; render(); } return; }
+    if (ROUTE === 'policy') {
+      if (pageSig === 'policy') return; pageSig = 'policy';
+      $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>이용약관 · 개인정보 처리방침</h2><button type="button" class="cp" data-copy>주소 복사</button></div><div class="pol-page">' + document.querySelector('.policy-foot .pol').innerHTML + '</div>';
+      document.title = '이용약관 · 개인정보 처리방침 · ' + (settings.title || ''); return;
+    }
+    const c = catOf(ROUTE);
+    if (!c) { if (!categories.length) { $('g2Page').innerHTML = '<div class="loading">불러오는 중입니다...</div>'; return; } $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><p>이 쪽을 찾지 못했어요.</p>'; pageSig = ''; return; }
+    const sig = JSON.stringify([ROUTE, c.name, c.icon, itemsOf(c.id).map(function (i) { return i.fields; }), isAdmin]); if (sig === pageSig) return; pageSig = sig;
+    $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>' + esc(c.name) + '</h2><button type="button" class="cp" data-copy>주소 복사</button></div><div class="content-panel" id="g2Panel"></div>';
+    openCategoryPanel(c, $('g2Panel')); document.title = c.name + ' · ' + (settings.title || '');
+    addLog('open', c.name);
+  }
+  $('g2Page').addEventListener('click', function (e) {
+    const a = e.target.closest('a[data-route]'); if (a) { e.preventDefault(); return; }   // 위 click 이 go() 를 불러요
+    if (e.target.closest('[data-copy]')) { const u = location.origin + location.pathname; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('주소를 복사했어요: ' + u); }, function () { prompt('이 주소를 복사하세요', u); }); }
+  });
+  // 맨 아래 '이용약관 · 개인정보 처리방침'을 누르면 약관 쪽으로 (예전에는 접힌 글이 열렸어요)
+  document.querySelector('.policy-foot summary').addEventListener('click', function (e) { e.preventDefault(); go('policy'); });
   // 공지 한 줄: 관리자 '메모'에서 보이게 한 것 · 중요한 것 먼저. 여러 개면 [공지 N] 으로 펼쳐요
   let noteOpen = false, noteSig = '';
   function notice() {
@@ -3495,17 +3545,17 @@
   $('g2Sug').addEventListener('click', function (e) { const b = e.target.closest('button'); if (b) { $('g2Q').value = b.textContent; answer(b.textContent); } });
   $('g2Form').addEventListener('submit', function (e) { e.preventDefault(); answer($('g2Q').value); });
   document.getElementById('g2').addEventListener('click', function (e) {
-    const c = e.target.closest('[data-cat]'), g = e.target.closest('[data-go]'), d = e.target.closest('[data-day]');
-    if (c && c.dataset.cat) openCat(c.dataset.cat);
-    else if (g) { const k = g.dataset.go; if (k === 'ask') { $('g2Q').focus(); goEl('g2Form'); } else if (k === 'g2') goEl('g2'); else goEl(k); }
-    else if (d) { const s = categories.find(function (x) { return x.show !== false && catType(x) === 'schedule'; }); if (s) openCat(s.id); }
+    const r = e.target.closest('[data-route]'), g = e.target.closest('[data-go]'), d = e.target.closest('[data-day]');
+    if (r) go(r.dataset.route);
+    else if (g) { const k = g.dataset.go; if (k === 'ask') { if (ROUTE) go(''); setTimeout(function () { $('g2Q').focus(); goEl('g2Form'); }, 50); } else goEl(k); }
+    else if (d) go('schedule');
   });
 
   // 위 큰 스크립트가 다시 그릴 때 같이 그려요 (날씨 · 환율은 따로 오니 잠깐씩 다시 봐요)
-  const base = renderAll; renderAll = function () { base(); render(); notice(); };
+  const base = renderAll; renderAll = function () { base(); render(); notice(); show(); };
   setInterval(render, 2000);
   let rt = 0; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { last = ''; render(); }, 200); });
-  render(); notice();
+  render(); notice(); show();
 })();
 </script>
 
