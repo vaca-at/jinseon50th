@@ -901,10 +901,10 @@
 
 <div class="topbar" id="topbar">
   <div class="topbar-in">
-    <div class="brand">
+    <a class="brand" href="/gt/" id="brandHome" aria-label="첫 화면으로" style="text-decoration:none;color:inherit;cursor:pointer">
       <span class="brand-50 foil-text" aria-hidden="true">50</span>
       <span class="brand-txt">진선여자고등학교</span>
-    </div>
+    </a>
     <div class="style-picks">
       <div class="style-group" id="themePicks" role="group" aria-label="디자인 선택"><i class="ti ti-palette gi" aria-hidden="true"></i></div>
       <div class="style-group" id="fontPicks" role="group" aria-label="글꼴 선택"><i class="ti ti-typography gi" aria-hidden="true"></i></div>
@@ -3655,6 +3655,8 @@
     return '<h3>2월 후쿠오카 · 챙길 것</h3><ul class="pack">' + tips.map(function (x) { return '<li><i class="ti ' + x[0] + '"></i><div><b>' + x[1] + '</b><small>' + x[2] + '</small></div></li>'; }).join('') + '</ul>';
   }
   document.addEventListener('click', function (e) { const b = e.target.closest('[data-jp]'); if (b) { showPhrase(+b.dataset.jp); scrollTo({ top: 0, behavior: 'smooth' }); } });
+  // 맨 위 '50 진선여자고등학교' = 홈 단추 (2026-12-10)
+  $('brandHome').addEventListener('click', function (e) { if (e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); go(''); });
   // 공지 한 줄: 관리자 '메모'에서 보이게 한 것 · 중요한 것 먼저. 여러 개면 [공지 N] 으로 펼쳐요
   let noteOpen = false, noteSig = '';
   function notice() {
