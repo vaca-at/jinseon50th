@@ -659,7 +659,8 @@
   .g2-caret{ display:inline-block; width:2px; height:1em; background:var(--accent); vertical-align:-2px; margin-left:2px; animation:g2blink .8s steps(1) infinite; }
   @keyframes g2blink{ 50%{ opacity:0; } }
   @keyframes g2up{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
-  .g2-priv{ margin:10px 0 0; font-size:12.5px; color:var(--muted); display:flex; justify-content:center; align-items:center; gap:5px; }
+  .g2-priv{ margin:10px 0 0; font-size:12.5px; color:var(--muted); text-align:center; line-height:1.6; }
+  .g2-priv i.ti{ margin-right:3px; vertical-align:-1px; }
   .g2-priv b{ color:var(--ink); }
   .g2-log{ margin-top:10px; text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:14px; }
   .g2-log summary{ cursor:pointer; padding:10px 16px; font-size:14px; font-weight:700; list-style:none; display:flex; align-items:center; gap:8px; }
@@ -674,6 +675,19 @@
   .g2-log .ft{ padding:8px 16px 12px; border-top:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted); }
   .g2-log .ft button{ border:1px solid var(--line); background:none; color:var(--ink); border-radius:8px; padding:5px 10px; font:inherit; font-size:12.5px; cursor:pointer; }
   .g2-log .empty{ padding:12px 16px; border-top:1px solid var(--line); font-size:13px; color:var(--muted); }
+  /* 공지: 상자 없이 검색창 위 한 줄 (2026-12-10 문쌤 시안 1, 언즈체). 예전 공지 상자는 숨겨요 */
+  @font-face{ font-family:'OngleipUnz'; src:url('fonts/unz.woff2') format('woff2'); font-display:swap; }
+  #memoSection{ display:none; }
+  .g2-notice{ margin:0 0 14px; text-align:center; }
+  .g2-notice .ln{ font-family:'OngleipUnz','Gowun Dodum',sans-serif; font-size:clamp(22px,2.6vw,30px); line-height:1.3; color:var(--ink); margin:0; }
+  .g2-notice .ln b{ font-family:'Pretendard',sans-serif; font-size:14px; font-weight:800; color:var(--on-accent); background:var(--accent); padding:2px 9px; border-radius:6px; margin-right:10px; vertical-align:5px; }
+  .g2-notice .ln b.lo{ background:var(--accent-soft); color:var(--accent); }
+  .g2-notice .ln time{ font-family:'Pretendard',sans-serif; font-size:15px; font-weight:700; color:var(--accent); margin-right:8px; vertical-align:3px; }
+  .g2-notice .ln u{ text-decoration:none; background:linear-gradient(transparent 62%, var(--accent-soft) 62%); }
+  .g2-notice .more{ border:0; background:none; font-family:'Pretendard',sans-serif; font-size:13px; font-weight:700; color:var(--accent); cursor:pointer; margin-left:8px; vertical-align:4px; text-decoration:underline; text-underline-offset:3px; }
+  .g2-notice .rest{ margin-top:8px; display:grid; gap:2px; }
+  .g2-notice .rest .ln{ font-size:clamp(18px,2vw,22px); color:var(--muted); }
+  .g2-notice .ln{ animation:g2up .6s cubic-bezier(.2,.7,.2,1) both; }
   .g2-two{ display:grid; grid-template-columns:minmax(0,4.3fr) minmax(0,7.7fr); gap:16px; align-items:stretch; }
   .g2-card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); animation:g2up .6s cubic-bezier(.2,.7,.2,1) both; }
   .g2-pass{ overflow:hidden; display:flex; flex-direction:column; }
@@ -829,6 +843,7 @@
   <nav class="g2-side" id="g2Side" aria-label="메뉴"></nav>
   <div class="g2-main">
     <div class="g2-ask">
+      <div class="g2-notice" id="g2Notice"></div>
       <form class="g2-box" id="g2Form"><i class="ti ti-sparkles" aria-hidden="true"></i><input id="g2Q" placeholder="연수에 대해 물어보세요 · 예: 첫날 몇 시까지 어디로 가요?" autocomplete="off" aria-label="연수에 대해 물어보기"><button type="submit">묻기</button></form>
       <div class="g2-sug" id="g2Sug"></div>
       <div class="g2-ans" id="g2Ans" hidden><div class="av"><i class="ti ti-sparkles" aria-hidden="true"></i></div><div><div class="q" id="g2AnsQ"></div><div class="t" id="g2AnsT"></div><div class="src" id="g2AnsS"></div></div></div>
@@ -3410,7 +3425,7 @@
     // 탑승권
     if (L) {
       legHTML($('g2Leg1'), '가는 편 · ' + md(L.d1) + ' (' + dw(L.d1) + ')', L.o1, L.o2, (L.meet ? '<span class="g2-chip m"><i class="ti ti-clock"></i>' + esc(F(L.meet, '시간')) + ' 집결</span>' : '') + '<span class="g2-chip">' + esc(F(L.meet || L.o1, '장소')) + '</span><span class="g2-chip">편명 추후 안내</span>', 0);
-      legHTML($('g2Leg2'), '오는 편 · ' + md(L.d2) + ' (' + dw(L.d2) + ')', L.r1, L.r2, (L.go ? '<span class="g2-chip m"><i class="ti ti-clock"></i>' + esc(F(L.go, '시간')) + ' 공항 이동</span>' : '') + '<span class="g2-chip">' + esc(F(L.r1, '장소')) + '</span>', 1.8);
+      legHTML($('g2Leg2'), '오는 편 · ' + md(L.d2) + ' (' + dw(L.d2) + ')', L.r1, L.r2, (L.go ? '<span class="g2-chip m"><i class="ti ti-clock"></i>' + esc(F(L.go, '시간')) + ' 공항 이동</span>' : '') + '<span class="g2-chip">' + esc(F(L.r1, '장소')) + '</span>', 0);   // 두 비행기가 똑같이 (2026-12-10 문쌤)
     }
     const dv = ddayValue(), open = new Date(2026, 8, 24), dep = parseISODate(settings.ddayDate);
     const pc = dep ? Math.min(100, Math.max(3, Math.round((Date.now() - open) / (dep - open) * 100))) : 0;
@@ -3435,6 +3450,15 @@
     shown = true;
   }
 
+  // 공지 한 줄: 관리자 '메모'에서 보이게 한 것 · 중요한 것 먼저. 여러 개면 [공지 N] 으로 펼쳐요
+  let noteOpen = false, noteSig = '';
+  function notice() {
+    const l = sortedMemos().filter(function (m) { return m.show !== false; }), sh = l.filter(function (m) { return m.important; }).concat(l.filter(function (m) { return !m.important; }));
+    const sig = JSON.stringify([sh.map(function (m) { return [m.id, m.content, m.date, m.important]; }), noteOpen]); if (sig === noteSig) return; noteSig = sig;
+    const line = function (m) { return '<p class="ln"><b class="' + (m.important ? '' : 'lo') + '">' + (m.important ? '중요' : '공지') + '</b>' + (m.date ? '<time>' + esc(m.date) + '</time>' : '') + '<u>' + esc(m.content || '') + '</u></p>'; };
+    $('g2Notice').innerHTML = !sh.length ? '' : line(sh[0]).replace(/<\/p>$/, (sh.length > 1 ? '<button type="button" class="more" id="g2NoteMore">' + (noteOpen ? '접기' : '공지 ' + sh.length) + '</button>' : '') + '</p>') + (noteOpen && sh.length > 1 ? '<div class="rest">' + sh.slice(1).map(line).join('') + '</div>' : '');
+  }
+  $('g2Notice').addEventListener('click', function (e) { if (e.target.id === 'g2NoteMore') { noteOpen = !noteOpen; notice(); } });
   // 물어보기: 일정 · 날씨 · 환율에서 찾아 답해요 (나중에 Claude 를 붙이면 이 자리에서 바꿔요)
   const SUG = ['첫날 몇 시까지 어디로 가요?', '숙소가 어디예요?', '자유일정은 언제예요?', '옷은 어떻게 입어요?', '귀국 비행기는 몇 시?'];
   $('g2Sug').innerHTML = SUG.map(function (s) { return '<button type="button">' + esc(s) + '</button>'; }).join('');
@@ -3479,10 +3503,10 @@
   });
 
   // 위 큰 스크립트가 다시 그릴 때 같이 그려요 (날씨 · 환율은 따로 오니 잠깐씩 다시 봐요)
-  const base = renderAll; renderAll = function () { base(); render(); };
+  const base = renderAll; renderAll = function () { base(); render(); notice(); };
   setInterval(render, 2000);
   let rt = 0; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { last = ''; render(); }, 200); });
-  render();
+  render(); notice();
 })();
 </script>
 
