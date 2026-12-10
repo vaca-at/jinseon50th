@@ -3970,6 +3970,7 @@
   // Claude 에게 줄 연수 자료: 이 화면에 이미 보이는 것만 (이름 명단은 넣지 않아요)
   function askCtx() {
     const ds = days(), S = ds.map(sum), L = legs(ds), out = [];
+    const y0 = ds.length && parseISODate(ds[0].d); if (y0) out.push('[연수 기간] ' + y0.getFullYear() + '년 ' + md(ds[0].d) + '(' + dw(ds[0].d) + ') ~ ' + md(ds[ds.length - 1].d) + '(' + dw(ds[ds.length - 1].d) + '), 요일은 자료가 맞아요');
     const ln = function (it) { return (F(it, '시간') ? F(it, '시간') + ' ' : '') + F(it, '내용') + (F(it, '장소') ? ' (' + F(it, '장소') + ')' : ''); };
     ds.forEach(function (d, i) { out.push('[' + (i + 1) + '일째 ' + md(d.d) + '(' + dw(d.d) + ')] ' + S[i].h); d.list.forEach(function (it) { out.push('  - ' + ln(it)); }); });
     out.push('[숙소] ' + S.filter(function (x) { return x.bed[1] === '숙소'; }).map(function (x) { return md(x.d) + ' ' + x.bed[0]; }).join(', '));
