@@ -92,7 +92,7 @@
   @keyframes spin{ to{ transform:translate(-50%,-50%) rotate(360deg); } }
   .foil-text{ background:var(--foil); background-size:220% 100%; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; animation:shine 7s ease-in-out infinite; }
 
-  /* ───────── 상단 바: 디자인・글꼴 고르기 ───────── */
+  /* ───────── 상단 바: 디자인 · 글꼴 고르기 ───────── */
   .topbar{ position:sticky; top:0; z-index:30; background:color-mix(in srgb,var(--surface) 88%,transparent); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
     border-bottom:1px solid var(--line); }
   .topbar::before{ content:""; position:absolute; left:0; right:0; top:0; height:3px; background:var(--foil); background-size:220% 100%; animation:shine 7s ease-in-out infinite; }
@@ -124,7 +124,7 @@
   #fontPicks .pick:last-child[data-tip]::after{ left:auto; right:0; transform:translate(0,-4px); }
   #fontPicks .pick:last-child[data-tip]:hover::after{ transform:translate(0,0); }
 
-  /* ───────── 대표 화면 (회전 장식・금박 제목・반짝임) ───────── */
+  /* ───────── 대표 화면 (회전 장식 · 금박 제목 · 반짝임) ───────── */
   .hero{ position:relative; overflow:hidden; background:var(--hero-bg); border-bottom:1px solid var(--line); }
   /* jinseon50th 대표 화면과 같은 연꽃 장식 */
   .hero-deco{ position:absolute; left:50%; top:50%; width:820px; height:820px; color:var(--gold); opacity:.24; pointer-events:none; transform:translate(-50%,-50%); animation:spin 120s linear infinite; }
@@ -201,7 +201,7 @@
   }
 
   /* ───────── 시계 + D-Day ───────── */
-  /* 시계 + D-Day: 대표 화면 안, 기간(부제) 바로 아래 작은 가로 칩 (휴대폰・컴퓨터 같음, 기간 줄보다 길지 않게) */
+  /* 시계 + D-Day: 대표 화면 안, 기간(부제) 바로 아래 작은 가로 칩 (휴대폰 · 컴퓨터 같음, 기간 줄보다 길지 않게) */
   .clock-dday-widget{ display:inline-flex; align-items:stretch; margin-top:12px; border-radius:999px; overflow:hidden; background:var(--surface);
     border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line)); box-shadow:0 6px 16px -10px rgba(0,0,0,.35); max-width:100%; }
   .cw-time-wrap{ display:flex; align-items:baseline; gap:5px; padding:4px 8px 4px 11px; white-space:nowrap; }
@@ -233,7 +233,7 @@
   /* ───────── 카테고리 타일 ───────── */
   .cat-grid{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; margin-bottom:16px; }
   @media (min-width:640px){ .cat-grid{ grid-template-columns:repeat(3, minmax(0,1fr)); } }
-  /* 휴대폰: 타일을 한 줄에 하나씩 가로 막대로 (아이콘 | 이름・개수 | 번호) */
+  /* 휴대폰: 타일을 한 줄에 하나씩 가로 막대로 (아이콘 | 이름 · 개수 | 번호) */
   @media (max-width:600px){
     .cat-grid{ grid-template-columns:1fr; gap:8px; }
     .cat-grid .tile{ display:grid; grid-template-columns:auto minmax(0,1fr) auto; grid-template-areas:"icon title no" "icon meta no";
@@ -354,7 +354,7 @@
 
   .error-banner{ background:var(--danger-bg); color:var(--danger); border:1px solid var(--danger); border-radius:10px; padding:16px 18px; margin:16px 0; font-size:14px; line-height:1.6; font-family:'Pretendard',sans-serif; }
 
-  /* ───────── 날씨・환율 카드 (타일 아래 2단) ───────── */
+  /* ───────── 날씨 · 환율 카드 (타일 아래 2단) ───────── */
   .info-cards{ max-width:1000px; margin:0 auto; padding:0 16px 48px; display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px; }
   @media (max-width:900px){ .info-cards{ grid-template-columns:repeat(2, minmax(0,1fr)); } .info-cards .jp-card{ grid-column:1 / -1; } }
   @media (max-width:600px){ .info-cards{ grid-template-columns:1fr; } }
@@ -384,7 +384,7 @@
   .wx-day .ti{ font-size:20px; color:var(--ink); }
   .wx-day b{ color:var(--ink); font-size:12px; font-variant-numeric:tabular-nums; }
   .wx-day.trip{ background:var(--accent-soft); color:var(--ink); }
-  /* 출처・안내 문구: 세 카드 모두 두 줄 높이로 맞추고 맨 아래에 정렬 */
+  /* 출처 · 안내 문구: 세 카드 모두 두 줄 높이로 맞추고 맨 아래에 정렬 */
   .info-foot{ margin-top:auto; min-height:calc(3em + 9px); display:flex; align-items:flex-end; padding-top:8px; border-top:1px solid var(--line);
     font-family:'Pretendard',sans-serif; font-size:11px; color:var(--muted); line-height:1.5; }
   .fx-row{ display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:6px; }
@@ -817,6 +817,53 @@
   @media (max-width:1100px){ .g2-stats{ grid-template-columns:repeat(3,minmax(0,1fr)); } }
   @media (max-width:640px){ .g2-stats{ grid-template-columns:repeat(2,minmax(0,1fr)); } .g2-jp{ grid-column:1/-1; } }
   @media (max-width:860px){ .g2-side a.g2-ext{ flex:none; white-space:nowrap; } }
+  /* 쪽 안 새 디자인 (2026-12-10) */
+  .g2-page .pg-n{ font-size:13px; font-weight:700; color:var(--accent); background:var(--accent-soft); padding:2px 9px; border-radius:6px; }
+  .pg-empty{ padding:24px; text-align:center; color:var(--muted); }
+  .pg-days{ position:sticky; top:58px; z-index:5; display:flex; gap:8px; margin:0 0 12px; padding:6px; background:color-mix(in srgb,var(--bg) 85%,transparent); backdrop-filter:blur(8px); border-radius:12px; overflow-x:auto; scrollbar-width:none; }
+  .pg-days button{ flex:1; min-width:96px; border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:10px; padding:7px 10px; font:inherit; font-size:13px; cursor:pointer; text-align:left; transition:border-color .2s; }
+  .pg-days button b{ display:block; color:var(--accent); font-size:12px; }
+  .pg-days button:hover{ border-color:var(--accent); }
+  .pg-day{ margin-bottom:14px; overflow:hidden; }
+  .pg-day header{ display:grid; grid-template-columns:auto minmax(0,1fr); gap:16px; align-items:center; padding:14px 18px; border-bottom:1px solid var(--line); background:linear-gradient(90deg,var(--accent-soft),transparent 70%); }
+  .pg-day .dn{ text-align:center; min-width:64px; line-height:1.1; }
+  .pg-day .dn small{ display:block; font-size:12px; font-weight:700; color:var(--accent); }
+  .pg-day .dn b{ display:block; font-size:28px; font-weight:900; letter-spacing:-.02em; }
+  .pg-day .dn span{ font-size:12px; color:var(--muted); }
+  .pg-day .dt h3{ margin:0; font-family:var(--f-head); font-weight:var(--head-w); font-size:calc(22px * var(--head-scale)); }
+  .pg-day .dt p{ margin:3px 0 0; font-size:13px; color:var(--muted); display:flex; align-items:center; gap:5px; }
+  .pg-day .tl{ list-style:none; margin:0; padding:10px 18px 14px; }
+  .pg-day .tl li{ display:grid; grid-template-columns:52px 14px minmax(0,1fr); gap:10px; align-items:start; padding:7px 0; position:relative; }
+  .pg-day .tl li > i{ width:11px; height:11px; border-radius:50%; border:2px solid var(--accent); background:var(--surface); margin-top:5px; position:relative; z-index:1; }
+  .pg-day .tl li.tm > i{ background:var(--accent); }
+  .pg-day .tl li::before{ content:""; position:absolute; left:67px; top:0; bottom:0; width:2px; background:var(--line); }
+  .pg-day .tl li:first-child::before{ top:14px; } .pg-day .tl li:last-child::before{ bottom:calc(100% - 14px); }
+  .pg-day .tl .t{ font-size:13.5px; font-weight:800; color:var(--accent); font-variant-numeric:tabular-nums; text-align:right; padding-top:1px; }
+  .pg-day .tl b{ font-size:15px; font-weight:700; }
+  .pg-day .tl small{ display:flex; align-items:center; gap:4px; font-size:12.5px; color:var(--muted); margin-top:1px; }
+  .pg-chips{ display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin-bottom:12px; }
+  .pg-chips .g2-chip b{ color:var(--accent); margin-left:2px; }
+  .pg-lock{ margin-left:auto; font-size:12.5px; color:var(--muted); display:flex; align-items:center; gap:4px; }
+  .pg-grp{ padding:14px 16px 16px; margin-bottom:12px; }
+  .pg-grp h3{ margin:0 0 10px; font-size:15px; display:flex; align-items:center; gap:8px; }
+  .pg-grp h3 span{ font-size:12px; font-weight:700; color:var(--accent); background:var(--accent-soft); padding:1px 7px; border-radius:5px; }
+  .pg-ppl{ display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:8px; }
+  .pg-ppl .pp{ display:flex; align-items:center; gap:10px; border:1px solid var(--line); border-radius:12px; padding:8px 10px; background:var(--surface); transition:transform .2s,border-color .2s; }
+  .pg-ppl .pp:hover{ transform:translateY(-2px); border-color:var(--accent); }
+  .pg-ppl .av{ width:34px; height:34px; flex:none; border-radius:50%; background:var(--accent-soft); color:var(--accent); display:grid; place-items:center; font-weight:800; font-size:15px; }
+  .pg-ppl b{ display:block; font-size:15px; } .pg-ppl small{ display:block; font-size:12px; color:var(--muted); }
+  .pg-map{ padding:12px; }
+  .pg-map .map-wrap{ display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:12px; align-items:start; }
+  .pg-map .map-container{ order:2; position:sticky; top:66px; height:min(620px,72vh); border-radius:14px; overflow:hidden; border:1px solid var(--line); margin:0; }
+  .pg-map .map-list{ order:1; display:grid; gap:6px; max-height:none; margin:0; }
+  .pg-map .map-list-item{ display:flex; align-items:center; gap:10px; border:1px solid var(--line); border-radius:12px; padding:9px 12px; background:var(--surface); transition:border-color .2s; }
+  .pg-map .map-list-item:hover{ border-color:var(--accent); }
+  .pg-map .map-list-no{ width:26px; height:26px; flex:none; border-radius:50%; background:var(--accent); color:var(--on-accent); display:grid; place-items:center; font-size:12px; font-weight:800; }
+  .pg-map .map-list-text{ flex:1; min-width:0; } .pg-map .map-list-name{ font-weight:700; }
+  .pg-map .row-link{ font-size:12.5px; font-weight:700; color:var(--accent); border:1px solid var(--accent-soft); background:var(--accent-soft); border-radius:7px; padding:3px 8px; text-decoration:none; white-space:nowrap; }
+  .pg-tbl{ padding:12px; overflow-x:auto; }
+  @media (max-width:860px){ .pg-map .map-wrap{ grid-template-columns:1fr; } .pg-map .map-container{ order:0; position:relative; top:0; height:320px; } .pg-days{ top:52px; } }
+  @media (max-width:560px){ .pg-ppl{ grid-template-columns:repeat(2,minmax(0,1fr)); } .pg-day .dn b{ font-size:22px; } .pg-day .tl li{ grid-template-columns:44px 12px minmax(0,1fr); } .pg-day .tl li::before{ left:57px; } }
 </style>
 <script>try{ if(window.top !== window) document.documentElement.classList.add('in-hub'); }catch(e){ document.documentElement.classList.add('in-hub'); }</script>
 </head>
@@ -920,7 +967,7 @@
 
 <main id="main"><div class="loading">불러오는 중입니다...</div></main>
 
-<section class="info-cards" id="infoCards" aria-label="날씨・환율・일본어 한마디">
+<section class="info-cards" id="infoCards" aria-label="날씨 · 환율 · 일본어 한마디">
   <article class="info-card" id="wxCard">
     <span class="card-watermark" aria-hidden="true"><i class="ti ti-sun"></i></span>
     <div class="info-head"><span class="info-ic"><i class="ti ti-temperature" aria-hidden="true"></i></span><span class="info-titles"><span class="card-eyebrow">WEATHER</span><span class="info-title">후쿠오카 날씨</span></span><span class="info-sub" id="wxNow">불러오는 중</span></div>
@@ -950,7 +997,7 @@
       <label class="fx-field"><input id="fxWon" inputmode="numeric" autocomplete="off" aria-label="원화 금액"><span>원</span></label>
     </div>
     <div class="fx-chips" id="fxChips"></div>
-    <div class="info-foot">실제 환전・카드 결제 환율과는 조금 다를 수 있습니다. · 환율: ExchangeRate-API</div>
+    <div class="info-foot">실제 환전 · 카드 결제 환율과는 조금 다를 수 있습니다. · 환율: ExchangeRate-API</div>
   </article>
   <article class="info-card jp-card" id="jpCard">
     <span class="card-watermark" aria-hidden="true"><i class="ti ti-language"></i></span>
@@ -967,7 +1014,7 @@
       <button type="button" class="jp-btn" id="jpNext" aria-label="다음 표현">다음<i class="ti ti-chevron-right" aria-hidden="true"></i></button>
     </div>
     <div class="jp-dots" id="jpDots" aria-hidden="true"></div>
-    <div class="info-foot">이전・다음으로 넘기고, 새로고침하면 다음 표현이 나옵니다. · 음성: 기기 내장 일본어 읽기</div>
+    <div class="info-foot">이전 · 다음으로 넘기고, 새로고침하면 다음 표현이 나옵니다. · 음성: 기기 내장 일본어 읽기</div>
   </article>
 </section>
 
@@ -979,10 +1026,10 @@
   <div class="policy-foot"><nav class="pol-links">50주년 해외연수 · <a href="/gt/terms/" target="_blank" rel="noopener">이용약관</a> · <a href="/gt/privacy/" target="_blank" rel="noopener"><b>개인정보 처리방침</b></a></nav>
     <div class="pol" hidden>
         <h4>이용약관</h4>
-        <ul><li>연수 안내를 보기 위한 목적으로만 이용해 주세요.</li><li>안내 내용(명단·일정 등)을 외부에 옮기지 마세요.</li></ul>
+        <ul><li>연수 안내를 보기 위한 목적으로만 이용해 주세요.</li><li>안내 내용(명단 · 일정 등)을 외부에 옮기지 마세요.</li></ul>
         <h4>개인정보 처리방침</h4>
-        <table><tr><th>받는 정보</th><th>쓰임</th><th>보관</th></tr><tr><td>익명 접속 기록 (방문·열어 본 카테고리 이름·시각)</td><td>많이 보는 안내 파악</td><td>연수가 끝나면 지웁니다</td></tr><tr><td>참가자 명단 (이름·구분)</td><td>연수 안내 · 이름 전체는 관리자만 보는 저장소에 보관</td><td>연수가 끝나면 지웁니다</td></tr></table>
-        <ul><li>일반 화면의 명단에는 이름을 "이*호"처럼 가려서 보여 줍니다.</li><li>화면 모양·글꼴 선택은 이 기기의 브라우저에만 저장됩니다.</li><li>물어보기 칸의 질문과 답은 이 기기의 브라우저에만 저장되고(최근 30개), 서버로 보내지 않습니다. 관리자도 볼 수 없으며, [내 질문 기록 › 모두 지우기]로 지울 수 있습니다.</li><li>저장 위치: Google Firebase · 지도는 외부 지도 서비스로 열립니다.</li><li>왼쪽 아래 방문 수는 횟수만 세고, 누가 들어왔는지는 남기지 않습니다.</li></ul>
+        <table><tr><th>받는 정보</th><th>쓰임</th><th>보관</th></tr><tr><td>익명 접속 기록 (방문 · 열어 본 카테고리 이름 · 시각)</td><td>많이 보는 안내 파악</td><td>연수가 끝나면 지웁니다</td></tr><tr><td>참가자 명단 (이름 · 구분)</td><td>연수 안내 · 이름 전체는 관리자만 보는 저장소에 보관</td><td>연수가 끝나면 지웁니다</td></tr></table>
+        <ul><li>일반 화면의 명단에는 이름을 "이*호"처럼 가려서 보여 줍니다.</li><li>화면 모양 · 글꼴 선택은 이 기기의 브라우저에만 저장됩니다.</li><li>물어보기 칸의 질문과 답은 이 기기의 브라우저에만 저장되고(최근 30개), 서버로 보내지 않습니다. 관리자도 볼 수 없으며, [내 질문 기록 › 모두 지우기]로 지울 수 있습니다.</li><li>저장 위치: Google Firebase · 지도는 외부 지도 서비스로 열립니다.</li><li>왼쪽 아래 방문 수는 횟수만 세고, 누가 들어왔는지는 남기지 않습니다.</li></ul>
         <p>기록을 보거나 지우고 싶을 때, 궁금한 점: anstjsdud@sen.go.kr</p>
         <p class="small">마지막 수정일 2026년 12월 10일 · 현재 운영 방식을 정리한 안내로, 법률 검토를 거친 문서가 아닙니다.</p>
       </div></div>
@@ -1016,7 +1063,7 @@
         <button class="dash-tab" data-tab="settings"><i class="ti ti-settings"></i>기본 설정</button>
         <button class="dash-tab" data-tab="categories"><i class="ti ti-layout-grid"></i>카테고리</button>
         <span class="dash-cat-tabs" id="dashCatTabs"></span>
-        <button class="dash-tab" data-tab="memos"><i class="ti ti-speakerphone"></i>공지・메모</button>
+        <button class="dash-tab" data-tab="memos"><i class="ti ti-speakerphone"></i>공지 · 메모</button>
       </nav>
     </div>
   </div>
@@ -1058,7 +1105,7 @@
   window.__mapInstances = [];
   let openCategoryId = null;
 
-  // ---------------- 디자인・글꼴 ----------------
+  // ---------------- 디자인 · 글꼴 ----------------
   const THEMES = [
     { id: 'ume',   name: '매화 · 다자이후',   dot: 'linear-gradient(135deg,#B8325A 0%,#F2C6D2 60%,#D9B55A 100%)' },
     { id: 'yatai', name: '야타이의 밤 · 나카스', dot: 'linear-gradient(135deg,#0F1329 35%,#F08A3C 75%,#E8C170 100%)' },
@@ -1104,7 +1151,7 @@
   })();
 
   // ---------------- 시계 + D-Day 위젯 위치 ----------------
-  // 시계・D-Day는 떠 있는 상자 대신 대표 화면 안(기간 줄 아래) 가로 칩으로 — 제목・장식・카드를 가리지 않게
+  // 시계 · D-Day는 떠 있는 상자 대신 대표 화면 안(기간 줄 아래) 가로 칩으로 — 제목 · 장식 · 카드를 가리지 않게
   function positionClockWidget() {
     const w = document.getElementById('clockWidget');
     const heroIn = document.querySelector('.hero-in');
@@ -1152,10 +1199,10 @@
   function fmtDateTime(d) { return fmtDay(d) + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); }
 
   // ---------------- 카테고리 종류 ----------------
-  // 일정・명단・지도는 정해진 칸, 표는 칸을 직접 정함
+  // 일정 · 명단 · 지도는 정해진 칸, 표는 칸을 직접 정함
   const TYPES = {
-    schedule: { label: '일정', icon: 'calendar-event', desc: '날짜・시간별 일정표. 날짜별로 묶여 보입니다.', columns: ['날짜', '시간', '내용', '장소'] },
-    people:   { label: '명단', icon: 'users', desc: '선생님 명단. 구분(교장・부장・교사…)과 이름.', columns: ['구분', '이름', '비고'] },
+    schedule: { label: '일정', icon: 'calendar-event', desc: '날짜 · 시간별 일정표. 날짜별로 묶여 보입니다.', columns: ['날짜', '시간', '내용', '장소'] },
+    people:   { label: '명단', icon: 'users', desc: '선생님 명단. 구분(교장 · 부장 · 교사…)과 이름.', columns: ['구분', '이름', '비고'] },
     map:      { label: '지도', icon: 'map-pin', desc: '방문지 지도. 장소를 검색하거나 지도를 눌러 좌표 입력.', columns: ['장소명', '위도', '경도', '설명', '링크'] },
     table:    { label: '표', icon: 'table', desc: '자유 형식 표. 칸 이름을 직접 정합니다.', columns: null }
   };
@@ -1184,7 +1231,7 @@
     return '<span aria-hidden="true">' + escapeHtml(v) + '</span>';
   }
 
-  // ---------------- 접속 기록 (익명: 종류・카테고리명・시각만) ----------------
+  // ---------------- 접속 기록 (익명: 종류 · 카테고리명 · 시각만) ----------------
   function addLog(type, category) {
     if (isAdmin) return;
     db.collection('gt_logs').add({ type: type, category: category || '', at: firebase.firestore.FieldValue.serverTimestamp() })
@@ -1517,8 +1564,8 @@
     })).catch(function() {});
   }
   // 명단 표기
-  //  교장・교감・부장 → "정*상 교장선생님", "이*아 교감선생님", "이*호 부장선생님"
-  //  행정실장 → "김*식 행정실장님" (구분이 '행정실장'이거나, 교장・교감과 함께 맨 앞 묶음에 있는 '행정실')
+  //  교장 · 교감 · 부장 → "정*상 교장선생님", "이*아 교감선생님", "이*호 부장선생님"
+  //  행정실장 → "김*식 행정실장님" (구분이 '행정실장'이거나, 교장 · 교감과 함께 맨 앞 묶음에 있는 '행정실')
   //  행정실 → "김*우 행정실선생님"
   //  그 밖의 모든 분 → "국어과 손*현선생님" (구분 + 띄우고 + 이름선생님), 구분이 없으면 "손*현선생님"
   function peopleLabel(gubun, name, isChief) {
@@ -1536,7 +1583,7 @@
     const container = document.createElement('div');
     container.className = 'name-list';
     let num = 0;
-    let inLeadBlock = true;   // 맨 앞 교장・교감・행정실장 묶음
+    let inLeadBlock = true;   // 맨 앞 교장 · 교감 · 행정실장 묶음
     catItems.forEach(function(it) {
       const p = peopleFields(it.fields);
       const gubun = p.구분, name = p.이름, note = p.비고;
@@ -1569,7 +1616,7 @@
     }).addTo(map);
   }
 
-  // 지도 한 줄 읽기. 위도・경도 칸이 정상이면 그대로, 아니면 칸이 밀렸거나
+  // 지도 한 줄 읽기. 위도 · 경도 칸이 정상이면 그대로, 아니면 칸이 밀렸거나
   // "33.59, 130.40"을 한 칸에 넣은 경우에도 숫자 두 개를 찾아 좌표로, http… 는 링크로 봄
   function isNumStr(v) { return /^\s*-?\d+(\.\d+)?\s*$/.test(String(v == null ? '' : v)); }
   function splitPair(v) {
@@ -1615,7 +1662,7 @@
       });
       out = { 장소명: texts[0] || '', 설명: texts.slice(1).join(' '), 위도: nums.length >= 2 ? String(nums[0]) : '', 경도: nums.length >= 2 ? String(nums[1]) : '', 링크: link };
     }
-    // 위도・경도를 거꾸로 넣은 경우 (위도는 ±90 안)
+    // 위도 · 경도를 거꾸로 넣은 경우 (위도는 ±90 안)
     if (isNumStr(out.위도) && isNumStr(out.경도) && Math.abs(+out.위도) > 90 && Math.abs(+out.경도) <= 90) {
       const t = out.위도; out.위도 = out.경도; out.경도 = t;
     }
@@ -1677,7 +1724,7 @@
     return wrap;
   }
 
-  // ---------------- 날씨・환율 카드 ----------------
+  // ---------------- 날씨 · 환율 카드 ----------------
   // 30분 동안은 같은 기기에서 다시 받지 않음 (저장이 막힌 브라우저면 매번 받음)
   function cachedFetch(key, url, maxAgeMs) {
     try {
@@ -1704,7 +1751,7 @@
     return ['흐림', 'cloud'];
   }
   function clothesTip(feels) {
-    if (feels <= 3) return '두꺼운 패딩, 목도리・장갑까지 챙기세요.';
+    if (feels <= 3) return '두꺼운 패딩, 목도리 · 장갑까지 챙기세요.';
     if (feels <= 8) return '패딩이나 두꺼운 코트가 좋아요.';
     if (feels <= 13) return '코트나 니트 위주로 입으세요.';
     if (feels <= 18) return '가벼운 겉옷 하나면 충분해요.';
@@ -1798,7 +1845,7 @@
   // 일본어 한마디: 꼭 알아야 할 7마디(must) + 여행 필수 표현
   // 새로고침할 때마다, [다음 표현]을 누를 때마다 다음 표현으로 (마지막 본 번호를 기기에 기억)
   const JP_PHRASES = [
-    { must: true, ja: 'ありがとうございます', read: '아리가토- 고자이마스', ko: '고맙습니다', tip: '가게・식당・호텔 어디서나. 친한 사이엔 짧게 "아리가토".' },
+    { must: true, ja: 'ありがとうございます', read: '아리가토- 고자이마스', ko: '고맙습니다', tip: '가게 · 식당 · 호텔 어디서나. 친한 사이엔 짧게 "아리가토".' },
     { must: true, ja: 'こんにちは', read: '곤니치와', ko: '안녕하세요', tip: '낮 인사예요. 아침엔 "오하요- 고자이마스", 저녁엔 "곰방와".' },
     { must: true, ja: 'すみません', read: '스미마셍', ko: '죄송합니다', tip: '사과할 때도, 점원을 부를 때도, 길을 비켜 달라고 할 때도 써요.' },
     { must: true, ja: 'いってきます', read: '잇테키마스', ko: '다녀오겠습니다', tip: '숙소를 나설 때. 직원이 "잇테랏샤이(다녀오세요)"로 답해 줘요.' },
@@ -1806,13 +1853,13 @@
     { must: true, ja: 'おいしいですね', read: '오이시- 데스네', ko: '맛있네요', tip: '식사 중에. 다 먹고 나갈 땐 "고치소-사마데시타(잘 먹었습니다)".' },
     { must: true, ja: 'さようなら', read: '사요-나라', ko: '안녕히 계세요', tip: '헤어질 때. 가게를 나설 땐 "아리가토- 고자이마시타"가 더 자연스러워요.' },
     { ja: 'おはようございます', read: '오하요- 고자이마스', ko: '좋은 아침입니다', tip: '아침 인사. 호텔 조식당에서 직원과 눈이 마주치면 건네 보세요.' },
-    { ja: 'これください', read: '코레 쿠다사이', ko: '이거 주세요', tip: '메뉴판이나 물건을 손가락으로 가리키며. 주문・쇼핑 만능 표현.' },
+    { ja: 'これください', read: '코레 쿠다사이', ko: '이거 주세요', tip: '메뉴판이나 물건을 손가락으로 가리키며. 주문 · 쇼핑 만능 표현.' },
     { ja: 'いくらですか', read: '이쿠라 데스카', ko: '얼마예요?', tip: '가격을 물을 때. 계산기를 보여 달라고 하면 숫자로 알려 줘요.' },
-    { ja: 'トイレはどこですか', read: '토이레와 도코 데스카', ko: '화장실은 어디예요?', tip: '역・백화점에선 "お手洗い(오테아라이)" 표지판을 찾아도 돼요.' },
+    { ja: 'トイレはどこですか', read: '토이레와 도코 데스카', ko: '화장실은 어디예요?', tip: '역 · 백화점에선 "お手洗い(오테아라이)" 표지판을 찾아도 돼요.' },
     { ja: 'お会計お願いします', read: '오카이케- 오네가이시마스', ko: '계산해 주세요', tip: '식당에서. 손가락으로 X자를 만들어 보여도 계산 신호예요.' },
     { ja: 'いただきます', read: '이타다키마스', ko: '잘 먹겠습니다', tip: '먹기 전에 손을 모으고. 함께 식사하는 분들과 같이 말해요.' },
     { ja: 'ごちそうさまでした', read: '고치소-사마데시타', ko: '잘 먹었습니다', tip: '다 먹고 나갈 때 점원에게. 식당 주인이 아주 좋아해요.' },
-    { ja: '写真を撮ってもいいですか', read: '샤신오 톳테모 이- 데스카', ko: '사진 찍어도 될까요?', tip: '신사・가게 안에서는 촬영 금지인 곳도 있으니 먼저 물어보세요.' },
+    { ja: '写真を撮ってもいいですか', read: '샤신오 톳테모 이- 데스카', ko: '사진 찍어도 될까요?', tip: '신사 · 가게 안에서는 촬영 금지인 곳도 있으니 먼저 물어보세요.' },
     { ja: '大丈夫です', read: '다이죠-부 데스', ko: '괜찮아요', tip: '"봉투 필요하세요?"처럼 사양할 때도, 괜찮다고 답할 때도 써요.' }
   ];
   let jpIdx = -1;
@@ -1839,7 +1886,7 @@
   function nextPhrase() {
     showPhrase((jpIdx + 1) % JP_PHRASES.length);
   }
-  // 휴대폰・PC에 들어 있는 일본어 음성으로 읽기 (인터넷 서비스 없음)
+  // 휴대폰 · PC에 들어 있는 일본어 음성으로 읽기 (인터넷 서비스 없음)
   function speakPhrase() {
     const btn = document.getElementById('jpSpeak');
     if (!('speechSynthesis' in window)) { btn.disabled = true; btn.lastChild.textContent = '듣기 미지원'; return; }
@@ -2048,7 +2095,7 @@
     document.body.style.overflow = '';
     hideTip();
   }
-  // 상단 탭: 카테고리마다 "○○ 수정" 탭 (카테고리를 추가・이름 변경하면 따라 바뀜)
+  // 상단 탭: 카테고리마다 "○○ 수정" 탭 (카테고리를 추가 · 이름 변경하면 따라 바뀜)
   function renderDashTabs() {
     const box = document.getElementById('dashCatTabs');
     box.innerHTML = '';
@@ -2089,7 +2136,7 @@
   function destroyAdminMap() { if (adminMap) { try { adminMap.remove(); } catch(e) {} adminMap = null; } }
   const KA_DESC = {
     overview: '방문 기록과 카테고리별 관심도를 한눈에 봅니다.',
-    settings: '사이트 이름·디자인·글꼴 같은 기본 설정입니다.',
+    settings: '사이트 이름 · 디자인 · 글꼴 같은 기본 설정입니다.',
     categories: '첫 화면 카테고리 타일을 추가하고 순서를 바꿉니다.',
     items: '이 카테고리에 들어가는 내용을 고칩니다.',
     memos: '공지와 메모를 올리고 고칩니다.'
@@ -2208,7 +2255,7 @@
       el('ul', { class: 'log-list' }, [
         statLi('카테고리', categories.length + '개 (표시 ' + visibleCats.length + ')', 'categories'),
         statLi('내용', items.length + '개 (명단 ' + people + '명)', 'items'),
-        statLi('공지・메모', memos.length + '개 (표시 ' + visibleMemos.length + ')', 'memos')
+        statLi('공지 · 메모', memos.length + '개 (표시 ' + visibleMemos.length + ')', 'memos')
       ])
     ]));
     grid2.appendChild(buildHealthCard(visibleCats));
@@ -2291,7 +2338,7 @@
     const issues = [];
     if (!settings.title) issues.push(['제목이 비어 있습니다.', 'settings']);
     if (ddayValue() === null) issues.push(['D-Day 기준일이 설정되지 않았습니다.', 'settings']);
-    if (!categories.length) issues.push(['카테고리가 하나도 없습니다. 일정・명단・지도부터 만들어 보세요.', 'categories']);
+    if (!categories.length) issues.push(['카테고리가 하나도 없습니다. 일정 · 명단 · 지도부터 만들어 보세요.', 'categories']);
     visibleCats.forEach(function(c) {
       const type = catType(c);
       const list = itemsOf(c.id);
@@ -2305,7 +2352,7 @@
       }
       if (type === 'people') {
         const shifted = list.filter(function(it) { return peopleNeedsFix(it.fields); }).length;
-        if (shifted) issues.push(['"' + c.name + '" 명단 ' + shifted + '줄이 칸이 밀렸거나 전체 이름이 저장되어 있습니다 (공개 데이터라 누구나 읽을 수 있음). [명단 정리・이름 가리기]로 고치세요.', 'items', c.id]);
+        if (shifted) issues.push(['"' + c.name + '" 명단 ' + shifted + '줄이 칸이 밀렸거나 전체 이름이 저장되어 있습니다 (공개 데이터라 누구나 읽을 수 있음). [명단 정리 · 이름 가리기]로 고치세요.', 'items', c.id]);
       }
       if (type === 'schedule') {
         const bad = list.filter(function(it) { return !parseISODate(fieldOf(it, '날짜')); }).length;
@@ -2349,7 +2396,7 @@
     });
     return el('div', { class: 'card' }, [
       el('p', { class: 'card-title' }, [icon('history'), '최근 기록']),
-      el('p', { class: 'card-desc', text: '익명 기록입니다 (종류・카테고리명・시각만 저장).' }),
+      el('p', { class: 'card-desc', text: '익명 기록입니다 (종류 · 카테고리명 · 시각만 저장).' }),
       list,
       el('div', { style: 'margin-top:12px' }, [clearBtn])
     ]);
@@ -2359,7 +2406,7 @@
   function renderSettingsTab() {
     const form = el('div', { class: 'card' }, [
       el('p', { class: 'card-title' }, [icon('settings'), '기본 설정']),
-      el('p', { class: 'card-desc', text: '맨 위 대표 화면의 글, 시계 위젯의 D-Day, 처음 보이는 디자인・글꼴, 하단 학교 로고를 바꿉니다.' })
+      el('p', { class: 'card-desc', text: '맨 위 대표 화면의 글, 시계 위젯의 D-Day, 처음 보이는 디자인 · 글꼴, 하단 학교 로고를 바꿉니다.' })
     ]);
     markDirtyOnInput(form);
     function row(labelText, input) {
@@ -2524,7 +2571,7 @@
       });
       previewCard.appendChild(mini);
     } else {
-      previewCard.appendChild(el('div', { class: 'empty', text: '아직 카테고리가 없습니다. 아래에서 일정・명단・지도를 추가해 보세요.' }));
+      previewCard.appendChild(el('div', { class: 'empty', text: '아직 카테고리가 없습니다. 아래에서 일정 · 명단 · 지도를 추가해 보세요.' }));
     }
     dashBodyInner.appendChild(previewCard);
 
@@ -2534,7 +2581,7 @@
     // 3) 현재 카테고리 편집
     const card = el('div', { class: 'card' }, [
       el('p', { class: 'card-title' }, [icon('layout-grid'), '카테고리 편집']),
-      el('p', { class: 'card-desc', text: '화살표로 순서를 바꾸고, 이름・아이콘・종류・표시 여부를 고친 뒤 저장하세요.' })
+      el('p', { class: 'card-desc', text: '화살표로 순서를 바꾸고, 이름 · 아이콘 · 종류 · 표시 여부를 고친 뒤 저장하세요.' })
     ]);
     cats.forEach(function(cat, idx) { card.appendChild(buildCategoryRow(cats, cat, idx)); });
     if (!cats.length) card.appendChild(el('div', { class: 'empty', text: '편집할 카테고리가 없습니다.' }));
@@ -2645,15 +2692,15 @@
       });
       radios.appendChild(el('label', { class: 'type-card' }, [input, icon(TYPES[t].icon), el('b', { text: TYPES[t].label }), el('span', { text: TYPES[t].desc })]));
     });
-    // 공지는 카테고리가 아니라 [공지・메모] 탭에서 — 찾기 쉽게 같은 자리에 바로 가기 카드
+    // 공지는 카테고리가 아니라 [공지 · 메모] 탭에서 — 찾기 쉽게 같은 자리에 바로 가기 카드
     const noticeCard = el('button', { type: 'button', class: 'type-card notice-link' }, [
-      icon('speakerphone'), el('b', { text: '공지・메모' }),
-      el('span', { text: '카테고리가 아니라 사이트 맨 위 공지 카드로 올라갑니다. 누르면 [공지・메모] 탭으로 이동.' })
+      icon('speakerphone'), el('b', { text: '공지 · 메모' }),
+      el('span', { text: '카테고리가 아니라 사이트 맨 위 공지 카드로 올라갑니다. 누르면 [공지 · 메모] 탭으로 이동.' })
     ]);
     noticeCard.addEventListener('click', function() { switchTab('memos', false); });
     radios.appendChild(noticeCard);
     box.appendChild(radios);
-    box.appendChild(el('div', { class: 'form-row' }, [el('label', { text: '이름・아이콘' }), el('div', { style: 'display:flex;gap:6px;align-items:center' }, [picker, nName])]));
+    box.appendChild(el('div', { class: 'form-row' }, [el('label', { text: '이름 · 아이콘' }), el('div', { style: 'display:flex;gap:6px;align-items:center' }, [picker, nName])]));
     box.appendChild(colWrap);
     sync();
 
@@ -2672,7 +2719,7 @@
     return card;
   }
 
-  // ---------------- 탭: 내용 입력 (일정・명단・지도・표) ----------------
+  // ---------------- 탭: 내용 입력 (일정 · 명단 · 지도 · 표) ----------------
   function renderItemsTab() {
     const cats = sortedCategories();
     if (!cats.length) {
@@ -2687,7 +2734,7 @@
     const type = catType(cat);
 
 
-    // 일정・명단・지도는 정해진 칸 순서로 보여줌 (예전에 만든 카테고리의 저장된 순서와 달라도 됨)
+    // 일정 · 명단 · 지도는 정해진 칸 순서로 보여줌 (예전에 만든 카테고리의 저장된 순서와 달라도 됨)
     const cols = type === 'table' ? (cat.columns || []) : columnsForType(type, cat.columns);
     if (!cols.length) {
       dashBodyInner.appendChild(el('div', { class: 'card' }, [el('div', { class: 'empty', text: '이 표에 칸 이름이 없습니다. 카테고리 탭에서 칸 이름을 먼저 정하세요.' })]));
@@ -2698,8 +2745,8 @@
 
   const TYPE_HINTS = {
     schedule: '날짜와 시간을 넣으면 방문자 화면에서 날짜별(1일차, 2일차…)로 묶이고 시간 순으로 정렬됩니다. 시간이 없는 일정은 ▲▼ 단추로 자리를 옮길 수 있어요. 새 줄의 날짜는 마지막 일정 날짜로 미리 채워집니다.',
-    people: '이름은 전체를 입력하세요. 관리자 화면에는 전체 이름이 보이고, 방문자 화면과 공개 데이터에는 가운데를 가린 이름(정*상)만 남습니다. 전체 이름은 관리자만 읽을 수 있는 곳에 따로 저장됩니다. "정*상 교장선생님", "이*아 교감선생님", "이*호 부장선생님", "김*식 행정실장님", "김*우 행정실선생님", 그 밖에는 "국어과 손*현선생님"처럼 보입니다. 행정실장은 구분을 "행정실장"으로 쓰거나, 교장・교감 바로 다음 줄에 "행정실"로 두면 됩니다. 화살표로 순서를 바꿉니다.',
-    map: '장소명을 쓰고 [검색]을 누르면 좌표가 채워집니다. 또는 [지도에서 찍기]를 누른 뒤 위 지도를 클릭하세요. 구글 지도에서 복사한 "33.59, 130.40" 형식을 위도 칸에 붙여넣어도 됩니다. 링크는 비워 두면 [길찾기]가 좌표로 구글 지도를 엽니다. 줄의 🔗 버튼이나 표 위 [빈 링크 채우기]를 누르면 그 링크가 칸에 들어갑니다. 링크 칸은 두 번 눌러야 고칠 수 있고, 구글 지도 링크를 붙여넣으면 위도・경도가 자동으로 바뀝니다. 확인은 [링크 열기](새 창)로 하세요.',
+    people: '이름은 전체를 입력하세요. 관리자 화면에는 전체 이름이 보이고, 방문자 화면과 공개 데이터에는 가운데를 가린 이름(정*상)만 남습니다. 전체 이름은 관리자만 읽을 수 있는 곳에 따로 저장됩니다. "정*상 교장선생님", "이*아 교감선생님", "이*호 부장선생님", "김*식 행정실장님", "김*우 행정실선생님", 그 밖에는 "국어과 손*현선생님"처럼 보입니다. 행정실장은 구분을 "행정실장"으로 쓰거나, 교장 · 교감 바로 다음 줄에 "행정실"로 두면 됩니다. 화살표로 순서를 바꿉니다.',
+    map: '장소명을 쓰고 [검색]을 누르면 좌표가 채워집니다. 또는 [지도에서 찍기]를 누른 뒤 위 지도를 클릭하세요. 구글 지도에서 복사한 "33.59, 130.40" 형식을 위도 칸에 붙여넣어도 됩니다. 링크는 비워 두면 [길찾기]가 좌표로 구글 지도를 엽니다. 줄의 🔗 버튼이나 표 위 [빈 링크 채우기]를 누르면 그 링크가 칸에 들어갑니다. 링크 칸은 두 번 눌러야 고칠 수 있고, 구글 지도 링크를 붙여넣으면 위도 · 경도가 자동으로 바뀝니다. 확인은 [링크 열기](새 창)로 하세요.',
     table: '칸 안의 내용이 http:// 또는 https:// 로 시작하면 방문자 화면에 "바로가기" 링크와 복사 버튼으로 보입니다.'
   };
 
@@ -2719,7 +2766,7 @@
     return fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=ko&q=' + encodeURIComponent(q))
       .then(function(r) { if (!r.ok) throw new Error('검색 서버 오류 (' + r.status + ')'); return r.json(); })
       .then(function(a) {
-        if (!a.length) throw new Error('"' + q + '" 검색 결과가 없습니다. 영어・일본어 이름이나 "후쿠오카 ○○"로 다시 해보세요.');
+        if (!a.length) throw new Error('"' + q + '" 검색 결과가 없습니다. 영어 · 일본어 이름이나 "후쿠오카 ○○"로 다시 해보세요.');
         return { lat: round6(+a[0].lat), lng: round6(+a[0].lon), name: a[0].display_name };
       });
   }
@@ -2743,7 +2790,7 @@
       card.appendChild(el('div', { class: 'admin-map', id: 'adminMap' }));
     }
 
-    // 선택・한꺼번에 저장・삭제 도구줄
+    // 선택 · 한꺼번에 저장 · 삭제 도구줄
     const existing = [];   // 저장된 줄들 { tr, inputs, it, check }
     let lastCheckedIdx = -1;
     const allCheck = el('input', { type: 'checkbox', 'aria-label': '전체 선택' });
@@ -2845,7 +2892,7 @@
     // 행 공통: 칸 입력 + 종류별 버튼
     function wireRow(tr, inputs, info) {
       if (type === 'map') {
-        // "33.59, 130.40" 붙여넣기 → 위도・경도 나눠 넣기
+        // "33.59, 130.40" 붙여넣기 → 위도 · 경도 나눠 넣기
         inputs['위도'].addEventListener('input', function() {
           const m = /^\s*(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)\s*$/.exec(inputs['위도'].value);
           if (m) { inputs['위도'].value = m[1]; inputs['경도'].value = m[2]; }
@@ -2869,7 +2916,7 @@
         const linkBtn = el('button', { class: 'btn icon', title: '좌표로 링크 넣기', 'aria-label': '좌표로 링크 넣기' }, [icon('link')]);
         linkBtn.addEventListener('click', function() {
           const lat = parseFloat(inputs['위도'].value), lng = parseFloat(inputs['경도'].value);
-          if (isNaN(lat) || isNaN(lng) || Math.abs(lat) > 90) { toast('먼저 위도・경도를 넣으세요.', true); return; }
+          if (isNaN(lat) || isNaN(lng) || Math.abs(lat) > 90) { toast('먼저 위도 · 경도를 넣으세요.', true); return; }
           if (inputs['링크'].value.trim() && !confirm('이미 들어 있는 링크를 좌표 링크로 바꿀까요?')) return;
           inputs['링크'].value = gmapLink(lat, lng);
           tr.classList.add('dirty');
@@ -2886,7 +2933,7 @@
           window.open(url, 'gtLinkCheck', 'noopener,width=' + w + ',height=' + h + ',left=40,top=40');
         });
         const syncOpen = function() { openBtn.disabled = !linkInput.value.trim(); };
-        // 링크를 붙여넣거나 고치면 링크 속 좌표로 위도・경도 자동 수정
+        // 링크를 붙여넣거나 고치면 링크 속 좌표로 위도 · 경도 자동 수정
         function applyLinkCoords() {
           const c = coordsFromLink(linkInput.value);
           if (!c) return;
@@ -3012,7 +3059,7 @@
     rowsInfo.push(newInfo);
     const newExtra = wireRow(newTr, newInputs, newInfo);
     const addBtn = el('button', { class: 'btn primary' }, [icon('plus'), '추가']);
-    // 엑셀・시트에서 여러 칸/여러 줄을 새 줄 칸에 붙여넣으면 한꺼번에 추가
+    // 엑셀 · 시트에서 여러 칸/여러 줄을 새 줄 칸에 붙여넣으면 한꺼번에 추가
     cols.forEach(function(c) {
       newInputs[c].addEventListener('paste', function(e) {
         const text = (e.clipboardData || window.clipboardData).getData('text');
@@ -3086,7 +3133,7 @@
     // 명단: 관리자용 전체 이름 저장소 상태 안내
     if (type === 'people') {
       if (privateNamesError) {
-        addFixBanner('관리자용 전체 이름을 읽지 못했습니다. Firestore 규칙에 gt_people_private (관리자만 읽기・쓰기)를 추가해야 전체 이름이 보입니다. (' + (privateNamesError.code || privateNamesError.message) + ')', null);
+        addFixBanner('관리자용 전체 이름을 읽지 못했습니다. Firestore 규칙에 gt_people_private (관리자만 읽기 · 쓰기)를 추가해야 전체 이름이 보입니다. (' + (privateNamesError.code || privateNamesError.message) + ')', null);
       } else if (existing.length && !existing.some(function(r) { return privateNames[r.it.id]; }) &&
                  existing.every(function(r) { return fieldOf(r.it, '이름').indexOf('*') > -1; })) {
         addFixBanner('전체 이름이 저장되어 있지 않아 가린 이름으로 보입니다. [전체 선택] → [선택 삭제] 후 아래 "여러 줄 한 번에 추가"에 명단을 다시 붙여넣으면 관리자 화면에 전체 이름이 보입니다.', null);
@@ -3097,7 +3144,7 @@
     if (type === 'people') {
       const shifted = existing.filter(function(r) { return peopleNeedsFix(r.it.fields); });
       if (shifted.length) {
-        const fixBtn = el('button', { class: 'btn primary' }, [icon('wand'), '명단 정리・이름 가리기 (' + shifted.length + '줄)']);
+        const fixBtn = el('button', { class: 'btn primary' }, [icon('wand'), '명단 정리 · 이름 가리기 (' + shifted.length + '줄)']);
         fixBtn.addEventListener('click', function() {
           const ex = peopleFields(shifted[0].it.fields);
           if (!confirm(shifted.length + '줄의 칸을 제자리로 옮겨 저장할까요?\n\n예) 구분 "' + ex.구분 + '", 이름 "' + ex.이름 + '"')) return;
@@ -3140,9 +3187,9 @@
         return ['날짜', '시간'].some(function(c) { const v = fieldOf(r.it, c); return v && normalizeCell(type, c, v) !== v; });
       });
       if (fixable.length) {
-        const fixBtn = el('button', { class: 'btn primary' }, [icon('wand'), '날짜・시간 형식 맞추기 (' + fixable.length + '줄)']);
+        const fixBtn = el('button', { class: 'btn primary' }, [icon('wand'), '날짜 · 시간 형식 맞추기 (' + fixable.length + '줄)']);
         fixBtn.addEventListener('click', function() {
-          if (!confirm(fixable.length + '줄의 날짜・시간을 2027-02-14 / 09:30 형식으로 바꿔 저장할까요?')) return;
+          if (!confirm(fixable.length + '줄의 날짜 · 시간을 2027-02-14 / 09:30 형식으로 바꿔 저장할까요?')) return;
           fixBtn.disabled = true;
           run(batchWrite(fixable.map(function(r) {
             const f = Object.assign({}, r.it.fields || {});
@@ -3150,7 +3197,7 @@
             return function(b) { b.update(db.collection('gt_items').doc(r.it.id), { fields: f }); };
           })), fixable.length + '줄의 형식을 맞췄습니다.');
         });
-        addFixBanner('일정 ' + fixable.length + '줄의 날짜・시간 형식이 달라 날짜별로 묶이지 않습니다. 아래 버튼을 누르면 한 번에 맞춰집니다.', fixBtn);
+        addFixBanner('일정 ' + fixable.length + '줄의 날짜 · 시간 형식이 달라 날짜별로 묶이지 않습니다. 아래 버튼을 누르면 한 번에 맞춰집니다.', fixBtn);
       }
     }
 
@@ -3190,7 +3237,7 @@
     dashBodyInner.appendChild(buildBulkCard(cat, type, cols));
   }
 
-  // 엑셀・시트에서 온 날짜/시간을 저장 형식(2027-02-14 / 09:30)으로 맞춤
+  // 엑셀 · 시트에서 온 날짜/시간을 저장 형식(2027-02-14 / 09:30)으로 맞춤
   function normalizeDate(v) {
     const s = String(v || '').trim();
     if (!s) return '';
@@ -3228,8 +3275,8 @@
   }
 
   // 붙여넣은 글 → 줄 목록
-  //  첫 줄에 칸 이름(장소명・위도・이름…)이 있으면 그 이름대로 칸을 맞춤 (엑셀 칸 순서가 달라도 됨)
-  //  '번호・No・#' 칸은 버림. 모르는 칸 이름은 남은 칸에 차례로
+  //  첫 줄에 칸 이름(장소명 · 위도 · 이름…)이 있으면 그 이름대로 칸을 맞춤 (엑셀 칸 순서가 달라도 됨)
+  //  '번호 · No・#' 칸은 버림. 모르는 칸 이름은 남은 칸에 차례로
   //  명단은 "교사 홍길동" 띄어쓰기도 허용
   const SKIP_HEADS = ['번호', 'no', 'no.', '#', '순번', '연번'];
   function parsePastedRows(type, cols, text) {
@@ -3292,9 +3339,9 @@
   // 일괄 추가 (스프레드시트에서 복사해 붙여넣기)
   function buildBulkCard(cat, type, cols) {
     const desc = type === 'people'
-      ? '한 줄에 한 명씩 붙여넣으세요. "교사 홍길동" 처럼 띄어 쓰거나, 시트에서 구분・이름・비고 칸을 복사해도 됩니다.'
-      : '구글 시트・엑셀에서 여러 행을 복사해 붙여넣으세요. 칸 순서: ' + cols.join(' / ') + ' (첫 줄이 칸 이름이면 건너뜁니다)' +
-        (type === 'schedule' ? ' 날짜는 2027.2.14・2/14・2월 14일, 시간은 9:30・오후 2시 같은 형식도 알아서 맞춰 저장합니다.' : '');
+      ? '한 줄에 한 명씩 붙여넣으세요. "교사 홍길동" 처럼 띄어 쓰거나, 시트에서 구분 · 이름 · 비고 칸을 복사해도 됩니다.'
+      : '구글 시트 · 엑셀에서 여러 행을 복사해 붙여넣으세요. 칸 순서: ' + cols.join(' / ') + ' (첫 줄이 칸 이름이면 건너뜁니다)' +
+        (type === 'schedule' ? ' 날짜는 2027.2.14 · 2/14 · 2월 14일, 시간은 9:30 · 오후 2시 같은 형식도 알아서 맞춰 저장합니다.' : '');
     const card = el('div', { class: 'card' }, [
       el('p', { class: 'card-title' }, [icon('clipboard-text'), '여러 줄 한 번에 추가']),
       el('p', { class: 'card-desc', text: desc })
@@ -3312,7 +3359,7 @@
   function renderMemosTab() {
     const list = sortedMemos();
     const card = el('div', { class: 'card' }, [
-      el('p', { class: 'card-title' }, [icon('speakerphone'), '공지・메모 (' + list.length + ')']),
+      el('p', { class: 'card-title' }, [icon('speakerphone'), '공지 · 메모 (' + list.length + ')']),
       el('p', { class: 'card-desc', text: '대표 화면 아래에 붙는 공지 메모입니다. 위에 있을수록 먼저 보입니다. [중요]를 켠 메모는 강조 색 카드로 맨 위에 보입니다.' })
     ]);
     list.forEach(function(m, idx) {
@@ -3344,7 +3391,7 @@
     if (!list.length) card.appendChild(el('div', { class: 'empty', text: '메모가 없습니다.' }));
     dashBodyInner.appendChild(card);
 
-    const addCard = el('div', { class: 'card' }, [el('p', { class: 'card-title' }, [icon('plus'), '새 공지・메모 (맨 위에 추가)'])]);
+    const addCard = el('div', { class: 'card' }, [el('p', { class: 'card-title' }, [icon('plus'), '새 공지 · 메모 (맨 위에 추가)'])]);
     const nRow = el('div', { class: 'edit-row', style: 'margin:0' });
     markDirtyOnInput(nRow);
     const d = new Date();
@@ -3375,7 +3422,7 @@
   const G2_DAY = {
     '2027-02-20': { h: '나가사키 · 사세보', st: ['나가사키공항', '하우스텐보스'], key: [['06:00', '인천공항 집결'], ['09:30', '나가사키 도착'], ['', '하우스텐보스'], ['', '전체 만찬']] },
     '2027-02-21': { h: '야나가와 · 후쿠오카', st: ['야나가와', '모모치해변'], key: [['', '야나가와 뱃놀이'], ['', '모모치해변'], ['', '라라포트']] },
-    '2027-02-22': { h: '후쿠오카 자유', st: ['후쿠오카'], key: [['', '하루 종일 자유일정'], ['', '저녁식사']] },
+    '2027-02-22': { h: '후쿠오카 자유 일정', st: ['후쿠오카'], key: [['', '하루 종일 자유일정'], ['', '저녁식사']] },
     '2027-02-23': { h: '다자이후 · 귀국', st: ['다자이후', '후쿠오카공항'], key: [['', '다자이후 텐만구'], ['', '캐널시티'], ['21:05', '후쿠오카 출발']] }
   };
   const CODE = [[/인천/, 'ICN', '인천'], [/나가사키/, 'NGS', '나가사키'], [/후쿠오카/, 'FUK', '후쿠오카'], [/김포/, 'GMP', '김포']];
@@ -3503,8 +3550,9 @@
   const routeFromPath = function () { const m = /\/gt\/([^/?#]+)/.exec(location.pathname); return m && m[1] !== 'index.html' ? decodeURIComponent(m[1]) : ''; };
   let ROUTE = routeFromPath();
   try { const r = sessionStorage.getItem('gtRoute'); if (r !== null) { sessionStorage.removeItem('gtRoute'); ROUTE = r; history.replaceState(null, '', '/gt/' + (r ? r + '/' : '') + location.search); } } catch (e) {}
-  function go(r) { if (r === ROUTE) { scrollTo({ top: $('g2').offsetTop - 10, behavior: 'smooth' }); return; } ROUTE = r; history.pushState(null, '', '/gt/' + (r ? r + '/' : '')); pageSig = ''; show(); scrollTo({ top: $('g2').offsetTop - 10, behavior: 'smooth' }); }
-  addEventListener('popstate', function () { ROUTE = routeFromPath(); pageSig = ''; show(); });
+  function go(r) { if (r !== ROUTE) { ROUTE = r; history.pushState(null, '', '/gt/' + (r ? r + '/' : '')); pageSig = ''; show(); } scrollTo(0, 0); }   // 쪽을 열면 늘 창 맨 위(헤더)부터 (2026-12-10 문쌤)
+  addEventListener('popstate', function () { ROUTE = routeFromPath(); pageSig = ''; show(); scrollTo(0, 0); });
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   function markSide() { $('g2Side').querySelectorAll('[data-route]').forEach(function (b) { b.classList.toggle('on', b.dataset.route === ROUTE); }); }
   let pageSig = '';
   function parkCards() { const box = $('infoCards'); ['wxCard', 'fxCard', 'jpCard'].forEach(function (id) { const c = $(id); if (c && c.parentNode !== box) box.appendChild(c); }); }
@@ -3528,14 +3576,36 @@
     const c = catOf(ROUTE);
     if (!c) { if (!categories.length) { $('g2Page').innerHTML = '<div class="loading">불러오는 중입니다...</div>'; return; } $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><p>이 쪽을 찾지 못했어요.</p>'; pageSig = ''; return; }
     const sig = JSON.stringify([ROUTE, c.name, c.icon, itemsOf(c.id).map(function (i) { return i.fields; }), isAdmin]); if (sig === pageSig) return; pageSig = sig;
-    $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>' + esc(c.name) + '</h2><button type="button" class="cp" data-copy>주소 복사</button></div><div class="content-panel" id="g2Panel"></div>';
-    openCategoryPanel(c, $('g2Panel')); document.title = c.name + ' · ' + (settings.title || '');
+    const n = itemsOf(c.id).length, t = catType(c), unit = { schedule: '개 일정', people: '명', map: '곳' }[t] || '개';
+    $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>' + esc(c.name) + '</h2><span class="pg-n">' + n + unit + '</span><button type="button" class="cp" data-copy>주소 복사</button></div><div id="g2Panel"></div>';
+    buildPage(c, $('g2Panel')); document.title = c.name + ' · ' + (settings.title || '');
     addLog('open', c.name);
   }
   $('g2Page').addEventListener('click', function (e) {
     const a = e.target.closest('a[data-route]'); if (a) { e.preventDefault(); return; }   // 위 click 이 go() 를 불러요
     if (e.target.closest('[data-copy]')) { const u = location.origin + location.pathname; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(function () { toast('주소를 복사했어요: ' + u); }, function () { prompt('이 주소를 복사하세요', u); }); }
   });
+  // ── 쪽 안 화면 (2026-12-10 새 디자인): 일정 = 날짜별 카드 + 시간 줄, 명단 = 구분별 이름 타일, 지도 = 목록 | 지도
+  function buildPage(c, box) {
+    const t = catType(c), list = itemsOf(c.id); window.__mapInstances = [];
+    if (!list.length) { box.innerHTML = '<div class="g2-card pg-empty">아직 내용이 없어요.</div>'; return adminBtn(c, box); }
+    if (t === 'schedule') {
+      const ds = days(), S = ds.map(sum); S.forEach(function (x, i) { if (!x.bed[0] && i && S[i - 1].bed[1] === '숙소') x.bed = S[i - 1].bed.slice(); });
+      box.innerHTML = '<nav class="pg-days">' + S.map(function (x, i) { return '<button type="button" data-jump="d' + i + '"><b>' + (i + 1) + '일째</b>' + md(x.d) + ' ' + dw(x.d) + '</button>'; }).join('') + '</nav>' +
+        ds.map(function (d, i) { const x = S[i]; return '<section class="g2-card pg-day" id="d' + i + '" style="animation-delay:' + (i * .06) + 's"><header><div class="dn"><small>' + (i + 1) + '일째</small><b>' + md(d.d) + '</b><span>' + dw(d.d) + '요일</span></div><div class="dt"><h3>' + esc(x.h) + '</h3>' + (x.bed[0] ? '<p><i class="ti ti-' + (x.bed[1] === '도착' ? 'plane-arrival' : 'bed') + '"></i>' + esc(x.bed[1]) + ' · ' + esc(x.bed[0]) + '</p>' : '') + '</div></header><ol class="tl">' +
+          d.list.map(function (it) { const tm = F(it, '시간'), pl = F(it, '장소'); return '<li class="' + (tm ? 'tm' : '') + '"><span class="t">' + esc(tm) + '</span><i></i><div><b>' + esc(F(it, '내용')) + '</b>' + (pl ? '<small><i class="ti ti-map-pin"></i>' + esc(pl) + '</small>' : '') + '</div></li>'; }).join('') + '</ol></section>'; }).join('');
+      box.querySelector('.pg-days').addEventListener('click', function (e) { const b = e.target.closest('[data-jump]'); if (b) { const el = $(b.dataset.jump); scrollTo({ top: el.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth' }); } });
+    } else if (t === 'people') {
+      const g = {}, order = []; list.forEach(function (it) { const p = peopleFields(it.fields); if (!p.구분 && !p.이름) return; const k = p.구분 || '함께'; if (!g[k]) { g[k] = []; order.push(k); } g[k].push(p); });
+      box.innerHTML = '<div class="pg-chips">' + order.map(function (k) { return '<span class="g2-chip">' + esc(k) + ' <b>' + g[k].length + '</b></span>'; }).join('') + '<span class="pg-lock"><i class="ti ti-lock"></i>이름은 가려서 보여요</span></div>' +
+        order.map(function (k, i) { return '<section class="g2-card pg-grp" style="animation-delay:' + (i * .05) + 's"><h3>' + esc(k) + '<span>' + g[k].length + '명</span></h3><div class="pg-ppl">' + g[k].map(function (p) { const nm = maskName(p.이름); return '<div class="pp"><span class="av">' + esc(Array.from(nm)[0] || '·') + '</span><div><b>' + esc(nm) + '</b>' + (p.비고 ? '<small>' + esc(p.비고) + '</small>' : '') + '</div></div>'; }).join('') + '</div></section>'; }).join('');
+    } else if (t === 'map') {
+      box.innerHTML = '<div class="g2-card pg-map"></div>'; box.firstChild.appendChild(buildMapView(list));
+      setTimeout(function () { (window.__mapInstances || []).forEach(function (m) { try { m.invalidateSize(); } catch (e) {} }); }, 120);
+    } else { box.innerHTML = '<div class="g2-card pg-tbl"></div>'; box.firstChild.appendChild(buildTable(c.columns || [], list)); }
+    adminBtn(c, box);
+  }
+  function adminBtn(c, box) { if (!isAdmin) return; const b = document.createElement('button'); b.className = 'panel-edit-btn'; b.innerHTML = '<i class="ti ti-pencil"></i> 관리자: 이 카테고리 내용 입력'; b.addEventListener('click', function () { dashItemCatId = c.id; openDashboard('items'); }); box.appendChild(b); }
   // 공지 한 줄: 관리자 '메모'에서 보이게 한 것 · 중요한 것 먼저. 여러 개면 [공지 N] 으로 펼쳐요
   let noteOpen = false, noteSig = '';
   function notice() {
