@@ -962,10 +962,13 @@
   .rmt{ grid-template-columns:1fr 1fr; }
   .rmgs{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
   .rmg{ padding:14px 16px; } .rmg h3{ margin:0 0 10px; font-size:15px; display:flex; gap:8px; align-items:center; } .rmg h3 span{ font-size:12px; color:var(--accent); background:var(--accent-soft); padding:1px 7px; border-radius:5px; }
-  .rooms{ display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px; }
+  .rooms{ display:grid; grid-template-columns:repeat(auto-fill,minmax(205px,1fr)); gap:8px; }
+  @media (max-width:640px){ .rmn{ align-items:flex-start; padding:16px 16px; gap:12px; } .rmn > i{ font-size:30px; flex:none; } }
   .room{ border:1px solid var(--line); border-radius:12px; padding:8px 10px; background:var(--surface); }
   .room h4{ margin:0 0 6px; font-size:12.5px; color:var(--muted); }
   .room .seat{ display:flex; align-items:center; gap:6px; border-radius:8px; padding:6px 8px; font-size:13px; margin-top:4px; border:1.5px dashed var(--line); color:var(--muted); }
+  .rooms .room.pair{ display:grid; grid-template-columns:auto 1fr 1fr; gap:6px; align-items:center; } .room.pair h4{ margin:0 4px 0 0; } .room.pair .seat{ margin-top:0; }
+  .rm-alone{ margin:10px 0 0; padding:9px 12px; border-radius:10px; font-size:13px; border:1.5px solid #F3C567; background:#FFF8E6; color:#5c4400; } .rm-alone b{ color:#9A6A00; } .rm-alone.mut{ border-color:var(--line); background:transparent; color:var(--muted); }
   .room.ghost{ opacity:.55; } .room.more{ display:grid; place-items:center; text-align:center; font-size:12.5px; color:var(--muted); border-style:dashed; }
   @media (max-width:900px){ .rmgs{ grid-template-columns:1fr; } }
   .sex-pick{ display:inline-flex; gap:6px; white-space:nowrap; }
@@ -3750,21 +3753,25 @@
       return;
     }
     if (ROUTE === 'rooms') {
-      // 방 배정 (2026-12-10 문쌤이 고른 시안 B · 방 배치도). 지금은 틀만: 신청 날짜에 열고, 방 수는 여행사 안내 뒤에 넣어요. 남자 방 · 여자 방을 나눠 혼숙이 없게
+      // 방 배정 (2026-12-10 문쌤: 시안 A 짝 카드). 객실 수는 알리지 않고 '짝 N쌍 예상'만. 호텔마다 짝을 따로 정해요(셋이 친하면 호텔마다 다른 조합).
+      // 방 번호는 호텔 배정표를 받은 뒤 짝마다 붙여요. 남자 선생님 · 여자 선생님 칸을 나눠요. 지금은 틀만: 신청 날짜에 열어요
+      // 신청을 열 때: 다른 칸 빈 자리는 누를 수 없게 하고, 누르면 '이 자리는 다른 칸이에요. 내 이름이 있는 칸의 빈 자리를 골라 주세요.'
       const S = days().map(sum), pc = categories.find(function (c) { return c.show !== false && catType(c) === 'people'; });
       const sex = (pc ? itemsOf(pc.id) : []).map(function (it) { return String((it.fields || {})['성별'] || '').trim(); });
       const nM = sex.filter(function (x) { return /^(남|남자|M)$/i.test(x); }).length, nF = sex.filter(function (x) { return /^(여|여자|F)$/i.test(x); }).length;
       const rsig = 'rooms' + roomH + JSON.stringify(S.map(function (x) { return x.bed; })) + nM + ',' + nF;
       if (pageSig === rsig) return; pageSig = rsig;
       const H = [[S[0] && S[0].bed[1] === '숙소' ? S[0].bed[0] : '1박 호텔', '1박 · ' + (S[0] ? md(S[0].d) + ' (' + dw(S[0].d) + ')' : '')], [S[1] && S[1].bed[1] === '숙소' ? S[1].bed[0] : '2박 호텔', '2박 · ' + (S[1] ? md(S[1].d) + ' (' + dw(S[1].d) + ') ~ ' + (S[2] ? md(S[2].d) + ' (' + dw(S[2].d) + ')' : '') : '')]];
-      const grid = function (title, n, known) { const k = known ? Math.ceil(n / 2) : 6;
-        return '<section class="g2-card rmg"><h3>' + title + '<span>' + (known ? n + '명 · ' + k + '실' : '방 수 미정') + '</span></h3><div class="rooms">' +
-          Array.from({ length: k }, function (_, r) { return '<div class="room' + (known ? '' : ' ghost') + '"><h4>' + (known ? (r + 1) + '번 방' : '방') + '</h4><div class="seat e"><i class="ti ti-user-plus"></i>빈 자리</div><div class="seat e"><i class="ti ti-user-plus"></i>빈 자리</div></div>'; }).join('') +
-          (known ? '' : '<div class="room more"><span>방 수는 여행사 안내를 받으면 정해져요</span></div>') + '</div></section>'; };
+      const seat = '<div class="seat e"><i class="ti ti-user-plus"></i>빈 자리</div>';
+      const grid = function (title, n, known) { const k = known ? Math.floor(n / 2) : 6, show = Math.max(1, k);
+        return '<section class="g2-card rmg"><h3>' + title + '<span>' + (known ? n + '명 · 짝 ' + k + '쌍 예상' : '짝 수 미정') + '</span></h3><div class="rooms">' +
+          Array.from({ length: show }, function (_, r) { return '<div class="room pair' + (known ? '' : ' ghost') + '"><h4>짝 ' + (r + 1) + '</h4>' + seat + seat + '</div>'; }).join('') + '</div>' +
+          (known && n % 2 ? '<p class="rm-alone"><b>짝 없는 1명</b> · 1인실 · 3인실은 호텔과 정한 뒤 알려 드려요</p>' : '') +
+          (known ? '' : '<p class="rm-alone mut">명단에 성별을 넣으면 짝 수가 나와요</p>') + '</section>'; };
       $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>방 배정</h2><span class="pg-n">준비 중</span></div>' +
-        '<section class="g2-card rmn"><i class="ti ti-calendar-time"></i><div><b>방 배정은 추후 일정을 공지할게요.</b><p>2인 1실이에요. 신청 기간이 되면 아래 방 배치도에서 빈 자리를 눌러 들어가고, 짝이 같은 방 빈 자리에 들어오면 정해져요. 남자 방 · 여자 방은 따로예요.</p></div></section>' +
+        '<section class="g2-card rmn"><i class="ti ti-calendar-time"></i><div><b>호텔마다 같이 쓸 선생님(짝)을 따로 정해요.</b><p>2인 1실이에요. 신청 기간이 되면 빈 자리를 눌러 들어가요. 방 번호는 호텔 배정표를 받으면 짝마다 붙여 알려 드려요. 신청 일정은 추후 공지할게요.</p></div></section>' +
         '<div class="rm-tabs rmt">' + H.map(function (x, i) { return '<button type="button" data-rh="' + i + '" class="' + (roomH === i ? 'on' : '') + '"><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></button>'; }).join('') + '</div>' +
-        '<div class="rmgs">' + grid('남자 방', nM, nM + nF > 0) + grid('여자 방', nF, nM + nF > 0) + '</div><p class="lmut">지금은 보기만 할 수 있어요. 빈 자리는 신청 기간에 열려요.</p>';
+        '<div class="rmgs">' + grid('남자 선생님', nM, nM + nF > 0) + grid('여자 선생님', nF, nM + nF > 0) + '</div><p class="lmut">지금은 보기만 할 수 있어요. 빈 자리는 신청 기간에 열려요.</p>';
       $('g2Page').querySelector('.rmt').addEventListener('click', function (e) { const b = e.target.closest('[data-rh]'); if (b) { roomH = +b.dataset.rh; pageSig = ''; show(); } });
       document.title = '방 배정 · ' + (settings.title || ''); return;
     }
