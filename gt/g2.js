@@ -168,7 +168,7 @@
     if (!({ weather: 1, exchange: 1, japanese: 1 })[ROUTE]) parkCards();
     const home = !ROUTE; document.querySelectorAll('#g2 .g2-home').forEach(function (el) { el.hidden = !home; el.style.display = home ? '' : 'none'; });
     $('g2Page').hidden = home; markSide();
-    document.body.classList.toggle('on-ask', ROUTE === 'ask');
+    document.body.classList.toggle('on-ask', ROUTE === 'ask'); nowSig = ''; try { today(); } catch (e) {}
     if (home) { document.title = settings.title || document.title; if (pageSig) { pageSig = ''; last = ''; render(); } return; }
     // 현지 정보 쪽: 예전 카드를 이 쪽으로 옮겨 보여 줘요 (떠나면 제자리로)
     const LOCAL = { weather: ['wxCard', '후쿠오카 날씨'], exchange: ['fxCard', '엔화 환율'], japanese: ['jpCard', '일본어 한마디'] };
@@ -405,7 +405,7 @@
   function today() {
     const box = $('g2Today'); if (!box) return; const n = nowDate(), key = n.getFullYear() + '-' + String(n.getMonth() + 1).padStart(2, '0') + '-' + String(n.getDate()).padStart(2, '0');
     const ds = days(), i = ds.findIndex(function (d) { return d.d === key; });
-    if (i < 0) { box.hidden = true; box.innerHTML = ''; nowSig = ''; return; }
+    if (i < 0 || ROUTE) { box.hidden = true; if (i < 0) { box.innerHTML = ''; nowSig = ''; } return; }
     const hm = n.getHours() * 60 + n.getMinutes(), mOf = function (t) { const x = /^(\d{1,2}):(\d{2})/.exec(t || ''); return x ? +x[1] * 60 + +x[2] : null; };
     let eff = -1; const rows = ds[i].list.map(function (it) { const m = mOf(F(it, '시간')); if (m != null) eff = m; return { it: it, m: m, eff: eff }; });
     let cur = -1; rows.forEach(function (r, k) { if (r.eff > -1 && r.eff <= hm) cur = k; });
