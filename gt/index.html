@@ -659,6 +659,21 @@
   .g2-caret{ display:inline-block; width:2px; height:1em; background:var(--accent); vertical-align:-2px; margin-left:2px; animation:g2blink .8s steps(1) infinite; }
   @keyframes g2blink{ 50%{ opacity:0; } }
   @keyframes g2up{ from{ opacity:0; transform:translateY(10px); } to{ opacity:1; transform:none; } }
+  .g2-priv{ margin:10px 0 0; font-size:12.5px; color:var(--muted); display:flex; justify-content:center; align-items:center; gap:5px; }
+  .g2-priv b{ color:var(--ink); }
+  .g2-log{ margin-top:10px; text-align:left; background:var(--surface); border:1px solid var(--line); border-radius:14px; }
+  .g2-log summary{ cursor:pointer; padding:10px 16px; font-size:14px; font-weight:700; list-style:none; display:flex; align-items:center; gap:8px; }
+  .g2-log summary::-webkit-details-marker{ display:none; }
+  .g2-log summary::after{ content:"펼치기"; margin-left:auto; font-size:12.5px; font-weight:500; color:var(--accent); }
+  .g2-log[open] summary::after{ content:"접기"; }
+  .g2-log summary span{ font-size:11.5px; background:var(--accent-soft); color:var(--accent); padding:1px 7px; border-radius:5px; }
+  .g2-log .it{ padding:10px 16px; border-top:1px solid var(--line); font-size:14px; }
+  .g2-log .it .q{ font-weight:700; display:flex; justify-content:space-between; gap:8px; }
+  .g2-log .it .q small{ font-weight:400; color:var(--muted); white-space:nowrap; }
+  .g2-log .it .a{ color:var(--muted); margin-top:2px; line-height:1.55; }
+  .g2-log .ft{ padding:8px 16px 12px; border-top:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; font-size:12px; color:var(--muted); }
+  .g2-log .ft button{ border:1px solid var(--line); background:none; color:var(--ink); border-radius:8px; padding:5px 10px; font:inherit; font-size:12.5px; cursor:pointer; }
+  .g2-log .empty{ padding:12px 16px; border-top:1px solid var(--line); font-size:13px; color:var(--muted); }
   .g2-two{ display:grid; grid-template-columns:minmax(0,4.3fr) minmax(0,7.7fr); gap:16px; align-items:stretch; }
   .g2-card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); animation:g2up .6s cubic-bezier(.2,.7,.2,1) both; }
   .g2-pass{ overflow:hidden; display:flex; flex-direction:column; }
@@ -817,6 +832,8 @@
       <form class="g2-box" id="g2Form"><i class="ti ti-sparkles" aria-hidden="true"></i><input id="g2Q" placeholder="연수에 대해 물어보세요 · 예: 첫날 몇 시까지 어디로 가요?" autocomplete="off" aria-label="연수에 대해 물어보기"><button type="submit">묻기</button></form>
       <div class="g2-sug" id="g2Sug"></div>
       <div class="g2-ans" id="g2Ans" hidden><div class="av"><i class="ti ti-sparkles" aria-hidden="true"></i></div><div><div class="q" id="g2AnsQ"></div><div class="t" id="g2AnsT"></div><div class="src" id="g2AnsS"></div></div></div>
+      <p class="g2-priv"><i class="ti ti-lock" aria-hidden="true"></i>질문과 답은 <b>이 기기에만</b> 기록돼요. 서버로 보내지 않아서 다른 선생님이나 관리자는 볼 수 없어요.</p>
+      <details class="g2-log" id="g2Log"><summary>내 질문 기록 <span id="g2LogN">0</span></summary><div id="g2LogList"></div></details>
     </div>
     <div class="g2-two">
       <section class="g2-card g2-pass" aria-label="탑승권">
@@ -905,9 +922,9 @@
         <ul><li>연수 안내를 보기 위한 목적으로만 이용해 주세요.</li><li>안내 내용(명단·일정 등)을 외부에 옮기지 마세요.</li></ul>
         <h4>개인정보 처리방침</h4>
         <table><tr><th>받는 정보</th><th>쓰임</th><th>보관</th></tr><tr><td>익명 접속 기록 (방문·열어 본 카테고리 이름·시각)</td><td>많이 보는 안내 파악</td><td>연수가 끝나면 지웁니다</td></tr><tr><td>참가자 명단 (이름·구분)</td><td>연수 안내 · 이름 전체는 관리자만 보는 저장소에 보관</td><td>연수가 끝나면 지웁니다</td></tr></table>
-        <ul><li>일반 화면의 명단에는 이름을 "이*호"처럼 가려서 보여 줍니다.</li><li>화면 모양·글꼴 선택은 이 기기의 브라우저에만 저장됩니다.</li><li>저장 위치: Google Firebase · 지도는 외부 지도 서비스로 열립니다.</li><li>왼쪽 아래 방문 수는 횟수만 세고, 누가 들어왔는지는 남기지 않습니다.</li></ul>
+        <ul><li>일반 화면의 명단에는 이름을 "이*호"처럼 가려서 보여 줍니다.</li><li>화면 모양·글꼴 선택은 이 기기의 브라우저에만 저장됩니다.</li><li>물어보기 칸의 질문과 답은 이 기기의 브라우저에만 저장되고(최근 30개), 서버로 보내지 않습니다. 관리자도 볼 수 없으며, [내 질문 기록 › 모두 지우기]로 지울 수 있습니다.</li><li>저장 위치: Google Firebase · 지도는 외부 지도 서비스로 열립니다.</li><li>왼쪽 아래 방문 수는 횟수만 세고, 누가 들어왔는지는 남기지 않습니다.</li></ul>
         <p>기록을 보거나 지우고 싶을 때, 궁금한 점: anstjsdud@sen.go.kr</p>
-        <p class="small">마지막 수정일 2026년 9월 25일 · 현재 운영 방식을 정리한 안내로, 법률 검토를 거친 문서가 아닙니다.</p>
+        <p class="small">마지막 수정일 2026년 12월 10일 · 현재 운영 방식을 정리한 안내로, 법률 검토를 거친 문서가 아닙니다.</p>
       </div>
     </details>
   </div>
@@ -3437,8 +3454,21 @@
       else { t = S.map(function (x, i) { return (i + 1) + '일째 ' + x.h; }).join(' → ') + '. 더 자세한 건 왼쪽 메뉴의 일정을 눌러 보세요.'; src = ['4일 여정']; } }
     $('g2Ans').hidden = false; $('g2AnsQ').textContent = q; $('g2AnsS').innerHTML = src.map(function (s) { return '<i>근거 · ' + esc(s) + '</i>'; }).join('');
     const el = $('g2AnsT'); let i = 0; clearInterval(typing); el.innerHTML = '<span class="g2-caret"></span>';
+    saveLog(q, t);
     typing = setInterval(function () { i += 2; el.innerHTML = esc(t.slice(0, i)) + (i < t.length ? '<span class="g2-caret"></span>' : ''); if (i >= t.length) clearInterval(typing); }, 22);
   }
+  // 내 질문 기록: 이 기기 브라우저에만 (최근 30개). 서버 · 관리자에게 보내지 않아요
+  const LOGK = 'gtAskLog';
+  const readLog = function () { try { return JSON.parse(localStorage.getItem(LOGK) || '[]'); } catch (e) { return []; } };
+  function drawLog() {
+    const l = readLog(); $('g2LogN').textContent = l.length;
+    const when = function (at) { const d = new Date(at); return (d.getMonth() + 1) + '/' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+    $('g2LogList').innerHTML = l.length ? l.slice().reverse().map(function (x) { return '<div class="it"><div class="q">' + esc(x.q) + '<small>' + when(x.at) + '</small></div><div class="a">' + esc(x.a) + '</div></div>'; }).join('') +
+      '<div class="ft"><span>이 기기에만 저장돼요 · 최근 30개</span><button type="button" id="g2LogDel">모두 지우기</button></div>' : '<div class="empty">아직 질문한 기록이 없어요. 위 칸에 물어보면 여기에 쌓여요.</div>';
+  }
+  function saveLog(q, a) { try { const l = readLog(); l.push({ q: q.slice(0, 200), a: String(a).slice(0, 600), at: Date.now() }); localStorage.setItem(LOGK, JSON.stringify(l.slice(-30))); } catch (e) {} drawLog(); }
+  $('g2LogList').addEventListener('click', function (e) { if (e.target.id !== 'g2LogDel') return; if (!confirm('이 기기에 남은 질문 기록을 모두 지울까요?')) return; try { localStorage.removeItem(LOGK); } catch (x) {} drawLog(); });
+  drawLog();
   $('g2Sug').addEventListener('click', function (e) { const b = e.target.closest('button'); if (b) { $('g2Q').value = b.textContent; answer(b.textContent); } });
   $('g2Form').addEventListener('submit', function (e) { e.preventDefault(); answer($('g2Q').value); });
   document.getElementById('g2').addEventListener('click', function (e) {
