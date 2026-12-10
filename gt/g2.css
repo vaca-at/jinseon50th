@@ -446,3 +446,24 @@
   body[data-theme="yatai"] .g2-today .td-now{ background:color-mix(in srgb,var(--accent) 18%,var(--surface)); }
   body[data-theme="yatai"] .hero-ask, body[data-theme="yatai"] .g2-card, body[data-theme="yatai"] .g2-side{ background:var(--surface); }
   body[data-theme="yatai"] .g2-orb .num small, body[data-theme="yatai"] .lmut{ color:var(--muted); }
+
+  /* ── 준비물 체크리스트 (2026-12-10) ── */
+  a.g2-prog{ display:block; color:inherit; text-decoration:none; border-radius:10px; padding:4px 6px; margin:-4px -6px; transition:background .2s; }
+  a.g2-prog:hover{ background:var(--accent-soft); }
+  a.g2-prog small{ display:block; font-size:11.5px; color:var(--accent); font-weight:700; margin-top:4px; text-align:right; }
+  .g2-side em.pk-n{ background:var(--accent-soft); color:var(--accent); }
+  .pk-top{ display:flex; align-items:center; gap:20px; padding:18px 22px; margin-bottom:12px; flex-wrap:wrap; }
+  .pk-top > div:nth-child(2){ flex:1; min-width:200px; } .pk-top b{ font-size:19px; } .pk-top p{ margin:2px 0 8px; color:var(--muted); font-size:13.5px; }
+  .pk-top .cp{ border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:8px; padding:6px 11px; font:inherit; font-size:13px; cursor:pointer; }
+  .pk-ring{ --p:0; width:96px; height:96px; border-radius:50%; flex:none; display:grid; place-items:center; background:conic-gradient(var(--accent) calc(var(--p) * 1%), var(--line) 0); }
+  .pk-ring b{ width:76px; height:76px; border-radius:50%; background:var(--surface); display:grid; place-items:center; font-size:26px; font-weight:900; font-variant-numeric:tabular-nums; }
+  .pk-ring b{ display:flex; align-items:center; justify-content:center; gap:1px; } .pk-ring b small{ font-size:13px; margin-top:6px; }
+  .pk-bar{ height:8px; border-radius:4px; background:var(--line); overflow:hidden; } .pk-bar i{ display:block; height:100%; background:var(--accent); transition:width .5s; }
+  .pk-gs{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; align-items:start; }
+  .pk-g{ padding:14px 14px 10px; } .pk-g h3{ margin:0 0 8px; font-size:15px; display:flex; justify-content:space-between; align-items:center; } .pk-g h3 span{ font-size:12px; color:var(--accent); background:var(--accent-soft); padding:1px 8px; border-radius:5px; }
+  .pk-i{ display:flex; align-items:flex-start; gap:10px; padding:9px 8px; border-radius:10px; cursor:pointer; transition:background .2s; }
+  .pk-i:hover{ background:var(--bg); } .pk-i input{ position:absolute; opacity:0; pointer-events:none; }
+  .pk-i .bx{ width:22px; height:22px; flex:none; border-radius:7px; border:2px solid var(--line); display:grid; place-items:center; color:transparent; transition:all .2s; margin-top:1px; }
+  .pk-i.on .bx{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); } .pk-i input:focus-visible + .bx{ outline:3px solid var(--accent-soft); }
+  .pk-i b{ display:block; font-size:15px; font-weight:600; } .pk-i small{ display:block; font-size:12.5px; color:var(--muted); }
+  .pk-i.on b{ color:var(--muted); text-decoration:line-through; }

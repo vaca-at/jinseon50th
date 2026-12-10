@@ -105,7 +105,7 @@
     const people = vis.find(function (c) { return catType(c) === 'people'; }), map = vis.find(function (c) { return catType(c) === 'map'; });
     const nP = people ? itemsOf(people.id).length : 0, nM = map ? itemsOf(map.id).length : 0;
     const wx = parseInt(($('wxTemp') || {}).textContent, 10), fx = fxRate ? Math.round(fxRate * 100) : null;
-    const sig = JSON.stringify([settings.flight || 0, vis.map(function (c) { return [c.id, c.name, itemsOf(c.id).length]; }), S, settings.title, settings.ddayDate, wx, fx, (($('jpText') || {}).textContent || ''), innerWidth > 640, innerWidth > 860]);
+    const sig = JSON.stringify([packStat().pc, settings.packList || '', settings.flight || 0, vis.map(function (c) { return [c.id, c.name, itemsOf(c.id).length]; }), S, settings.title, settings.ddayDate, wx, fx, (($('jpText') || {}).textContent || ''), innerWidth > 640, innerWidth > 860]);
     if (sig === last) return; last = sig;
     $('g2Title').textContent = String(settings.title || '').replace(/\s*\([^()]*\)\s*$/, '') || '개교 50주년 교직원 해외연수';
     // 메뉴
@@ -113,6 +113,7 @@
     $('g2Side').innerHTML = '<h6>여행</h6><button type="button" data-route=""><i class="ti ti-home"></i>한눈에 보기</button>' +
       vis.map(function (c) { return '<button type="button" data-route="' + esc(routeOf(c)) + '"><i class="ti ti-' + esc(c.icon || ic[catType(c)]) + '"></i>' + esc(c.name) + '<em>' + itemsOf(c.id).length + '</em></button>'; }).join('') +
       '<button type="button" data-route="rooms"><i class="ti ti-bed"></i>방 배정<em class="soon">예정</em></button>' +
+      '<button type="button" data-route="pack"><i class="ti ti-luggage"></i>준비물<em class="pk-n">' + packStat().pc + '%</em></button>' +
       '<button type="button" data-route="photos"><i class="ti ti-photo"></i>사진첩</button>' +
       '<h6>현지</h6><button type="button" data-route="weather"><i class="ti ti-sun"></i>후쿠오카 날씨</button><button type="button" data-route="exchange"><i class="ti ti-currency-yen"></i>환율 계산</button><button type="button" data-route="japanese"><i class="ti ti-language"></i>일본어 한마디</button>' +
       '<h6>도움</h6><button type="button" data-route="emergency"><i class="ti ti-urgent"></i>비상 연락</button><button type="button" data-route="ask"><i class="ti ti-message-chatbot"></i>물어보기</button><a class="g2-ext" href="/gt/terms/" target="_blank" rel="noopener"><i class="ti ti-file-text"></i>이용약관<i class="ti ti-external-link"></i></a><a class="g2-ext" href="/gt/privacy/" target="_blank" rel="noopener"><i class="ti ti-shield-lock"></i>개인정보 처리방침<i class="ti ti-external-link"></i></a>';
@@ -130,7 +131,8 @@
     const pc = dep ? Math.min(100, Math.max(3, Math.round((Date.now() - open) / (dep - open) * 100))) : 0;
     if (dv !== null && shown) $('g2Dd').textContent = 'D-' + Math.max(0, dv);
     if (dv !== null && !shown) { const b = $('g2Dd'); const t = Math.max(0, dv), t0 = performance.now(); (function f(x) { const k = Math.min(1, (x - t0) / 1200); b.textContent = 'D-' + Math.round(t * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); })(t0); }
-    $('g2PctT').textContent = pc + '%'; requestAnimationFrame(function () { $('g2Pct').style.width = pc + '%'; });
+    const pk = packStat(); $('g2PctT').textContent = pk.n ? pk.pc + '%' : '0%'; $('g2PctS').textContent = pk.done ? pk.done + ' / ' + pk.n + '개 챙겼어요 ›' : '눌러서 체크하기 ›';
+    requestAnimationFrame(function () { $('g2Pct').style.width = (pk.n ? pk.pc : 0) + '%'; });
     // 4일 여정
     const inns = S.filter(function (x) { return x.bed[1] === '숙소'; }).map(function (x) { return x.bed[0]; }), cnt = {};
     inns.forEach(function (b) { const k = /후쿠오카/.test(b) ? '후쿠오카' : /사세보/.test(b) ? '사세보' : b; cnt[k] = (cnt[k] || 0) + 1; });
@@ -181,6 +183,7 @@
       if (pageSig !== 'ask') { pageSig = 'ask'; closePanel(); $('g2Page').innerHTML = chatHTML(); document.title = '물어보기 · ' + (settings.title || ''); bindChat(); }
       return;
     }
+    if (ROUTE === 'pack') { const sg = 'pk' + (settings.packList || '') + JSON.stringify(packMarks()); if (pageSig === sg) return; pageSig = sg; const y = scrollY; $('g2Page').innerHTML = packHTML(); document.title = '준비물 · ' + (settings.title || ''); scrollTo(0, y); return; }
     if (ROUTE === 'emergency') { const sg = 'em' + JSON.stringify(settings.contacts || ''); if (pageSig === sg) return; pageSig = sg; $('g2Page').innerHTML = emergencyHTML(); document.title = '비상 연락 · ' + (settings.title || ''); return; }
     if (ROUTE === 'photos') { if (pageSig !== 'photos') { pageSig = 'photos'; $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>사진첩</h2><span class="pg-n">로그인한 분만</span></div><div id="phBox"></div>'; document.title = '사진첩 · ' + (settings.title || ''); photos(); } return; }
     if (ROUTE === 'rooms') {
@@ -383,6 +386,31 @@
     const done = function () { location.reload(); };
     Promise.all([fetch(location.pathname, { cache: 'reload' }).catch(function () {}), fetch('/gt/', { cache: 'reload' }).catch(function () {}), (window.caches ? caches.keys().then(function (ks) { return Promise.all(ks.map(function (k) { return caches.delete(k); })); }) : null)]).then(done, done);
   });
+  // ── 준비물 체크리스트 (2026-12-10 문쌤): 목록은 관리자가 고칠 수 있고(settings.packList), 체크는 이 기기에만 (gtPack)
+  const GT_PACK_DEFAULT = window.GT_PACK_DEFAULT = ['# 서류 · 돈',
+    '여권 | 만료일이 2027년 8월 이후인지 확인', '여권 사본 · 사진 | 휴대폰 사진첩에도 한 장', '엔화 현금 | 1,000엔 지폐 · 동전 지갑', '해외 결제 되는 카드',
+    '# 전자기기',
+    '휴대폰 · 충전기', '보조 배터리 | 비행기는 기내 가방에만', '돼지코 (110V · 11자 콘센트)', '일본 유심 · 이심 또는 로밍 신청',
+    '# 옷 · 날씨',
+    '얇은 패딩 · 코트 | 2월 후쿠오카 4 ~ 12°', '목도리 · 장갑', '접는 우산', '편한 운동화 | 하우스텐보스 · 다자이후는 많이 걸어요', '잠옷 · 속옷 · 양말 (3박)',
+    '# 건강 · 세면',
+    '상비약 (감기약 · 소화제 · 밴드)', '평소 먹는 약', '세면도구 · 화장품 | 액체는 100mL 이하로 기내에', '마스크',
+    '# 마지막 확인',
+    '06:00 인천공항 집결 시각 확인', '단톡방 · 비상 연락 번호 저장', '휴대폰에 이 사이트 홈 화면에 추가'].join('\n');
+  function packItems() { let g = '준비물'; const out = []; String(settings.packList || GT_PACK_DEFAULT).split('\n').forEach(function (l) { l = l.trim(); if (!l) return; if (l[0] === '#') { g = l.replace(/^#+\s*/, '') || '준비물'; return; } const p = l.split('|'); out.push({ g: g, t: p[0].trim(), d: (p[1] || '').trim(), k: p[0].trim().replace(/\s+/g, ' ') }); }); return out; }
+  function packMarks() { try { return JSON.parse(localStorage.getItem('gtPack') || '{}') || {}; } catch (e) { return {}; } }
+  function packStat() { const it = packItems(), m = packMarks(), done = it.filter(function (x) { return m[x.k]; }).length; return { n: it.length, done: done, pc: it.length ? Math.round(done / it.length * 100) : 0 }; }
+  function packHTML() {
+    const it = packItems(), m = packMarks(), st = packStat(), groups = [];
+    it.forEach(function (x) { let g = groups.find(function (y) { return y.g === x.g; }); if (!g) groups.push(g = { g: x.g, l: [] }); g.l.push(x); });
+    return '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>준비물 체크리스트</h2><span class="pg-n">이 기기에만 저장</span></div>' +
+      '<section class="g2-card pk-top"><div class="pk-ring" style="--p:' + st.pc + '"><b>' + st.pc + '<small>%</small></b></div><div><b>' + (st.done === st.n ? '다 챙겼어요! 즐거운 연수 되세요' : st.n - st.done + '개 남았어요') + '</b><p>' + st.done + ' / ' + st.n + '개 챙김 · 첫 화면 탑승권의 \'준비물 체크\'에도 보여요</p><div class="pk-bar"><i style="width:' + st.pc + '%"></i></div></div><button type="button" class="cp" id="pkReset">체크 모두 지우기</button></section>' +
+      '<div class="pk-gs">' + groups.map(function (g) { const d = g.l.filter(function (x) { return m[x.k]; }).length;
+        return '<section class="g2-card pk-g"><h3>' + esc(g.g) + '<span>' + d + ' / ' + g.l.length + '</span></h3>' + g.l.map(function (x) { return '<label class="pk-i' + (m[x.k] ? ' on' : '') + '"><input type="checkbox" data-pk="' + esc(x.k) + '"' + (m[x.k] ? ' checked' : '') + '><span class="bx"><i class="ti ti-check"></i></span><span><b>' + esc(x.t) + '</b>' + (x.d ? '<small>' + esc(x.d) + '</small>' : '') + '</span></label>'; }).join('') + '</section>'; }).join('') + '</div>' +
+      '<p class="lmut">체크는 이 기기(브라우저)에만 남고 서버로 보내지 않아요. 목록은 관리자가 바꿀 수 있어요.</p>';
+  }
+  document.addEventListener('change', function (e) { const k = e.target.dataset && e.target.dataset.pk; if (k == null) return; const m = packMarks(); if (e.target.checked) m[k] = 1; else delete m[k]; try { localStorage.setItem('gtPack', JSON.stringify(m)); } catch (x) {} pageSig = ''; last = ''; show(); render(); });
+  document.addEventListener('click', function (e) { if (e.target.id === 'pkReset' && confirm('이 기기의 준비물 체크를 모두 지울까요?')) { try { localStorage.removeItem('gtPack'); } catch (x) {} pageSig = ''; last = ''; show(); render(); } });
   // ── 비상 연락 (2026-12-10): 일본 긴급번호 · 영사관(외교부 주후쿠오카 총영사관 안내, 2026-12 확인) + 관리자가 넣는 인솔 · 여행사 · 호텔
   const SOS = [
     ['일본 경찰', '110', '사건 · 도난 · 분실 신고', 'shield'], ['구급 · 화재', '119', '다치거나 아플 때, 불이 났을 때', 'ambulance'],
@@ -581,7 +609,7 @@
   $('g2Form').addEventListener('submit', function (e) { e.preventDefault(); answer($('g2Q').value); });
   document.getElementById('g2').addEventListener('click', function (e) {
     const r = e.target.closest('[data-route]'), g = e.target.closest('[data-go]'), d = e.target.closest('[data-day]');
-    if (r) go(r.dataset.route);
+    if (r) { if (r.tagName === 'A') e.preventDefault(); go(r.dataset.route); }
     else if (g) { const k = g.dataset.go; if (k === 'ask') { if (ROUTE) go(''); setTimeout(function () { $('g2Q').focus(); goEl('g2Form'); }, 50); } else goEl(k); }
     else if (d) go('schedule');
   });
