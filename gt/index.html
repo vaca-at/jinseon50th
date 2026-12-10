@@ -959,6 +959,15 @@
   .rmn > i{ font-size:40px; color:var(--accent); } .rmn b{ font-size:20px; } .rmn p{ margin:4px 0 0; color:var(--muted); }
   .rmh{ display:grid; grid-template-columns:1fr 1fr; gap:12px; } .rmh section{ padding:16px 20px; } .rmh small{ font-size:12.5px; color:var(--accent); font-weight:700; } .rmh b{ display:block; font-size:18px; margin:4px 0; } .rmh p{ margin:0; color:var(--muted); font-size:13.5px; display:flex; gap:6px; align-items:center; }
   @media (max-width:640px){ .rmh{ grid-template-columns:1fr; } }
+  .rmt{ grid-template-columns:1fr 1fr; }
+  .rmgs{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .rmg{ padding:14px 16px; } .rmg h3{ margin:0 0 10px; font-size:15px; display:flex; gap:8px; align-items:center; } .rmg h3 span{ font-size:12px; color:var(--accent); background:var(--accent-soft); padding:1px 7px; border-radius:5px; }
+  .rooms{ display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:8px; }
+  .room{ border:1px solid var(--line); border-radius:12px; padding:8px 10px; background:var(--surface); }
+  .room h4{ margin:0 0 6px; font-size:12.5px; color:var(--muted); }
+  .room .seat{ display:flex; align-items:center; gap:6px; border-radius:8px; padding:6px 8px; font-size:13px; margin-top:4px; border:1.5px dashed var(--line); color:var(--muted); }
+  .room.ghost{ opacity:.55; } .room.more{ display:grid; place-items:center; text-align:center; font-size:12.5px; color:var(--muted); border-style:dashed; }
+  @media (max-width:900px){ .rmgs{ grid-template-columns:1fr; } }
 </style>
 <script>try{ if(window.top !== window) document.documentElement.classList.add('in-hub'); }catch(e){ document.documentElement.classList.add('in-hub'); }</script>
 </head>
@@ -3663,7 +3672,7 @@
   addEventListener('popstate', function () { ROUTE = routeFromPath(); pageSig = ''; show(); scrollTo(0, 0); });
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   function markSide() { $('g2Side').querySelectorAll('[data-route]').forEach(function (b) { b.classList.toggle('on', b.dataset.route === ROUTE); }); }
-  let pageSig = '';
+  let pageSig = '', roomH = 0;
   function parkCards() { const box = $('infoCards'); ['wxCard', 'fxCard', 'jpCard'].forEach(function (id) { const c = $(id); if (c && c.parentNode !== box) box.appendChild(c); }); }
   function show() {
     if (!({ weather: 1, exchange: 1, japanese: 1 })[ROUTE]) parkCards();
@@ -3686,11 +3695,22 @@
       return;
     }
     if (ROUTE === 'rooms') {
-      const S = days().map(sum), rsig = 'rooms' + JSON.stringify(S.map(function (x) { return x.bed; }));
-      if (pageSig === rsig) return; pageSig = rsig; const h1 = (S[0] && S[0].bed[1] === '숙소') ? S[0].bed[0] : '1박 호텔', h2 = (S[1] && S[1].bed[1] === '숙소') ? S[1].bed[0] : '2박 호텔';
+      // 방 배정 (2026-12-10 문쌤이 고른 시안 B · 방 배치도). 지금은 틀만: 신청 날짜에 열고, 방 수는 여행사 안내 뒤에 넣어요. 남자 방 · 여자 방을 나눠 혼숙이 없게
+      const S = days().map(sum), pc = categories.find(function (c) { return c.show !== false && catType(c) === 'people'; });
+      const sex = (pc ? itemsOf(pc.id) : []).map(function (it) { return String((it.fields || {})['성별'] || '').trim(); });
+      const nM = sex.filter(function (x) { return /^(남|남자|M)$/i.test(x); }).length, nF = sex.filter(function (x) { return /^(여|여자|F)$/i.test(x); }).length;
+      const rsig = 'rooms' + roomH + JSON.stringify(S.map(function (x) { return x.bed; })) + nM + ',' + nF;
+      if (pageSig === rsig) return; pageSig = rsig;
+      const H = [[S[0] && S[0].bed[1] === '숙소' ? S[0].bed[0] : '1박 호텔', '1박 · ' + (S[0] ? md(S[0].d) + ' (' + dw(S[0].d) + ')' : '')], [S[1] && S[1].bed[1] === '숙소' ? S[1].bed[0] : '2박 호텔', '2박 · ' + (S[1] ? md(S[1].d) + ' (' + dw(S[1].d) + ') ~ ' + (S[2] ? md(S[2].d) + ' (' + dw(S[2].d) + ')' : '') : '')]];
+      const grid = function (title, n, known) { const k = known ? Math.ceil(n / 2) : 6;
+        return '<section class="g2-card rmg"><h3>' + title + '<span>' + (known ? n + '명 · ' + k + '실' : '방 수 미정') + '</span></h3><div class="rooms">' +
+          Array.from({ length: k }, function (_, r) { return '<div class="room' + (known ? '' : ' ghost') + '"><h4>' + (known ? (r + 1) + '번 방' : '방') + '</h4><div class="seat e"><i class="ti ti-user-plus"></i>빈 자리</div><div class="seat e"><i class="ti ti-user-plus"></i>빈 자리</div></div>'; }).join('') +
+          (known ? '' : '<div class="room more"><span>방 수는 여행사 안내를 받으면 정해져요</span></div>') + '</div></section>'; };
       $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>방 배정</h2><span class="pg-n">준비 중</span></div>' +
-        '<section class="g2-card rmn"><i class="ti ti-calendar-time"></i><div><b>방 배정은 추후 일정을 공지할게요.</b><p>2인 1실이에요. 선생님들이 함께 쓸 짝을 골라 신청하는 방식으로 할 예정이에요. 신청 날짜는 공지로 알려 드릴게요.</p></div></section>' +
-        '<div class="rmh">' + [[h1, '1박 · ' + (S[0] ? md(S[0].d) + ' (' + dw(S[0].d) + ')' : '')], [h2, '2박 · ' + (S[1] ? md(S[1].d) + ' (' + dw(S[1].d) + ') ~ ' + (S[2] ? md(S[2].d) + ' (' + dw(S[2].d) + ')' : '') : '')]].map(function (x, i) { return '<section class="g2-card"><small>' + (i ? '둘째 호텔' : '첫째 호텔') + ' · ' + esc(x[1]) + '</small><b>' + esc(x[0]) + '</b><p><i class="ti ti-users"></i>2인 1실 · 짝 신청 예정</p></section>'; }).join('') + '</div>';
+        '<section class="g2-card rmn"><i class="ti ti-calendar-time"></i><div><b>방 배정은 추후 일정을 공지할게요.</b><p>2인 1실이에요. 신청 기간이 되면 아래 방 배치도에서 빈 자리를 눌러 들어가고, 짝이 같은 방 빈 자리에 들어오면 정해져요. 남자 방 · 여자 방은 따로예요.</p></div></section>' +
+        '<div class="rm-tabs rmt">' + H.map(function (x, i) { return '<button type="button" data-rh="' + i + '" class="' + (roomH === i ? 'on' : '') + '"><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></button>'; }).join('') + '</div>' +
+        '<div class="rmgs">' + grid('남자 방', nM, nM + nF > 0) + grid('여자 방', nF, nM + nF > 0) + '</div><p class="lmut">지금은 보기만 할 수 있어요. 빈 자리는 신청 기간에 열려요.</p>';
+      $('g2Page').querySelector('.rmt').addEventListener('click', function (e) { const b = e.target.closest('[data-rh]'); if (b) { roomH = +b.dataset.rh; pageSig = ''; show(); } });
       document.title = '방 배정 · ' + (settings.title || ''); return;
     }
     if (ROUTE === 'policy') {
