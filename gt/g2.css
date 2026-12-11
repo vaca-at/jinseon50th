@@ -467,7 +467,7 @@
   .pk-ring b{ width:76px; height:76px; border-radius:50%; background:var(--surface); display:grid; place-items:center; font-size:26px; font-weight:900; font-variant-numeric:tabular-nums; }
   .pk-ring b{ display:flex; align-items:center; justify-content:center; gap:1px; } .pk-ring b small{ font-size:13px; margin-top:6px; }
   .pk-bar{ height:8px; border-radius:4px; background:var(--line); overflow:hidden; } .pk-bar i{ display:block; height:100%; background:var(--accent); transition:width .5s; }
-  .pk-gs{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; align-items:start; }
+  .pk-gs{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:12px; align-items:stretch; }   /* 같은 줄 상자 높이를 맞춰요 (2026-12-11 문쌤) */
   .pk-g{ padding:14px 14px 10px; } .pk-g h3{ margin:0 0 8px; font-size:15px; display:flex; justify-content:space-between; align-items:center; } .pk-g h3 span{ font-size:12px; color:var(--accent); background:var(--accent-soft); padding:1px 8px; border-radius:5px; }
   .pk-i{ display:flex; align-items:flex-start; gap:10px; padding:9px 8px; border-radius:10px; cursor:pointer; transition:background .2s; }
   .pk-i:hover{ background:var(--bg); } .pk-i input{ position:absolute; opacity:0; pointer-events:none; }
