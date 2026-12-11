@@ -163,7 +163,7 @@
   function go(r) { if (r !== ROUTE) { closePanel(); ROUTE = r; history.pushState(null, '', '/gt/' + (r ? r + '/' : '')); pageSig = ''; show(); } scrollTo(0, 0); }   // 쪽을 열면 늘 창 맨 위(헤더)부터 (2026-12-10 문쌤)
   addEventListener('popstate', function () { ROUTE = routeFromPath(); pageSig = ''; show(); scrollTo(0, 0); });
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  function markSide() { $('g2Side').querySelectorAll('[data-route]').forEach(function (b) { b.classList.toggle('on', b.dataset.route === ROUTE); }); }
+  function markSide() { $('g2Side').querySelectorAll('[data-route]').forEach(function (b) { b.classList.toggle('on', b.dataset.route === ROUTE); }); requestAnimationFrame(fitSide); }
   let pageSig = '', roomH = 0;
   function parkCards() { const box = $('infoCards'); ['wxCard', 'fxCard', 'jpCard'].forEach(function (id) { const c = $(id); if (c && c.parentNode !== box) box.appendChild(c); }); }
   function show() {
@@ -629,13 +629,21 @@
   setInterval(today, 60000);
   let rt = 0; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { last = ''; render(); }, 200); });
   let rw = 0; new ResizeObserver(function () { const w = $('g2Route').clientWidth; if (w && Math.abs(w - rw) > 4) { rw = w; last = ''; render(); } }).observe($('g2Route'));
-  // 왼쪽 메뉴 높이를 오른쪽 내용에 맞춰요 (2026-12-11 문쌤): 한눈에 보기 · 넓은 화면에서만, 남는 높이를 메뉴 칸 사이 여백으로 나눠요
+  // 왼쪽 메뉴 높이를 오른쪽 내용에 맞춰요 (2026-12-11 문쌤): 한눈에 보기에서 맞춘 높이를 기억해 두고, 다른 메뉴 쪽에서도 같은 높이로
+  // (화면이 넓을 때만, 남는 높이는 메뉴 칸 사이 여백으로 나눠요)
+  let sideH = 0; try { const v = JSON.parse(localStorage.getItem('gtSideH') || 'null'); if (v && v.w === innerWidth) sideH = v.h; } catch (e) {}
   function fitSide() {
     const s = $('g2Side'), m = document.querySelector('#g2 .g2-main'); if (!s || !m) return;
     s.classList.remove('fit'); s.style.minHeight = '';
-    if (innerWidth <= 860 || !$('g2Page').hidden) return;
-    const nat = s.offsetHeight, h = m.offsetHeight;
-    if (h > nat + 4 && h < nat * 1.7) { s.style.minHeight = h + 'px'; s.classList.add('fit'); }   // 너무 길면(긴 답 등) 여백이 벌어지지 않게 그대로
+    if (innerWidth <= 860) return;
+    const nat = s.offsetHeight, home = $('g2Page').hidden;
+    if (home) {
+      const h = m.offsetHeight;
+      if (h > nat + 4 && h < nat * 1.7) { sideH = h; try { localStorage.setItem('gtSideH', JSON.stringify({ w: innerWidth, h: h })); } catch (e) {} } else sideH = 0;   // 너무 길면(긴 답 등) 그대로
+    }
+    let h = sideH || Math.round(nat * 1.4);   // 한눈에 보기를 아직 안 열었으면 비슷한 높이로
+    if (!home) h = Math.min(h, innerHeight - 24);   // 긴 쪽에서 메뉴가 붙어 따라올 때 아래가 잘리지 않게
+    if (h > nat + 4) { s.style.minHeight = h + 'px'; s.classList.add('fit'); }
   }
   new ResizeObserver(function () { requestAnimationFrame(fitSide); }).observe(document.querySelector('#g2 .g2-main'));
   addEventListener('resize', fitSide);
