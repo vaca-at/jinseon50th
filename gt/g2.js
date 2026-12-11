@@ -185,7 +185,7 @@
     }
     if (ROUTE === 'pack') { const sg = 'pk' + (settings.packList || '') + JSON.stringify(packMarks()); if (pageSig === sg) return; pageSig = sg; const y = scrollY; $('g2Page').innerHTML = packHTML(); document.title = '준비물 · ' + (settings.title || ''); scrollTo(0, y); return; }
     if (ROUTE === 'emergency') { const sg = 'em' + JSON.stringify(settings.contacts || ''); if (pageSig === sg) return; pageSig = sg; $('g2Page').innerHTML = emergencyHTML(); document.title = '비상 연락 · ' + (settings.title || ''); return; }
-    if (ROUTE === 'photos') { if (pageSig !== 'photos') { pageSig = 'photos'; $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>사진첩</h2><span class="pg-n">로그인한 분만</span></div><div id="phBox"></div>'; document.title = '사진첩 · ' + (settings.title || ''); photos(); } return; }
+    if (ROUTE === 'photos') { if (pageSig !== 'photos') { pageSig = 'photos'; $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>사진첩</h2><span class="pg-n">보기는 누구나 · 올리기는 로그인</span></div><div id="phBox"></div>'; document.title = '사진첩 · ' + (settings.title || ''); photos(); } return; }
     if (ROUTE === 'rooms') {
       // 방 배정 (2026-12-10 문쌤: 시안 A 짝 카드). 객실 수는 알리지 않고 '짝 N쌍 예상'만. 호텔마다 짝을 따로 정해요(셋이 친하면 호텔마다 다른 조합).
       // 방 번호는 호텔 배정표를 받은 뒤 짝마다 붙여요. 남자 선생님 · 여자 선생님 칸을 나눠요. 지금은 틀만: 신청 날짜에 열어요
@@ -453,52 +453,94 @@
       '<div class="td-next"><small>다음</small>' + (nx ? '<b><em>' + esc(F(nx.it, '시간')) + '</em> ' + esc(F(nx.it, '내용')) + '</b><span>' + (left < 60 ? left + '분 남았어요' : Math.floor(left / 60) + '시간 ' + (left % 60) + '분 남았어요') + '</span>' : (rows.some(function (r) { return r.m != null; }) ? '<b>오늘 정해진 시간 일정은 끝났어요</b>' : '<b>오른쪽 차례대로 움직여요</b><span>인솔 선생님 안내를 따라 주세요</span>')) + '</div>' +
       '<ol class="td-l">' + rows.map(function (r, k) { return '<li class="' + (k < cur ? 'past' : k === cur ? 'cur' : '') + '"><em>' + esc(F(r.it, '시간') || '·') + '</em>' + esc(F(r.it, '내용')) + '</li>'; }).join('') + '</ol></div>';
   }
-  // ── 사진첩 (2026-12-10): 구글 로그인한 분만 보기 · 올리기, 고치기 · 지우기는 올린 분과 관리자
+  // ── 사진첩 (2026-12-10, 12-11 문쌤 시안 A): 보기는 누구나 · 올리기는 구글 로그인, 고치기 · 지우기는 올린 분과 관리자
+  // 칩 = 최신순 · 등록순 · 장소별 (날짜별은 뺌). 사진을 누르면 크게 보기 + 제목 · 올린 분, 양쪽 화살표 · 키보드 ← → · 밀어서 넘기기
   // 관리자 로그인(기본 앱)이 바뀌지 않게 이름 붙은 앱 'gtPhotos' 로 로그인해요 (AGENTS 규칙)
-  let PH = null, phUser = null, phList = [], phDay = -1, phUnsub = null, phBusy = '';
-  function phApp() { if (!PH) { const a = firebase.initializeApp(firebaseConfig, 'gtPhotos'); PH = { auth: a.auth(), db: a.firestore(), st: a.storage() }; PH.auth.onAuthStateChanged(function (u) { phUser = u; if (phUnsub) { phUnsub(); phUnsub = null; } if (u) phUnsub = PH.db.collection('gt_photos').orderBy('at', 'desc').limit(500).onSnapshot(function (sn) { phList = sn.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }); photos(); }, function (e) { phBusy = '사진을 읽지 못했어요 (' + (e.code || e.message) + ')'; photos(); }); else phList = []; photos(); }); } return PH; }
+  const PH_PLACES = ['하우스텐보스', '야나가와', '모모치해변', '라라포트', '후쿠오카 시내', '다자이후', '캐널시티', '호텔 · 식사', '공항 · 이동', '기타'];
+  let PH = null, phUser = null, phList = [], phSort = 'new', phBusy = '', phRead = false, phPick = null, phView = [];
+  function phApp() {
+    if (PH) return PH;
+    const a = firebase.initializeApp(firebaseConfig, 'gtPhotos'); PH = { auth: a.auth(), db: a.firestore(), st: a.storage() };
+    PH.auth.onAuthStateChanged(function (u) { phUser = u; photos(); });
+    PH.db.collection('gt_photos').orderBy('at', 'desc').limit(500).onSnapshot(function (sn) { phRead = true; phList = sn.docs.map(function (d) { return Object.assign({ id: d.id }, d.data()); }); photos(); },
+      function (e) { phRead = true; phBusy = '사진을 읽지 못했어요 (' + (e.code || e.message) + ')'; photos(); });
+    return PH;
+  }
   const phAdmin = function () { return phUser && isAdminEmail(phUser.email); };
+  const phWho = function (p) { return p.name ? maskName(p.name) + ' 선생님' : '선생님'; };   // 누구나 보는 화면이라 이름은 명단처럼 가려요
+  const phTime = function (p) { return p.at && p.at.toMillis ? p.at.toMillis() : Date.now(); };
+  const phWhen = function (p) { const d = new Date(phTime(p)); return (d.getMonth() + 1) + '. ' + d.getDate() + ' ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+  const phTile = function (p) { return '<button type="button" class="ph" data-pid="' + esc(p.id) + '"><img src="' + esc(p.url) + '" alt="' + esc(p.cap || '연수 사진') + '" loading="lazy"></button>'; };
+  const phEmpty = function (n) { let h = ''; for (let i = 0; i < n; i++) h += '<span class="ph ph-e"><i class="ti ti-photo"></i></span>'; return h; };
   function photos() {
-    const box = $('phBox'); if (!box) return; phApp(); const S = days().map(sum);
-    if (!phUser) { box.innerHTML = '<section class="g2-card ph-in"><i class="ti ti-photo-heart"></i><div><b>연수 사진을 함께 모아요</b><p>구글 계정으로 로그인한 선생님만 사진을 보고 올릴 수 있어요. 올린 사진은 올린 분이 고치고 지울 수 있어요.</p><button type="button" class="btn-g" id="phIn"><b>G</b> 구글 계정으로 로그인</button><p class="lmut">로그인해도 이 사이트의 관리자 화면에는 영향이 없어요.</p></div></section>'; return; }
-    const tabs = [[-1, '전체', phList.length]].concat(S.map(function (x, i) { return [i + 1, (i + 1) + '일째 ' + md(x.d), phList.filter(function (p) { return p.day === i + 1; }).length]; })).concat([[0, '날짜 없음', phList.filter(function (p) { return !p.day; }).length]]);
-    const vis = phList.filter(function (p) { return phDay < 0 || (p.day || 0) === phDay; });
-    box.innerHTML = '<div class="ph-bar"><span>' + esc(phUser.displayName || phUser.email) + ' 님</span><label class="ph-up"><i class="ti ti-upload"></i>사진 올리기<input type="file" id="phFile" accept="image/*" multiple hidden></label><button type="button" class="cp" id="phOut">로그아웃</button></div>' +
+    const box = $('phBox'); if (!box) return; phApp();
+    const old = phList.slice().sort(function (a, b) { return phTime(a) - phTime(b); }), L = phSort === 'old' ? old : old.slice().reverse();
+    const up = phUser ? '<span class="ph-me">' + esc(maskName(phUser.displayName || '') || '로그인') + ' 선생님<button type="button" class="cp" id="phOut">로그아웃</button></span><label class="ph-up"><i class="ti ti-upload"></i>사진 올리기<input type="file" id="phFile" accept="image/*" multiple hidden></label>'
+      : '<button type="button" class="ph-up" id="phIn"><i class="ti ti-upload"></i>사진 올리기</button>';
+    const chips = [['new', '최신순'], ['old', '등록순'], ['place', '장소별']].map(function (c) { return '<button type="button" data-ps="' + c[0] + '" class="' + (phSort === c[0] ? 'on' : '') + '">' + c[1] + '</button>'; }).join('');
+    let body = '';
+    if (phSort === 'place') {
+      phView = [];
+      body = PH_PLACES.map(function (pl) { const l = L.filter(function (p) { return (p.place || '기타') === pl; }); phView = phView.concat(l);
+        return (l.length || !phList.length) ? '<section class="ph-day"><header><b>' + esc(pl) + '</b><small>' + l.length + '장</small></header><div class="ph-grid">' + (l.length ? l.map(phTile).join('') : phEmpty(7)) + '</div></section>' : ''; }).join('');
+    } else { phView = L; body = '<div class="ph-grid">' + (L.length ? L.map(phTile).join('') : phEmpty(14)) + '</div>'; }
+    box.innerHTML = '<div class="ph-bar"><div class="ph-chips">' + chips + '</div><span class="ph-n">' + phList.length + '장</span>' + up + '</div>' +
       (phBusy ? '<p class="note">' + esc(phBusy) + '</p>' : '') +
-      '<div class="rm-tabs ph-tabs">' + tabs.map(function (t) { return '<button type="button" data-pd="' + t[0] + '" class="' + (phDay === t[0] ? 'on' : '') + '"><b>' + esc(t[1]) + '</b><small>' + t[2] + '장</small></button>'; }).join('') + '</div>' +
-      (vis.length ? '<div class="ph-grid">' + vis.map(function (p) { return '<button type="button" class="ph" data-pid="' + esc(p.id) + '"><img src="' + esc(p.url) + '" alt="' + esc(p.cap || '연수 사진') + '" loading="lazy"><span>' + esc(p.cap || p.name || '') + '</span></button>'; }).join('') + '</div>' : '<p class="lmut">아직 사진이 없어요. [사진 올리기]로 첫 사진을 올려 주세요.</p>') +
-      '<p class="lmut">사진 속 다른 선생님 얼굴은 미리 동의를 받고 올려 주세요. 사진은 로그인한 분만 볼 수 있어요.</p>';
+      (!phList.length && phRead ? '<p class="ph-none"><b>아직 올린 사진이 없어요.</b> 연수 날 찍은 사진을 [사진 올리기]로 모아 주세요. 사진을 누르면 크게 보고 양옆으로 넘길 수 있어요.</p>' : '') + body +
+      '<p class="lmut">사진은 누구나 볼 수 있어요. 다른 선생님 얼굴이 나온 사진은 미리 동의를 받고 올려 주세요. 올리기는 구글 로그인이 필요해요.</p>';
   }
   function phShrink(f) { return new Promise(function (ok, no) { const img = new Image(), u = URL.createObjectURL(f); img.onload = function () { const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(function (b) { b ? ok({ b: b, w: c.width, h: c.height }) : no(new Error('blob')); }, 'image/jpeg', .85); }; img.onerror = no; img.src = u; }); }
-  async function phUpload(files) {
+  // 고른 사진 → 장소 · 제목 고르기 창 → 올리기 (사진을 새로 그려 올려서 찍은 위치 같은 정보는 따라가지 않아요)
+  function phAsk(files) {
+    phPick = files.slice(0, 20);
+    document.body.insertAdjacentHTML('beforeend', '<div class="ph-lb" id="phAskBox"><div class="ph-ask"><b>' + phPick.length + '장 올리기' + (files.length > 20 ? ' (한 번에 20장까지)' : '') + '</b><p class="lmut">어디서 찍었나요?</p><div class="ph-chips" id="phPl">' +
+      PH_PLACES.map(function (p, i) { return '<button type="button" data-pl="' + esc(p) + '" class="' + (i === PH_PLACES.length - 1 ? 'on' : '') + '">' + esc(p) + '</button>'; }).join('') + '</div>' +
+      '<label>제목 <small>(한 줄, 안 적어도 돼요 · 나중에 고칠 수 있어요)</small><input id="phAskCap" maxlength="100" placeholder="예: 모모치해변 해 질 녘"></label><div class="ph-act"><button type="button" class="btn-p" id="phGo">올리기</button><button type="button" class="cp" id="phNo">그만두기</button></div></div></div>');
+  }
+  async function phUpload(files, place, cap) {
     const P = phApp(), u = phUser; let n = 0;
     for (const f of files) {
       phBusy = '올리는 중… ' + (++n) + ' / ' + files.length; photos();
       try { const r = await phShrink(f), path = 'gt/photos/' + u.uid + '/' + Date.now() + '_' + Math.random().toString(36).slice(2, 8) + '.jpg', ref = P.st.ref(path);
         await ref.put(r.b, { contentType: 'image/jpeg' }); const url = await ref.getDownloadURL();
-        await P.db.collection('gt_photos').add({ uid: u.uid, name: String(u.displayName || '').slice(0, 30), path: path, url: url, cap: '', day: phDay > 0 ? phDay : 0, w: r.w, h: r.h, at: firebase.firestore.FieldValue.serverTimestamp() });
+        await P.db.collection('gt_photos').add({ uid: u.uid, name: String(u.displayName || '').slice(0, 30), path: path, url: url, cap: cap, place: place, w: r.w, h: r.h, at: firebase.firestore.FieldValue.serverTimestamp() });
       } catch (e) { phBusy = '올리지 못한 사진이 있어요 (' + (e.code || e.message) + ')'; photos(); return; }
     }
     phBusy = ''; photos();
   }
+  // 크게 보기: 제목 · 올린 분 · 장소, 양쪽 ‹ › (지금 보이는 순서대로)
   function phOpen(id) {
-    const p = phList.find(function (x) { return x.id === id; }); if (!p) return; const mine = phUser && (p.uid === phUser.uid || phAdmin()), S = days().map(sum);
-    document.body.insertAdjacentHTML('beforeend', '<div class="ph-lb" id="phLb"><div class="ph-lbi"><img src="' + esc(p.url) + '" alt=""><div class="ph-side"><button type="button" class="cp ph-x" data-phx><i class="ti ti-x"></i></button><small>' + esc(p.name || '') + ' 님이 올림</small>' +
-      (mine ? '<label>설명<input id="phCap" maxlength="100" value="' + esc(p.cap || '') + '" placeholder="예: 야나가와 뱃놀이"></label><label>날짜<select id="phD"><option value="0">날짜 없음</option>' + S.map(function (x, i) { return '<option value="' + (i + 1) + '"' + (p.day === i + 1 ? ' selected' : '') + '>' + (i + 1) + '일째 ' + md(x.d) + '</option>'; }).join('') + '</select></label><div class="ph-act"><button type="button" class="btn-p" data-phs>저장</button><button type="button" class="cp" data-phdel>지우기</button></div>' : '<p>' + esc(p.cap || '') + '</p>') + '</div></div></div>');
-    const lb = $('phLb'), close = function () { lb.remove(); };
-    lb.addEventListener('click', function (e) {
-      if (e.target === lb || e.target.closest('[data-phx]')) close();
-      if (e.target.closest('[data-phs]')) PH.db.collection('gt_photos').doc(id).update({ cap: $('phCap').value.trim().slice(0, 100), day: +$('phD').value }).then(close, function (er) { alert('저장하지 못했어요 (' + (er.code || er.message) + ')'); });
-      if (e.target.closest('[data-phdel]') && confirm('이 사진을 지울까요?')) PH.st.ref(p.path).delete().catch(function () {}).then(function () { return PH.db.collection('gt_photos').doc(id).delete(); }).then(close, function (er) { alert('지우지 못했어요 (' + (er.code || er.message) + ')'); });
-    });
+    const old = $('phLb'); if (old) old.remove();
+    const i = phView.findIndex(function (x) { return x.id === id; }), p = phView[i]; if (!p) return;
+    const mine = phUser && (p.uid === phUser.uid || phAdmin()), n = phView.length;
+    document.body.insertAdjacentHTML('beforeend', '<div class="ph-lb" id="phLb" data-i="' + i + '"><div class="ph-lbi"><div class="ph-stage"><img src="' + esc(p.url) + '" alt="' + esc(p.cap || '연수 사진') + '">' +
+      (n > 1 ? '<button type="button" class="ph-nav l" data-pnav="-1" aria-label="이전 사진"><i class="ti ti-chevron-left"></i></button><button type="button" class="ph-nav r" data-pnav="1" aria-label="다음 사진"><i class="ti ti-chevron-right"></i></button>' : '') +
+      '<span class="ph-cnt">' + (i + 1) + ' / ' + n + '</span></div><div class="ph-side"><button type="button" class="cp ph-x" data-phx aria-label="닫기"><i class="ti ti-x"></i></button>' +
+      '<h3>' + esc(p.cap || '제목 없음') + '</h3><p class="ph-by"><i class="ti ti-user"></i>' + esc(phWho(p)) + '</p><p class="ph-by"><i class="ti ti-map-pin"></i>' + esc(p.place || '기타') + ' · ' + esc(phWhen(p)) + ' 올림</p>' +
+      (mine ? '<hr><label>제목<input id="phCap" maxlength="100" value="' + esc(p.cap || '') + '" placeholder="예: 야나가와 뱃놀이"></label><label>장소<select id="phPlace">' + PH_PLACES.map(function (x) { return '<option' + ((p.place || '기타') === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></label><div class="ph-act"><button type="button" class="btn-p" data-phs>저장</button><button type="button" class="cp" data-phdel>지우기</button></div>' : '') +
+      '<a class="cp ph-dl" href="' + esc(p.url) + '" target="_blank" rel="noopener"><i class="ti ti-download"></i>원본 열기</a></div></div></div>');
   }
+  const phStep = function (d) { const lb = $('phLb'); if (!lb || phView.length < 2) return; const i = (+lb.dataset.i + d + phView.length) % phView.length; phOpen(phView[i].id); };
   document.addEventListener('click', function (e) {
-    if (e.target.id === 'phIn') { const pv = new firebase.auth.GoogleAuthProvider(); pv.setCustomParameters({ prompt: 'select_account' }); phApp().auth.signInWithPopup(pv).catch(function (er) { if (!/popup-closed|cancelled/.test(er.code || '')) alert('로그인하지 못했어요 (' + (er.code || er.message) + ')'); }); }
-    if (e.target.id === 'phOut') phApp().auth.signOut();
-    const t = e.target.closest('[data-pd]'); if (t) { phDay = +t.dataset.pd; photos(); }
-    const ph = e.target.closest('[data-pid]'); if (ph) phOpen(ph.dataset.pid);
+    const t = e.target;
+    if (t.closest('#phIn')) { const pv = new firebase.auth.GoogleAuthProvider(); pv.setCustomParameters({ prompt: 'select_account' }); phApp().auth.signInWithPopup(pv).then(function () { phBusy = '로그인했어요. 이제 [사진 올리기]를 눌러 사진을 골라 주세요.'; photos(); setTimeout(function () { phBusy = ''; photos(); }, 6000); }).catch(function (er) { if (!/popup-closed|cancelled/.test(er.code || '')) alert('로그인하지 못했어요 (' + (er.code || er.message) + ')'); }); }
+    if (t.closest('#phOut')) phApp().auth.signOut();
+    const s = t.closest('[data-ps]'); if (s) { phSort = s.dataset.ps; photos(); }
+    const pl = t.closest('[data-pl]'); if (pl) pl.parentNode.querySelectorAll('[data-pl]').forEach(function (b) { b.classList.toggle('on', b === pl); });
+    if (t.closest('#phGo')) { const box = $('phAskBox'), on = box.querySelector('[data-pl].on'), cap = $('phAskCap').value.trim().slice(0, 100), f = phPick; box.remove(); phPick = null; phUpload(f, on ? on.dataset.pl : '기타', cap); }
+    if (t.closest('#phNo') || t.id === 'phAskBox') { $('phAskBox').remove(); phPick = null; }
+    const ph = t.closest('[data-pid]'); if (ph) phOpen(ph.dataset.pid);
+    const lb = $('phLb'); if (!lb || !lb.contains(t)) return;
+    const nv = t.closest('[data-pnav]'); if (nv) return phStep(+nv.dataset.pnav);
+    if (t === lb || t.closest('[data-phx]')) return lb.remove();
+    const p = phView[+lb.dataset.i];
+    if (t.closest('[data-phs]')) PH.db.collection('gt_photos').doc(p.id).update({ cap: $('phCap').value.trim().slice(0, 100), place: $('phPlace').value }).then(function () { lb.remove(); }, function (er) { alert('저장하지 못했어요 (' + (er.code || er.message) + ')'); });
+    if (t.closest('[data-phdel]') && confirm('이 사진을 지울까요?')) PH.st.ref(p.path).delete().catch(function () {}).then(function () { return PH.db.collection('gt_photos').doc(p.id).delete(); }).then(function () { lb.remove(); }, function (er) { alert('지우지 못했어요 (' + (er.code || er.message) + ')'); });
   });
-  document.addEventListener('change', function (e) { if (e.target.id === 'phFile' && e.target.files.length) phUpload(Array.from(e.target.files)); });
+  document.addEventListener('keydown', function (e) { if (!$('phLb') || /INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || '')) return; if (e.key === 'ArrowLeft') phStep(-1); else if (e.key === 'ArrowRight') phStep(1); else if (e.key === 'Escape') $('phLb').remove(); });
+  let phX = null; document.addEventListener('touchstart', function (e) { phX = e.target.closest && e.target.closest('.ph-stage') ? e.touches[0].clientX : null; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (phX === null) return; const dx = e.changedTouches[0].clientX - phX; phX = null; if (Math.abs(dx) > 50) phStep(dx < 0 ? 1 : -1); }, { passive: true });
+  document.addEventListener('change', function (e) { if (e.target.id === 'phFile' && e.target.files.length) { phAsk(Array.from(e.target.files)); e.target.value = ''; } });
   // ── 인터넷 없이 보기 (2026-12-10): 한 번 연 화면 · 부품을 이 기기에 담아 둬요 (sw.js). 자료는 Firestore 가 기기에 담아 둬요
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/gt/sw.js', { scope: '/gt/' }).catch(function () {});
   // 공지 한 줄: 관리자 '메모'에서 보이게 한 것 · 중요한 것 먼저. 여러 개면 [공지 N] 으로 펼쳐요
