@@ -116,7 +116,7 @@
       '<button type="button" data-route="pack"><i class="ti ti-luggage"></i>준비물<em class="pk-n">' + packStat().pc + '%</em></button>' +
       '<button type="button" data-route="photos"><i class="ti ti-photo"></i>사진첩</button>' +
       '<h6>현지</h6><button type="button" data-route="weather"><i class="ti ti-sun"></i>후쿠오카 날씨</button><button type="button" data-route="exchange"><i class="ti ti-currency-yen"></i>환율 계산</button><button type="button" data-route="japanese"><i class="ti ti-language"></i>일본어 한마디</button>' +
-      '<h6>도움</h6><button type="button" data-route="emergency"><i class="ti ti-urgent"></i>비상 연락</button><button type="button" data-route="ask"><i class="ti ti-message-chatbot"></i>물어보기</button><a class="g2-ext" href="/gt/terms/" target="_blank" rel="noopener"><i class="ti ti-file-text"></i>이용약관<i class="ti ti-external-link"></i></a><a class="g2-ext" href="/gt/privacy/" target="_blank" rel="noopener"><i class="ti ti-shield-lock"></i>개인정보 처리방침<i class="ti ti-external-link"></i></a>';
+      '<h6>도움</h6><button type="button" data-route="guide"><i class="ti ti-book-2"></i>설명서</button><button type="button" data-route="emergency"><i class="ti ti-urgent"></i>비상 연락</button><button type="button" data-route="ask"><i class="ti ti-message-chatbot"></i>물어보기</button><a class="g2-ext" href="/gt/terms/" target="_blank" rel="noopener"><i class="ti ti-file-text"></i>이용약관<i class="ti ti-external-link"></i></a><a class="g2-ext" href="/gt/privacy/" target="_blank" rel="noopener"><i class="ti ti-shield-lock"></i>개인정보 처리방침<i class="ti ti-external-link"></i></a>';
     markSide();
     // 탑승권
     if (L) {
@@ -184,6 +184,7 @@
       return;
     }
     if (ROUTE === 'pack') { const sg = 'pk' + (settings.packList || '') + JSON.stringify(packMarks()); if (pageSig === sg) return; pageSig = sg; const y = scrollY; $('g2Page').innerHTML = packHTML(); document.title = '준비물 · ' + (settings.title || ''); scrollTo(0, y); return; }
+    if (ROUTE === 'guide') { if (pageSig !== 'guide') { pageSig = 'guide'; $('g2Page').innerHTML = guideHTML(); document.title = '설명서 · ' + (settings.title || ''); } return; }
     if (ROUTE === 'emergency') { const sg = 'em' + JSON.stringify(settings.contacts || ''); if (pageSig === sg) return; pageSig = sg; $('g2Page').innerHTML = emergencyHTML(); document.title = '비상 연락 · ' + (settings.title || ''); return; }
     if (ROUTE === 'photos') { if (pageSig !== 'photos') { pageSig = 'photos'; $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>사진첩</h2><span class="pg-n">보기는 누구나 · 올리기는 로그인</span></div><div id="phBox"></div>'; document.title = '사진첩 · ' + (settings.title || ''); photos(); } return; }
     if (ROUTE === 'rooms') {
@@ -425,6 +426,34 @@
     ['총영사관 · 업무시간 밖 사건 · 사고', '+81-80-8588-2806', '밤 · 주말 긴급할 때', 'alert-triangle'],
     ['총영사관 · 업무시간 밖 여권 분실', '+81-80-2956-6736', '여권을 잃어버렸을 때', 'id'],
     ['영사콜센터 (24시간, 한국어)', '+82-2-3210-0404', '해외 어디서나 사건 · 사고 상담', 'headset']];
+  // ── 설명서 (2026-12-11 문쌤: 웹에 설명서 넣는 걸 좋아함, 빠릿빠릿한 분도 봄 → 맨 위 30초 요약 + 메뉴마다 짧은 카드 · 바로 가기)
+  function guideHTML() {
+    const Q = [['calendar-event', '일정은 <b>일정(가안)</b>', '날짜 칩을 누르면 그날로 가요'], ['message-chatbot', '모르면 <b>물어보기</b>', 'AI가 연수 자료를 보고 답해요'], ['luggage', '짐은 <b>준비물</b>', '체크하면 탑승권에 %로 보여요'], ['photo', '사진은 <b>사진첩</b>', '보기는 누구나 · 올리기는 구글 로그인'], ['urgent', '급하면 <b>비상 연락</b>', '누르면 바로 전화']];
+    const C = [
+      ['home', '한눈에 보기', '', '탑승권(가는 편 · 오는 편), 4일 여정, 명단 · 지도 · 날씨 · 환율 숫자를 한 화면에 모았어요. 연수 날에는 맨 위에 <b>지금 · 다음 일정</b>이 떠요.'],
+      ['calendar-event', '일정(가안)', 'schedule', '날짜별 카드에 시간 순서로 적혀 있어요. 위 <b>날짜 칩</b>을 누르면 그날로 가고, 내리면 칩이 따라와요. 아직 가안이라 바뀔 수 있어요.'],
+      ['users', '명단', 'people', '함께 가는 선생님이에요. <b>전체 · 성별 · 구분</b>으로 나눠 봐요. 이름은 "이*호"처럼 가려서 보여요.'],
+      ['map-pin', '지도', 'map', '들르는 곳을 날짜별로 지도에 찍었어요. 목록에서 장소를 누르면 지도에서 바로 보여요.'],
+      ['bed', '방 배정', 'rooms', '호텔마다 같이 쓸 짝을 따로 정해요. 신청이 열리면 공지로 알려 드려요.'],
+      ['luggage', '준비물', 'pack', '챙긴 것을 체크하면 첫 화면 탑승권에 %로 보여요. 체크는 <b>이 기기에만</b> 남아요.'],
+      ['photo', '사진첩', 'photos', '<b>보기는 누구나</b>, 올리기는 [사진 올리기] → 구글 로그인(처음 한 번) → 사진 고르기 → 장소 · 제목. 사진을 누르면 크게 보고 <b>양옆 ‹ ›</b>로 넘겨요. 얼굴 나온 사진은 동의를 받고 올려 주세요.'],
+      ['sun', '날씨 · 환율 · 일본어', 'weather', '후쿠오카 지금 날씨와 옷차림, 엔화 계산기, 여행 일본어 한마디(소리 듣기)를 모았어요.'],
+      ['message-chatbot', '물어보기', 'ask', '"첫날 몇 시까지 어디로 가요?"처럼 물으면 AI(Claude)가 연수 자료로 답해요. 한 기기 하루 20번, 대화는 <b>이 기기에만</b> 남아요.'],
+      ['urgent', '비상 연락', 'emergency', '인솔 선생님 · 여행사 · 호텔, 일본 긴급 번호와 영사관이에요. 번호를 누르면 바로 전화해요.']
+    ];
+    const T = [
+      ['device-mobile', '휴대폰 홈 화면에 앱처럼', '아이폰 사파리: 아래 공유 단추 › <b>홈 화면에 추가</b>. 안드로이드 크롬: 오른쪽 위 ⋮ › <b>홈 화면에 추가</b>.'],
+      ['wifi-off', '인터넷이 없어도', '한 번 열어 본 화면은 기기에 담아 둬서 비행기 · 데이터 없는 곳에서도 열려요.'],
+      ['refresh', '내용이 예전 그대로일 때', '맨 위 <b>새로고침</b> 단추를 눌러 주세요. 새 공지 · 일정을 다시 받아요.'],
+      ['palette', '색 · 글꼴 바꾸기', '맨 위 동그라미 셋은 디자인(매화 · 야타이의 밤 · 겨울 바다), 오른쪽 "가"는 글꼴이에요. 이 기기에만 기억해요.']
+    ];
+    const go = function (r) { return r === '' ? '<button type="button" class="gd-go" data-route="">바로 가기 ›</button>' : r ? '<button type="button" class="gd-go" data-route="' + r + '">바로 가기 ›</button>' : ''; };
+    return '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>설명서</h2><span class="pg-n">처음 오셨다면 30초만</span></div>' +
+      '<section class="g2-card gd-quick"><h3><i class="ti ti-bolt"></i>30초 요약</h3><ol>' + Q.map(function (q) { return '<li><i class="ti ti-' + q[0] + '"></i><span>' + q[1] + '</span><small>' + q[2] + '</small></li>'; }).join('') + '</ol></section>' +
+      '<h3 class="lh">메뉴마다</h3><div class="gd-grid">' + C.map(function (c) { return '<section class="g2-card gd-card"><header><i class="ti ti-' + c[0] + '"></i><b>' + c[1] + '</b></header><p>' + c[3] + '</p>' + go(c[2]) + '</section>'; }).join('') + '</div>' +
+      '<h3 class="lh">알아 두면 좋아요</h3><div class="gd-grid">' + T.map(function (t) { return '<section class="g2-card gd-card"><header><i class="ti ti-' + t[0] + '"></i><b>' + t[1] + '</b></header><p>' + t[2] + '</p></section>'; }).join('') + '</div>' +
+      '<p class="lmut">더 궁금한 건 <b>물어보기</b>에 물어보시거나, 맨 아래 관리자에게 알려 주세요.</p>';
+  }
   function emergencyHTML() {
     const tel = function (n) { return 'tel:' + String(n).replace(/[^+0-9]/g, ''); };
     const card = function (x) { return '<a class="g2-card sos" href="' + tel(x[1]) + '"><i class="ti ti-' + x[3] + '"></i><div><small>' + esc(x[0]) + '</small><b>' + esc(x[1]) + '</b><span>' + esc(x[2]) + '</span></div><em><i class="ti ti-phone"></i></em></a>'; };
