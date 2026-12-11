@@ -518,3 +518,18 @@
   .gd-card p{ margin:0; font-size:14px; line-height:1.6; color:var(--ink); } .gd-card p b{ color:var(--accent); }
   .gd-go{ align-self:flex-start; margin-top:auto; border:0; background:none; color:var(--accent); font:inherit; font-size:13px; font-weight:700; padding:2px 0; cursor:pointer; }
   @media (max-width:1100px){ .gd-quick ol{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+  /* ── 지도 · 자유 일정 날 내 동선 (2026-12-11) */
+  .num-marker.free-dot{ width:18px !important; height:18px !important; background:#fff !important; border:3px solid var(--muted); box-shadow:0 2px 6px rgba(0,0,0,.3); }
+  .fr-my{ background:var(--accent-soft); border-radius:14px; padding:10px 10px 4px; margin:6px 0 12px; }
+  .fr-my h4, .fr-h{ margin:0 0 8px; font-size:14px; display:flex; align-items:center; gap:6px; } .fr-my h4 i{ color:var(--accent); font-size:18px; } .fr-my h4 small{ color:var(--accent); font-size:12px; }
+  .fr-clr{ margin-left:auto; border:0; background:none; color:var(--muted); font:inherit; font-size:12px; cursor:pointer; text-decoration:underline; }
+  .fr-none{ margin:0 0 8px; font-size:13px; color:var(--muted); }
+  .fr-mv{ display:flex; gap:2px; } .fr-mv button{ width:26px; height:26px; border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:7px; display:grid; place-items:center; cursor:pointer; padding:0; } .fr-mv button:disabled{ opacity:.3; cursor:default; }
+  .fr-ck{ width:24px; height:24px; flex:none; border-radius:7px; border:2px solid var(--line); background:var(--surface); color:transparent; display:grid; place-items:center; cursor:pointer; padding:0; font-size:15px; }
+  .fr-all .st.on{ border-color:var(--accent); } .fr-all .st.on .fr-ck{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
+  .fr-del{ border:0; background:none; color:var(--muted); font:inherit; font-size:12px; cursor:pointer; }
+  .fr-add{ display:flex; gap:6px; margin:10px 0 6px; } .fr-add input{ flex:1; min-width:0; font:inherit; font-size:15px; padding:9px 11px; border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); }
+  .fr-add button{ border:0; background:var(--accent); color:var(--on-accent); border-radius:10px; padding:0 14px; font:inherit; font-weight:800; cursor:pointer; }
+  .fr-hits{ list-style:none; margin:0 0 8px; padding:0; } .fr-hits li{ display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px dashed var(--line); border-radius:10px; margin-bottom:6px; }
+  .fr-hits div{ flex:1; min-width:0; } .fr-hits b{ display:block; font-size:14px; } .fr-hits small{ display:block; font-size:12px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .fr-hits button{ border:0; background:var(--accent-soft); color:var(--accent); font:inherit; font-weight:800; font-size:13px; border-radius:8px; padding:5px 10px; cursor:pointer; }

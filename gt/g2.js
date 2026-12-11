@@ -311,6 +311,7 @@
       const aiDay = AIP && AIP.days && S[mapDay] ? AIP.days.find(function (x) { return x.d === S[mapDay].d; }) : null;
       const stops = (mapDay < 0 ? P : byDay[mapDay] || []).filter(function (p) { return p.ok; }), free = aiDay ? aiDay.route === false : mapDay === 2;
       rlayer.clearLayers(); const ac = getComputedStyle(document.body).getPropertyValue('--accent').trim();
+      if (free && mapDay >= 0) return freeDraw(stops, ac);
       const ms = stops.map(function (p, i) { return L.marker([p.lat, p.lng], { icon: numIcon(mapDay < 0 ? p.n : i + 1) }).bindPopup('<b>' + escapeHtml(p.name) + '</b>' + (p.desc ? '<br>' + escapeHtml(p.desc) : '')).addTo(rlayer); });
       if (ms.length > 1) rmap.fitBounds(L.featureGroup(ms).getBounds().pad(.18)); else if (ms.length) rmap.setView(ms[0].getLatLng(), 13); else rmap.setView(FUKUOKA, 10);
       const listHTML = function (legs) { return '<h3>' + (mapDay < 0 ? '모든 장소' : (mapDay + 1) + '일째 · ' + esc(S[mapDay] ? S[mapDay].h : '')) + '<span>' + stops.length + '곳</span></h3>' + (free ? '<p class="lmut">자유 일정 날이라 정해진 길은 없어요. 가 볼 만한 곳이에요.</p>' : '') +
@@ -335,7 +336,76 @@
         .then(function (r) { return r.json(); }).then(function (j) { const rt = j.routes && j.routes[0]; if (!rt) throw 0; const g = rt.geometry.coordinates.map(function (x) { return [x[1], x[0]]; }), l = rt.legs.map(function (x) { return { duration: x.duration, distance: x.distance }; });
           try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), g: g, l: l })); } catch (e) {} paint(g, l); }).catch(function () { paint(null, null); });
     };
-    box.querySelector('.rm-tabs').addEventListener('click', function (e) { const b = e.target.closest('[data-md]'); if (b) { mapDay = +b.dataset.md; draw(); } });
+    // ── 자유 일정 날: 내 동선 (2026-12-11 문쌤) — 가 볼 곳을 체크 · 내 장소 추가 → 체크한 순서대로 지도에 동선. 이 기기에만 저장
+    const FREE_KEY = 'gtMyFree';
+    const freeLoad = function () { try { const v = JSON.parse(localStorage.getItem(FREE_KEY) || 'null'); if (v && Array.isArray(v.pick) && Array.isArray(v.mine)) return v; } catch (e) {} return { pick: [], mine: [] }; };
+    const freeSave = function (v) { try { localStorage.setItem(FREE_KEY, JSON.stringify(v)); } catch (e) {} };
+    let freeHits = [], freeMsg = '', freeMk = {};
+    function freeDraw(base, ac) {
+      const st = freeLoad(), day = mapDay;
+      const all = base.map(function (p) { return { k: 'p:' + p.id, name: p.name, desc: p.desc, lat: p.lat, lng: p.lng, link: p.link }; })
+        .concat(st.mine.map(function (m) { return { k: m.k, name: m.name, desc: '내가 넣은 곳', lat: m.lat, lng: m.lng, link: gmapLink(m.lat, m.lng), mine: true }; }));
+      st.pick = st.pick.filter(function (k) { return all.some(function (a) { return a.k === k; }); });
+      const pick = st.pick.map(function (k) { return all.find(function (a) { return a.k === k; }); });
+      rlayer.clearLayers();
+      const grey = function () { return L.divIcon({ className: '', html: '<div class="num-marker free-dot"></div>', iconSize: [18, 18] }); };
+      const mk = freeMk = {};
+      all.forEach(function (a) { const i = st.pick.indexOf(a.k); mk[a.k] = L.marker([a.lat, a.lng], { icon: i > -1 ? numIcon(i + 1) : grey(), zIndexOffset: i > -1 ? 500 : 0 }).bindPopup('<b>' + escapeHtml(a.name) + '</b>' + (a.desc ? '<br>' + escapeHtml(a.desc) : '')).addTo(rlayer); });
+      const pts = (pick.length ? pick : all).map(function (a) { return [a.lat, a.lng]; });
+      if (pts.length > 1) rmap.fitBounds(L.latLngBounds(pts).pad(.18)); else if (pts.length) rmap.setView(pts[0], 13); else rmap.setView(FUKUOKA, 11);
+      const html = function (legs) {
+        return '<h3>' + (day + 1) + '일째 · ' + esc(S[day] ? S[day].h : '자유 일정') + '<span>' + all.length + '곳</span></h3>' +
+          '<p class="lmut">가고 싶은 곳을 체크하면 <b>체크한 순서대로 내 동선</b>이 지도에 그려져요. 이 기기에만 저장돼요.</p>' +
+          '<div class="fr-my"><h4><i class="ti ti-route"></i>내 동선' + (pick.length ? ' <small>' + pick.length + '곳</small>' : '') + (pick.length ? '<button type="button" class="fr-clr" data-fclr>비우기</button>' : '') + '</h4>' +
+          (pick.length ? '<ol class="rm-st">' + pick.map(function (a, i) { const lg = legs && legs[i - 1];
+            return (lg ? '<li class="leg"><i class="ti ti-car"></i>' + lg + '</li>' : '') + '<li class="st on" data-fk="' + esc(a.k) + '"><span class="no">' + (i + 1) + '</span><div><b>' + esc(a.name) + '</b></div>' +
+              '<span class="fr-mv"><button type="button" data-fup="' + i + '" aria-label="앞으로"' + (i ? '' : ' disabled') + '><i class="ti ti-chevron-up"></i></button><button type="button" data-fdn="' + i + '" aria-label="뒤로"' + (i < pick.length - 1 ? '' : ' disabled') + '><i class="ti ti-chevron-down"></i></button><button type="button" data-ftg="' + esc(a.k) + '" aria-label="동선에서 빼기"><i class="ti ti-x"></i></button></span></li>'; }).join('') + '</ol>'
+            : '<p class="fr-none">아래에서 갈 곳을 체크해 보세요.</p>') + '</div>' +
+          '<h4 class="fr-h">가 볼 만한 곳</h4><ul class="rm-st fr-all">' + all.map(function (a) { const on = st.pick.indexOf(a.k) > -1;
+            return '<li class="st' + (on ? ' on' : '') + '" data-fk="' + esc(a.k) + '"><button type="button" class="fr-ck" data-ftg="' + esc(a.k) + '" aria-pressed="' + on + '" aria-label="' + esc(a.name) + ' 동선에 넣기"><i class="ti ti-check"></i></button><div><b>' + esc(a.name) + '</b>' + (a.desc ? '<small>' + esc(a.desc) + '</small>' : '') + '</div>' +
+              (a.mine ? '<button type="button" class="fr-del" data-fdel="' + esc(a.k) + '">지우기</button>' : '') + (a.link ? '<a href="' + esc(a.link) + '" target="_blank" rel="noopener">길찾기</a>' : '') + '</li>'; }).join('') + '</ul>' +
+          '<form class="fr-add" id="frAdd"><input id="frQ" placeholder="내 장소 넣기 · 예: 오호리 공원, 이치란 본점" autocomplete="off" aria-label="장소 이름으로 찾기"><button type="submit">찾기</button></form>' +
+          (freeMsg ? '<p class="lmut">' + esc(freeMsg) + '</p>' : '') +
+          (freeHits.length ? '<ul class="fr-hits">' + freeHits.map(function (h, i) { return '<li><div><b>' + esc(h.name) + '</b><small>' + esc(h.addr) + '</small></div><button type="button" data-fadd="' + i + '">넣기</button></li>'; }).join('') + '</ul>' : '');
+      };
+      const put = function (legs) { $('rmList').innerHTML = html(legs); };
+      put(null); $('rmLeg').textContent = pick.length > 1 ? '내 동선 그리는 중…' : '';
+      if (pick.length < 2) return;
+      const key = 'gtRoute_' + pick.map(function (a) { return a.lat.toFixed(4) + ',' + a.lng.toFixed(4); }).join(';');
+      const paint = function (g, l) { if (day !== mapDay || !$('rmList')) return;
+        if (g) { L.polyline(g, { color: '#fff', weight: 9, opacity: .9 }).addTo(rlayer); L.polyline(g, { color: ac, weight: 5, opacity: .95 }).addTo(rlayer); }
+        else L.polyline(pick.map(function (a) { return [a.lat, a.lng]; }), { color: ac, weight: 3, dashArray: '6 8' }).addTo(rlayer);
+        pick.forEach(function (a) { const m = mk[a.k]; m.remove(); m.addTo(rlayer); });
+        if (l) { put(l.map(function (x) { return '차로 약 ' + Math.max(1, Math.round(x.duration / 60)) + '분 · ' + (x.distance / 1000).toFixed(1) + 'km'; }));
+          const tot = l.reduce(function (a, x) { return [a[0] + x.duration, a[1] + x.distance]; }, [0, 0]); $('rmLeg').textContent = '내 동선 · 차로 약 ' + Math.round(tot[0] / 60) + '분 · ' + (tot[1] / 1000).toFixed(0) + 'km (전철 · 걸어서는 더 걸려요)'; }
+        else $('rmLeg').textContent = '내 동선 (길을 못 받아 곧은 선으로 그렸어요)'; };
+      let c = null; try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) {}
+      if (c && Date.now() - c.t < 864e5) return paint(c.g, c.l);
+      fetch('https://router.project-osrm.org/route/v1/driving/' + pick.map(function (a) { return a.lng + ',' + a.lat; }).join(';') + '?overview=full&geometries=geojson')
+        .then(function (r) { return r.json(); }).then(function (j) { const rt = j.routes && j.routes[0]; if (!rt) throw 0; const g = rt.geometry.coordinates.map(function (x) { return [x[1], x[0]]; }), l = rt.legs.map(function (x) { return { duration: x.duration, distance: x.distance }; });
+          try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), g: g, l: l })); } catch (e) {} paint(g, l); }).catch(function () { paint(null, null); });
+    }
+    // 자유 일정 칸의 단추들 (목록은 그릴 때마다 새로 만들어서 상자에 한 번만 걸어요)
+    box.addEventListener('click', function (e) {
+      const t = e.target; if (!t.closest || !t.closest('#rmList') || t.closest('a')) return;
+      const st = freeLoad(), redraw = function () { freeSave(st); draw(); };
+      const tg = t.closest('[data-ftg]'); if (tg) { const k = tg.dataset.ftg, i = st.pick.indexOf(k); if (i > -1) st.pick.splice(i, 1); else st.pick.push(k); return redraw(); }
+      const up = t.closest('[data-fup]'), dn = t.closest('[data-fdn]');
+      if (up || dn) { const i = +(up || dn).dataset[up ? 'fup' : 'fdn'], j = up ? i - 1 : i + 1; const x = st.pick[i]; st.pick[i] = st.pick[j]; st.pick[j] = x; return redraw(); }
+      if (t.closest('[data-fclr]')) { st.pick = []; return redraw(); }
+      const dl = t.closest('[data-fdel]'); if (dl) { const k = dl.dataset.fdel; st.mine = st.mine.filter(function (m) { return m.k !== k; }); st.pick = st.pick.filter(function (x) { return x !== k; }); return redraw(); }
+      const ad = t.closest('[data-fadd]'); if (ad) { const h = freeHits[+ad.dataset.fadd]; if (h) { const k = 'm:' + Date.now().toString(36); st.mine.push({ k: k, name: h.name.slice(0, 40), lat: h.lat, lng: h.lng }); st.pick.push(k); freeHits = []; freeMsg = h.name + ' 을(를) 넣고 내 동선에 더했어요.'; } return redraw(); }
+      const li = t.closest('[data-fk]'); if (li && !t.closest('button')) { const m = freeMk[li.dataset.fk]; if (m) { rmap.setView(m.getLatLng(), 14); m.openPopup(); } }   // 줄을 누르면 지도에서 그곳으로
+    });
+    box.addEventListener('submit', function (e) {
+      if (e.target.id !== 'frAdd') return; e.preventDefault(); const q = $('frQ').value.trim(); if (!q) return;
+      freeMsg = '찾는 중…'; freeHits = []; draw();
+      fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&countrycodes=jp&accept-language=ko&viewbox=129.9,34.1,131.2,33.0&q=' + encodeURIComponent(q))
+        .then(function (r) { return r.json(); }).then(function (j) { freeHits = (j || []).map(function (x) { const parts = String(x.display_name || '').split(','); return { name: (x.name || parts[0] || q).trim(), addr: parts.slice(1, 4).join(',').trim(), lat: +x.lat, lng: +x.lon }; }).filter(function (h) { return isFinite(h.lat) && isFinite(h.lng); });
+          freeMsg = freeHits.length ? '' : '찾지 못했어요. 다른 이름(일본어 · 영어)으로 찾아보세요.'; draw(); })
+        .catch(function () { freeMsg = '지금은 찾을 수 없어요. 잠시 뒤 다시 해 주세요.'; draw(); });
+    });
+    box.querySelector('.rm-tabs').addEventListener('click', function (e) { const b = e.target.closest('[data-md]'); if (b) { mapDay = +b.dataset.md; freeHits = []; freeMsg = ''; draw(); } });
     setTimeout(function () { rmap.invalidateSize(); draw(); }, 60);
   }
   // ── 현지 쪽 (2026-12-10 문쌤: 웹에서 꽉 찬 화면) 날씨 · 환율 · 일본어
@@ -433,7 +503,7 @@
       ['home', '한눈에 보기', '', '탑승권(가는 편 · 오는 편), 4일 여정, 명단 · 지도 · 날씨 · 환율 숫자를 한 화면에 모았어요. 연수 날에는 맨 위에 <b>지금 · 다음 일정</b>이 떠요.'],
       ['calendar-event', '일정(가안)', 'schedule', '날짜별 카드에 시간 순서로 적혀 있어요. 위 <b>날짜 칩</b>을 누르면 그날로 가고, 내리면 칩이 따라와요. 아직 가안이라 바뀔 수 있어요.'],
       ['users', '명단', 'people', '함께 가는 선생님이에요. <b>전체 · 성별 · 구분</b>으로 나눠 봐요. 이름은 "이*호"처럼 가려서 보여요.'],
-      ['map-pin', '지도', 'map', '들르는 곳을 날짜별로 지도에 찍었어요. 목록에서 장소를 누르면 지도에서 바로 보여요.'],
+      ['map-pin', '지도', 'map', '들르는 곳을 날짜별로 지도에 찍었어요. 목록에서 장소를 누르면 지도에서 바로 보여요. <b>3일째 자유 일정</b>은 갈 곳을 체크하거나 내 장소를 넣으면 <b>내 동선</b>이 그려져요.'],
       ['bed', '방 배정', 'rooms', '호텔마다 같이 쓸 짝을 따로 정해요. 신청이 열리면 공지로 알려 드려요.'],
       ['luggage', '준비물', 'pack', '챙긴 것을 체크하면 첫 화면 탑승권에 %로 보여요. 체크는 <b>이 기기에만</b> 남아요.'],
       ['photo', '사진첩', 'photos', '<b>보기는 누구나</b>, 올리기는 [사진 올리기] → 구글 로그인(처음 한 번) → 사진 고르기 → 장소 · 제목. 사진을 누르면 크게 보고 <b>양옆 ‹ ›</b>로 넘겨요. 얼굴 나온 사진은 동의를 받고 올려 주세요.'],
