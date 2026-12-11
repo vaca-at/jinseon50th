@@ -424,10 +424,12 @@
       if (dl) { const tIdx = trip.map(function (x) { return dl.time.indexOf(x.d); }); if (tIdx.every(function (k) { return k >= 0; })) days = tIdx.map(function (k, i) { return dayCard(k, (i + 1) + '일째 ' + md(trip[i].d)); }).join(''); else days = dl.time.slice(0, 7).map(function (_, k) { return dayCard(k); }).join(''); }
       const inTrip = days && trip.length && dl && dl.time.indexOf(trip[0].d) >= 0;
       const tips = [['ti-jacket', '겉옷', '얇은 패딩이나 코트. 낮 12° · 아침저녁 4° 안팎'], ['ti-umbrella', '우산', '2월에도 비가 자주 와요. 접는 우산 하나'], ['ti-shoe', '신발', '하우스텐보스 · 다자이후는 많이 걸어요'], ['ti-plug', '돼지코', '일본은 110V · 11자 콘센트'], ['ti-pill', '상비약', '감기약 · 소화제 · 밴드']];
-      box.innerHTML = '<section class="g2-card lw-now"><div class="big"><i class="ti ti-' + wi[1] + '"></i><b>' + (t == null ? '--' : t) + '°</b><div><strong>' + wi[0] + '</strong><span>체감 ' + (f == null ? '--' : f) + '° · 후쿠오카 지금</span></div></div>' +
-        '<div class="wtip"><i class="ti ti-shirt"></i><div><small>오늘 옷차림</small><b>' + (f == null ? '불러오는 중' : clothesTip(f)) + '</b></div></div>' +
+      climBox = box; const now = new Date(), todayT = (now.getMonth() + 1) + '/' + now.getDate() + '(' + DOW[now.getDay()] + ')';
+      box.innerHTML = '<p class="lw-today"><i class="ti ti-map-pin"></i>오늘 <b>' + todayT + '</b> 후쿠오카 지금 날씨예요 · 연수 날 날씨는 아래 \'연수 날 날씨 예상\'</p><section class="g2-card lw-now"><div class="big"><i class="ti ti-' + wi[1] + '"></i><b>' + (t == null ? '--' : t) + '°</b><div><strong>' + wi[0] + '</strong><span>체감 ' + (f == null ? '--' : f) + '° · 오늘 ' + todayT + ' 후쿠오카 지금</span></div></div>' +
+        '<div class="wtip"><i class="ti ti-shirt"></i><div><small>오늘 후쿠오카 옷차림</small><b>' + (f == null ? '불러오는 중' : clothesTip(f)) + '</b></div></div>' +
         '<div class="avg"><small>2월 후쿠오카 평균</small><div class="bar"><i style="left:' + (4 / 20 * 100) + '%;right:' + (100 - 12 / 20 * 100) + '%"></i>' + (t != null ? '<u style="left:' + Math.max(0, Math.min(100, t / 20 * 100)) + '%"></u>' : '') + '</div><div class="ax"><span>0°</span><span>최저 4°</span><span>최고 12°</span><span>20°</span></div></div></section>' +
-        '<h3 class="lh">' + (inTrip ? '연수 기간 예보' : '앞으로 7일') + (inTrip ? '' : '<small>연수 날 예보는 출발 2주 전부터 보여요</small>') + '</h3><div class="wds">' + (days || '<p class="lmut">예보를 불러오는 중이에요…</p>') + '</div>' +
+        '<h3 class="lh">연수 날 날씨 예상<small>' + (trip.length ? md(trip[0].d) + ' ~ ' + md(trip[trip.length - 1].d) : '') + ' · 날마다 그날 가는 곳</small></h3>' + climHTML() +
+        '<h3 class="lh">' + (inTrip ? '연수 기간 예보' : '오늘부터 7일 예보') + (inTrip ? '' : '<small>지금 후쿠오카 날씨 · 연수 날 아님</small>') + '</h3><div class="wds">' + (days || '<p class="lmut">예보를 불러오는 중이에요…</p>') + '</div>' +
         '<h3 class="lh">챙길 것</h3><div class="packs">' + tips.map(function (x) { return '<div class="g2-card pk"><i class="ti ' + x[0] + '"></i><b>' + x[1] + '</b><small>' + x[2] + '</small></div>'; }).join('') + '</div><p class="lmut">날씨: Open-Meteo · 30분마다 새로 받아요</p>';
       return;
     }
@@ -457,6 +459,44 @@
     draw();
   }
   function ds2() { return days(); }
+  // ── 연수 날 날씨 예상 (2026-12-11 문쌤): 날마다 그날 가는 곳의 지난 10여 년 같은 날 실제 날씨(Open-Meteo 과거 관측) 평균,
+  // 출발 16일 전부터는 그 장소의 실제 예보로 바꿔요. 이 기기에 7일 담아 둬요 (예보는 3시간)
+  const CLIM_LOC = [['사세보 · 하우스텐보스', 33.08, 129.79], ['야나가와 · 후쿠오카', 33.16, 130.40], ['후쿠오카 시내', 33.59, 130.40], ['다자이후', 33.52, 130.53]];
+  let climBusy = false, climBox = null;
+  function climGet() { try { const c = JSON.parse(localStorage.getItem('gtClim3') || 'null'); if (c && Date.now() - c.t < (c.fc ? 3 * 3600e3 : 7 * 864e5)) return c; } catch (e) {} return null; }
+  function climLoad() {
+    if (climBusy || climGet()) return; climBusy = true;
+    const trip = ds2(); if (!trip.length) { climBusy = false; return; }
+    const d0 = parseISODate(trip[0].d), left = Math.round((d0 - new Date()) / 864e5), fc = left <= 15;
+    const y1 = new Date().getFullYear() - (new Date().getMonth() < 2 ? 1 : 0);   // 올해 2월이 지났으면 올해까지
+    Promise.all(trip.map(function (x, i) { const L = CLIM_LOC[Math.min(i, CLIM_LOC.length - 1)];
+      const u = fc ? 'https://api.open-meteo.com/v1/forecast?latitude=' + L[1] + '&longitude=' + L[2] + '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weather_code&timezone=Asia%2FTokyo&start_date=' + x.d + '&end_date=' + x.d
+        : 'https://archive-api.open-meteo.com/v1/archive?latitude=' + L[1] + '&longitude=' + L[2] + '&start_date=' + (y1 - 10) + '-02-01&end_date=' + y1 + '-03-10&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum&timezone=Asia%2FTokyo';
+      return fetch(u).then(function (r) { return r.json(); }).then(function (j) { const D = j.daily; if (!D) throw 0;
+        if (fc) return { loc: L[0], fc: true, hi: Math.round(D.temperature_2m_max[0]), lo: Math.round(D.temperature_2m_min[0]), rain: D.precipitation_probability_max[0], code: D.weather_code[0] };
+        const mdKey = x.d.slice(5), rows = D.time.map(function (t, k) { return t.slice(5) === mdKey ? k : -1; }).filter(function (k) { return k >= 0 && D.temperature_2m_max[k] != null; });
+        const avg = function (a) { return a.reduce(function (s, v) { return s + v; }, 0) / a.length; }, hi = rows.map(function (k) { return D.temperature_2m_max[k]; }), lo = rows.map(function (k) { return D.temperature_2m_min[k]; });
+        return { loc: L[0], n: rows.length, y0: +D.time[rows[0]].slice(0, 4), y1: +D.time[rows[rows.length - 1]].slice(0, 4), hi: Math.round(avg(hi)), lo: Math.round(avg(lo)), hiMin: Math.round(Math.min.apply(null, hi)), hiMax: Math.round(Math.max.apply(null, hi)), loMin: Math.round(Math.min.apply(null, lo)),
+          wet: rows.filter(function (k) { return D.precipitation_sum[k] >= 1; }).length, snow: rows.filter(function (k) { return D.snowfall_sum[k] > 0; }).length }; }); }))
+      .then(function (days) { try { localStorage.setItem('gtClim3', JSON.stringify({ t: Date.now(), fc: fc, days: days })); } catch (e) {} climBusy = false; if (climBox && climBox.isConnected && ROUTE === 'weather') localPage('weather', climBox); })
+      .catch(function () { climBusy = false; });
+  }
+  function climHTML() {
+    const c = climGet(), trip = ds2(); climLoad();
+    if (!c || !trip.length) return '<p class="lmut">연수 날 날씨를 모으는 중이에요…</p>';
+    const all = c.days, hi = Math.round(all.reduce(function (s, x) { return s + x.hi; }, 0) / all.length), lo = Math.round(all.reduce(function (s, x) { return s + x.lo; }, 0) / all.length);
+    const wetP = c.fc ? Math.max.apply(null, all.map(function (x) { return x.rain || 0; })) : Math.round(all.reduce(function (s, x) { return s + x.wet / x.n; }, 0) / all.length * 100);
+    const sum = '<section class="g2-card cl-sum"><i class="ti ti-' + (wetP >= 50 ? 'cloud-rain' : 'cloud-sun') + '"></i><div><small>' + (c.fc ? '연수 날 예보' : '연수 날 날씨 예상 · 지난 ' + all[0].n + '년 같은 날 기준') + '</small><b>낮 ' + hi + '° · 아침저녁 ' + lo + '° 안팎' + (c.fc ? ' · 비 올 확률 최고 ' + wetP + '%' : ' · 하루에 비 올 확률 ' + wetP + '% 정도') + '</b>' +
+      '<span>' + clothesTip(Math.round((hi + lo) / 2)) + (wetP >= 25 ? ' 접는 우산도 꼭 챙겨요.' : '') + '</span></div></section>';
+    const cards = all.map(function (x, i) { const t = trip[i]; if (!t) return '';
+      const p = c.fc ? x.rain : Math.round(x.wet / x.n * 100), ic = c.fc ? wxInfo(x.code)[1] : (p >= 50 ? 'cloud-rain' : p >= 25 ? 'cloud' : 'sun');
+      return '<div class="g2-card cl-d"><header><b>' + (i + 1) + '일째 ' + md(t.d) + ' ' + dw(t.d) + '</b><small>' + esc(x.loc) + '</small></header><i class="ti ti-' + ic + '"></i>' +
+        '<p class="t"><b>' + x.hi + '°</b> / ' + x.lo + '°</p>' +
+        (c.fc ? '<p>' + esc(wxInfo(x.code)[0]) + ' · 비 ' + (x.rain == null ? '-' : x.rain + '%') + '</p>'
+          : '<p>비 온 해 <b>' + x.wet + ' / ' + x.n + '</b>' + (x.snow ? ' · 눈 ' + x.snow + '번' : '') + '</p><small>낮 최고 ' + x.hiMin + '~' + x.hiMax + '° · 가장 추운 아침 ' + x.loMin + '°</small>') + '</div>'; }).join('');
+    return sum + '<div class="cl-ds">' + cards + '</div><p class="lmut">' + (c.fc ? '그날 가는 곳의 실제 예보예요 (Open-Meteo, 3시간마다 새로).' : '날마다 그날 가는 곳의 ' + all[0].y0 + '~' + all[0].y1 + '년 같은 날 실제 날씨를 평균 낸 값이에요 (Open-Meteo 과거 관측). 출발 16일 전부터는 실제 예보로 바뀌어요.') + '</p>';
+  }
+
   // 위 새로고침 단추 = 강력 새로고침: 저장된 화면 · 날씨 · 환율 담아 둔 것을 비우고 서버에서 새로 받아요 (질문 기록 · 고른 디자인은 그대로)
   $('hardRefresh').addEventListener('click', function () {
     this.classList.add('spin');
