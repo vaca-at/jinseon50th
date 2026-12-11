@@ -201,6 +201,8 @@
   .pg-days button{ flex:1; min-width:96px; border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:10px; padding:7px 10px; font:inherit; font-size:13px; cursor:pointer; text-align:left; transition:border-color .2s; }
   .pg-days button b{ display:block; color:var(--accent); font-size:12px; }
   .pg-days button:hover{ border-color:var(--accent); }
+  .pg-days button.on{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:700; box-shadow:0 4px 12px -6px var(--accent); }
+  .pg-days button.on b{ color:var(--on-accent); opacity:.85; }
   .pg-day{ margin-bottom:14px; overflow:hidden; }
   .pg-day header{ display:grid; grid-template-columns:auto minmax(0,1fr); gap:16px; align-items:center; padding:14px 18px; border-bottom:1px solid var(--line); background:linear-gradient(90deg,var(--accent-soft),transparent 70%); }
   .pg-day .dn{ text-align:center; min-width:64px; line-height:1.1; }

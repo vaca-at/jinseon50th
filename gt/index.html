@@ -66,14 +66,14 @@
     --bar:#F08A3C; --ok:#5DCAA5; --danger:#F09595; --danger-bg:#3A2422;
     --radius:14px;
   }
-  /* 겨울 바다: 모모치 해변과 후쿠오카 타워, 노을빛 로즈골드 */
+  /* 겨울 바다: 모모치 해변과 후쿠오카 타워 — 2026-12-11 문쌤: 머리가 아래 파란 화면과 안 어울려 노을 로즈골드 → 겨울 바다 파랑 (금박 대신 물빛 반짝임) */
   body[data-theme="sea"]{
     --bg:#EEF4F8; --surface:#FFFFFF; --tile:#FFFFFF; --ink:#10263A; --muted:#56708A; --line:#D7E4EE;
     --accent:#1F6FA8; --on-accent:#FFFFFF; --accent-soft:#DDEBF5;
-    --gold:#A0542F;
-    --foil:linear-gradient(110deg,#9C5A3C 0%,#C98463 22%,#F7D3BF 38%,#B76E4C 55%,#EFC2AA 70%,#9C5A3C 88%,#C98463 100%);
-    --foil-shadow:drop-shadow(0 2px 1px rgba(120,60,30,.2));
-    --hero-bg:radial-gradient(60% 80% at 88% 18%,rgba(228,119,90,.2),transparent 70%),radial-gradient(60% 70% at 8% 60%,rgba(31,111,168,.14),transparent 70%),linear-gradient(180deg,#FFFFFF,#EEF4F8);
+    --gold:#2F77AE;
+    --foil:linear-gradient(110deg,#123B5E 0%,#1F6FA8 22%,#8CC4EA 38%,#17588A 55%,#6FB0DE 70%,#123B5E 88%,#1F6FA8 100%);
+    --foil-shadow:drop-shadow(0 2px 1px rgba(18,59,94,.16));
+    --hero-bg:radial-gradient(55% 75% at 90% 15%,rgba(159,208,240,.38),transparent 70%),radial-gradient(60% 70% at 6% 60%,rgba(31,111,168,.12),transparent 70%),linear-gradient(180deg,#FFFFFF,#EEF4F8);
     --bg-img:none;
     --bar:#1F6FA8; --ok:#1E8E5A; --danger:#B42318; --danger-bg:#FDECEA;
     --radius:18px;
@@ -197,6 +197,8 @@
   .tower{ position:absolute; right:14%; bottom:26px; z-index:0; width:40px; height:150px; color:var(--accent); opacity:.16; pointer-events:none; }
   .sun{ position:absolute; right:5%; top:22px; width:84px; height:84px; border-radius:50%; z-index:0; pointer-events:none;
     background:radial-gradient(circle,#FBE0CF 0%,#F4A98A 55%,rgba(244,169,138,0) 72%); opacity:.75; animation:sunset 90s ease-in-out infinite alternate; }
+  body[data-theme="sea"] .sun{ background:radial-gradient(circle,#FFFFFF 0%,#E3F1FB 45%,rgba(159,208,240,0) 72%); opacity:.9; }
+  body[data-theme="sea"] .cw-dday{ color:#FFFFFF; }
   @keyframes sunset{
     from{ transform:translate(0,0); opacity:.75; filter:saturate(1); }
     to{ transform:translate(-70px,110px); opacity:.55; filter:saturate(1.5) hue-rotate(-12deg); }
@@ -631,7 +633,7 @@
     font-size:13px; padding:10px 16px; border-radius:10px; box-shadow:0 4px 14px rgba(0,0,0,0.25); display:none; max-width:calc(100% - 32px); text-align:center; }
   .toast.error{ background:var(--danger); color:#fff; }
 </style>
-<link rel="stylesheet" href="/gt/g2.css?v=5">
+<link rel="stylesheet" href="/gt/g2.css?v=6">
 <script>try{ if(window.top !== window) document.documentElement.classList.add('in-hub'); }catch(e){ document.documentElement.classList.add('in-hub'); }</script>
 </head>
 <body data-theme="ume" data-font="classic">
@@ -3239,7 +3241,7 @@
     dashBodyInner.appendChild(addCard);
   }
 </script>
-<script src="/gt/g2.js?v=6"></script>
+<script src="/gt/g2.js?v=7"></script>
 
 <!-- 방문 수 세기 + 왼쪽 아래 작은 표시 (오늘 · 누적) -->
 <script type="module" src="https://moontr.site/visit.js?app=jinseon-gt&hide=1"></script>

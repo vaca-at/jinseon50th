@@ -236,7 +236,14 @@
       box.innerHTML = '<nav class="pg-days">' + S.map(function (x, i) { return '<button type="button" data-jump="d' + i + '"><b>' + (i + 1) + '일째</b>' + md(x.d) + ' ' + dw(x.d) + '</button>'; }).join('') + '</nav>' +
         ds.map(function (d, i) { const x = S[i]; return '<section class="g2-card pg-day" id="d' + i + '" style="animation-delay:' + (i * .06) + 's"><header><div class="dn"><small>' + (i + 1) + '일째</small><b>' + md(d.d) + '</b><span>' + dw(d.d) + '요일</span></div><div class="dt"><h3>' + esc(x.h) + '</h3>' + (x.bed[0] ? '<p><i class="ti ti-' + (x.bed[1] === '도착' ? 'plane-arrival' : 'bed') + '"></i>' + esc(x.bed[1]) + ' · ' + esc(x.bed[0]) + '</p>' : '') + '</div></header><ol class="tl">' +
           d.list.map(function (it) { const tm = F(it, '시간'), pl = F(it, '장소'); return '<li class="' + (tm ? 'tm' : '') + '"><span class="t">' + esc(tm) + '</span><i></i><div><b>' + esc(F(it, '내용')) + '</b>' + (pl ? '<small><i class="ti ti-map-pin"></i>' + esc(pl) + '</small>' : '') + '</div></li>'; }).join('') + '</ol></section>'; }).join('');
-      box.querySelector('.pg-days').addEventListener('click', function (e) { const b = e.target.closest('[data-jump]'); if (b) { const el = $(b.dataset.jump); scrollTo({ top: el.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth' }); } });
+      // 날짜 칩: 누른 칩에 표시, 손으로 내리면 지금 보이는 날을 따라가요 (2026-12-11 문쌤)
+      const nav = box.querySelector('.pg-days'), chips = nav.querySelectorAll('[data-jump]'); let held = false;
+      const mark = function (i) { chips.forEach(function (c, k) { c.classList.toggle('on', k === i); c.setAttribute('aria-current', k === i ? 'true' : 'false'); }); };
+      nav.addEventListener('click', function (e) { const b = e.target.closest('[data-jump]'); if (b) { held = true; mark([].indexOf.call(chips, b)); const el = $(b.dataset.jump); scrollTo({ top: el.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth' }); } });
+      const spy = function () { if (held || !nav.isConnected) return; const y = nav.getBoundingClientRect().bottom + 24; let k = 0; chips.forEach(function (c, i) { const el = $(c.dataset.jump); if (el && el.getBoundingClientRect().top <= y) k = i; }); mark(k); };
+      const free = function () { held = false; };
+      if (!window.__pgSpy) { window.__pgSpy = 1; addEventListener('wheel', function () { window.__pgFree && window.__pgFree(); }, { passive: true }); addEventListener('touchmove', function () { window.__pgFree && window.__pgFree(); }, { passive: true }); addEventListener('keydown', function () { window.__pgFree && window.__pgFree(); }); addEventListener('scroll', function () { window.__pgSpyFn && window.__pgSpyFn(); }, { passive: true }); }
+      window.__pgFree = free; window.__pgSpyFn = spy; mark(0); spy();
     } else if (t === 'people') { peoplePage(list, box);
     } else if (t === 'map') { routeMap(list, box);
     } else { box.innerHTML = '<div class="g2-card pg-tbl"></div>'; box.firstChild.appendChild(buildTable(c.columns || [], list)); }
@@ -270,7 +277,7 @@
     const hasSex = P.some(function (x) { return x.sex; });
     const body = pplTab === 'all' ? '<section class="g2-card pg-grp"><h3>전체 명단<span>' + P.length + '명</span></h3><div class="pg-ppl all">' + P.map(card).join('') + '</div></section>'
       : pplTab === 'sex' ? (hasSex ? by(function (x) { return x.sex || '미정'; }).map(function (e, k) { return grp(e[0] === '남' ? '남자 선생님' : e[0] === '여' ? '여자 선생님' : '성별 미정', e[1], k); }).join('') : '<section class="g2-card pg-empty"><b>성별로 나눠 보기는 준비 중이에요.</b><br><small>관리자 화면 › 명단에 \'성별\' 칸(남 · 여)을 채우면 여기에서 나뉘어 보여요.</small></section>')
-      : by(function (x) { return x.g || '함께'; }).map(function (e, k) { return grp(e[0], e[1], k); }).join('');
+      : by(function (x) { return x.g || '함께'; }).map(function (e, k) { return grp(({ 교장: '교장선생님', 교감: '교감선생님', 부장: '부장선생님' })[e[0]] || e[0], e[1], k); }).join('');   // 구분 제목은 호칭으로 (2026-12-11 문쌤)
     box.innerHTML = '<div class="ptabs">' + [['all', '전체 명단', P.length], ['sex', '성별', hasSex ? '남 ' + P.filter(function (x) { return x.sex === '남'; }).length + ' · 여 ' + P.filter(function (x) { return x.sex === '여'; }).length : '준비 중'], ['g', '구분', by(function (x) { return x.g; }).length + '묶음']].map(function (x) { return '<button type="button" data-pt="' + x[0] + '" class="' + (pplTab === x[0] ? 'on' : '') + '"><b>' + x[1] + '</b><small>' + x[2] + '</small></button>'; }).join('') + '<span class="pg-lock"><i class="ti ti-lock"></i>이름은 가려서 보여요</span></div>' + body;
     box.querySelector('.ptabs').addEventListener('click', function (e) { const b = e.target.closest('[data-pt]'); if (b) { pplTab = b.dataset.pt; peoplePage(list, box); } });
   }
