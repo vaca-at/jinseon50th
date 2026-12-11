@@ -3241,7 +3241,7 @@
     dashBodyInner.appendChild(addCard);
   }
 </script>
-<script src="/gt/g2.js?v=10"></script>
+<script src="/gt/g2.js?v=11"></script>
 
 <!-- 방문 수 세기 + 왼쪽 아래 작은 표시 (오늘 · 누적) -->
 <script type="module" src="https://moontr.site/visit.js?app=jinseon-gt&hide=1"></script>
@@ -3249,7 +3249,7 @@
 <script id="app-refresh">
 (function () {
   var app = window.navigator.standalone === true || /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (window.matchMedia && matchMedia('(pointer: coarse)').matches) || (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || /[?&]app=1\b/.test(location.search);
-  if (!app) return;
+  if (!app || document.getElementById('hardRefresh')) return;   // 맨 위 줄에 새로고침 단추가 있으면 떠 있는 단추는 안 만들어요 (2026-12-11, 둘이 겹쳐 보이던 것)
   var b = document.createElement('button');
   b.type = 'button'; b.title = '새로고침'; b.setAttribute('aria-label', '새로고침');
   b.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg>';

@@ -515,7 +515,7 @@
     } else { phView = L; body = '<div class="ph-grid">' + (L.length ? L.map(phTile).join('') : phEmpty(14)) + '</div>'; }
     box.innerHTML = '<div class="ph-bar"><div class="ph-chips">' + chips + '</div><span class="ph-n">' + phList.length + '장</span>' + up + '</div>' +
       (phBusy ? '<p class="note">' + esc(phBusy) + '</p>' : '') +
-      (!phList.length && phRead ? '<p class="ph-none"><b>아직 올린 사진이 없어요.</b> 연수 날 찍은 사진을 [사진 올리기]로 모아 주세요. 사진을 누르면 크게 보고 양옆으로 넘길 수 있어요.</p>' : '') + body +
+      (!phList.length && phRead ? '<p class="ph-none"><b>아직 올린 사진이 없어요.</b> 연수 중 찍은 사진을 [사진 올리기]로 모아 주세요. 사진을 누르면 크게 보고 양옆으로 넘길 수 있어요.</p>' : '') + body +
       '<p class="lmut">사진은 누구나 볼 수 있어요. 다른 선생님 얼굴이 나온 사진은 미리 동의를 받고 올려 주세요. 올리기는 구글 로그인이 필요해요.</p>';
   }
   function phShrink(f) { return new Promise(function (ok, no) { const img = new Image(), u = URL.createObjectURL(f); img.onload = function () { const k = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(function (b) { b ? ok({ b: b, w: c.width, h: c.height }) : no(new Error('blob')); }, 'image/jpeg', .85); }; img.onerror = no; img.src = u; }); }
