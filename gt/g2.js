@@ -125,7 +125,7 @@
       const fno = function (x) { return '<span class="g2-chip m"><i class="ti ti-plane"></i>' + esc(air) + ' ' + (x.no ? esc(x.no) : '편명 추후 안내') + '</span>'; };
       L.o1 = fake(L.o1, ob.dep, ob.from); L.o2 = fake(L.o2, ob.arr, ob.to); L.r1 = fake(L.r1, bk.dep, bk.from); L.r2 = fake(L.r2, bk.arr, bk.to);
       legHTML($('g2Leg1'), '가는 편 · ' + md(L.d1) + ' (' + dw(L.d1) + ')', L.o1, L.o2, (L.meet ? '<span class="g2-chip m"><i class="ti ti-clock"></i>' + esc(F(L.meet, '시간')) + ' 집결</span>' : '') + '<span class="g2-chip">' + esc(F(L.meet || L.o1, '장소')) + '</span>' + fno(ob), 0);
-      legHTML($('g2Leg2'), '오는 편 · ' + md(L.d2) + ' (' + dw(L.d2) + ')', L.r1, L.r2, (L.go ? '<span class="g2-chip m"><i class="ti ti-clock"></i>' + esc(F(L.go, '시간')) + ' 공항 이동</span>' : '') + fno(bk) + '<span class="g2-chip">' + esc(F(L.r1, '장소')) + '</span>', 0);   // 두 비행기가 똑같이 (2026-12-10 문쌤)
+      legHTML($('g2Leg2'), '오는 편 · ' + md(L.d2) + ' (' + dw(L.d2) + ')', L.r1, L.r2, (L.go ? '<span class="g2-chip m"><i class="ti ti-clock"></i>' + esc(F(L.go, '시간')) + ' 공항 이동</span>' : '') + '<span class="g2-chip">' + esc(F(L.r1, '장소')) + '</span>' + fno(bk), 0);   // 두 비행기가 똑같이: 시간 · 공항 · 편명 순서 (2026-12-10 · 12-11 문쌤)
     }
     const dv = ddayValue(), open = new Date(2026, 8, 24), dep = parseISODate(settings.ddayDate);
     const pc = dep ? Math.min(100, Math.max(3, Math.round((Date.now() - open) / (dep - open) * 100))) : 0;
@@ -558,7 +558,7 @@
   let chatNew = false;
   function chatHTML() { return '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>물어보기</h2><span class="pg-n">이 기기에만 기록</span></div>' + chatSection(); }
   function chatSection() {
-    return '<section class="g2-card chat"><header><span class="cav"><i class="ti ti-sparkles"></i></span><div><b>연수 도우미</b><small>AI(Claude)가 연수 자료로 답해요 · 대화 기록은 이 기기에만 남고 관리자도 볼 수 없어요</small></div><button type="button" class="cp" id="chatWipe">대화 지우기</button></header>' +
+    return '<section class="g2-card chat"><header><span class="cav"><i class="ti ti-sparkles"></i></span><div><b>AI 연수 도우미</b><small>AI(Claude)가 연수 자료로 답해요 · 대화 기록은 이 기기에만 남고 관리자도 볼 수 없어요</small></div><button type="button" class="cp" id="chatWipe">대화 지우기</button></header>' +
       '<div class="th" id="chatTh" aria-live="polite"></div>' +
       '<div class="cf"><div class="g2-sug" id="chatSug">' + SUG.map(function (x) { return '<button type="button">' + esc(x) + '</button>'; }).join('') + '</div>' +
       '<form class="g2-box" id="chatForm"><i class="ti ti-sparkles" aria-hidden="true"></i><input id="chatQ" placeholder="무엇이든 물어보세요" autocomplete="off" aria-label="질문"><button type="submit">보내기</button></form></div></section>';
@@ -581,7 +581,7 @@
   // 오른쪽 아래 '물어보기' 단추 → 옆 대화 창 (2026-12-10 문쌤 시안 6). 물어보기 쪽에서는 단추를 숨겨요
   function openPanel(fresh) {
     if (ROUTE === 'ask') { $('chatQ') && $('chatQ').focus(); return; }
-    if (!$('askPanel')) { document.body.insertAdjacentHTML('beforeend', '<div class="ask-panel" id="askPanel" role="dialog" aria-label="연수 도우미"><button type="button" class="ap-x" id="apX" aria-label="닫기"><i class="ti ti-x"></i></button><a class="ap-full" href="/gt/ask/" id="apFull">크게 보기</a>' + chatSection() + '</div>');
+    if (!$('askPanel')) { document.body.insertAdjacentHTML('beforeend', '<div class="ask-panel" id="askPanel" role="dialog" aria-label="AI 연수 도우미"><button type="button" class="ap-x" id="apX" aria-label="닫기"><i class="ti ti-x"></i></button><a class="ap-full" href="/gt/ask/" id="apFull">크게 보기</a>' + chatSection() + '</div>');
       $('apX').addEventListener('click', closePanel); $('apFull').addEventListener('click', function (e) { e.preventDefault(); go('ask'); }); bindChat(); }
     else if (fresh) drawChat(true);
     document.body.classList.add('ap-on');

@@ -73,7 +73,13 @@
   .g2-page .pol-page h4{ margin:14px 0 4px; font-size:15px; } .g2-page .pol-page table{ width:100%; border-collapse:collapse; margin:6px 0; }
   .g2-page .pol-page th, .g2-page .pol-page td{ border:1px solid var(--line); padding:6px 8px; text-align:left; vertical-align:top; }
   a.g2-lk{ text-decoration:none; }
-  body{ padding-bottom:56px; }
+  /* 푸터: 한 줄로 얇게 · 아래 빈 띠(방문 수 · 관리자 단추 자리)를 없앰. 관리자 모드 단추는 푸터 안에 작게 (2026-12-11 문쌤) */
+  body{ padding-bottom:0; }
+  footer{ display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:4px 14px; padding:10px 20px calc(10px + env(safe-area-inset-bottom,0px)); }
+  footer::before{ height:2px; }
+  .footer-brand{ gap:6px; } .footer-text{ font-size:14px; } footer img{ height:20px; }
+  footer .policy-foot{ margin:0; padding:0; max-width:none; }
+  footer .admin-toggle{ position:static; padding:2px 9px; font-size:11px; }
   .g2-two{ display:grid; grid-template-columns:minmax(0,4.3fr) minmax(0,7.7fr); gap:16px; align-items:stretch; }
   .g2-card{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); animation:g2up .6s cubic-bezier(.2,.7,.2,1) both; }
   .g2-pass{ overflow:hidden; display:flex; flex-direction:column; }
@@ -175,7 +181,7 @@
   .g2-priv{ margin-top:6px; }
   .g2-log{ margin-top:8px; } .g2-log summary{ padding:7px 14px; }
   .g2-leg{ padding:10px 20px 9px; } .g2-ph{ padding:12px 20px 10px; } .g2-ddw{ padding:8px 20px 12px; } .g2-dd{ font-size:34px; }
-  .g2-trip{ padding:14px 16px; } .g2-route{ min-height:78px; max-height:110px; margin:4px 4px 8px; }
+  .g2-trip{ padding:14px 16px; } .g2-route{ min-height:78px; max-height:none; margin:4px 4px 8px; }   /* 여정 칸이 탑승권 높이에 맞게 길 그림이 늘어나요 */
   .g2-stats{ grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin-top:14px; }
   .g2-orb{ height:118px; } .g2-orb .num b{ font-size:34px; }
   .g2-st{ padding:12px 14px 14px; }
