@@ -622,5 +622,15 @@
   setInterval(today, 60000);
   let rt = 0; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(function () { last = ''; render(); }, 200); });
   let rw = 0; new ResizeObserver(function () { const w = $('g2Route').clientWidth; if (w && Math.abs(w - rw) > 4) { rw = w; last = ''; render(); } }).observe($('g2Route'));
-  render(); notice(); show(); today();
+  // 왼쪽 메뉴 높이를 오른쪽 내용에 맞춰요 (2026-12-11 문쌤): 한눈에 보기 · 넓은 화면에서만, 남는 높이를 메뉴 칸 사이 여백으로 나눠요
+  function fitSide() {
+    const s = $('g2Side'), m = document.querySelector('#g2 .g2-main'); if (!s || !m) return;
+    s.classList.remove('fit'); s.style.minHeight = '';
+    if (innerWidth <= 860 || !$('g2Page').hidden) return;
+    const nat = s.offsetHeight, h = m.offsetHeight;
+    if (h > nat + 4 && h < nat * 1.7) { s.style.minHeight = h + 'px'; s.classList.add('fit'); }   // 너무 길면(긴 답 등) 여백이 벌어지지 않게 그대로
+  }
+  new ResizeObserver(function () { requestAnimationFrame(fitSide); }).observe(document.querySelector('#g2 .g2-main'));
+  addEventListener('resize', fitSide);
+  render(); notice(); show(); today(); fitSide();
 })();

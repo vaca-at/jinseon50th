@@ -473,3 +473,7 @@
   .pk-i.on .bx{ background:var(--accent); border-color:var(--accent); color:var(--on-accent); } .pk-i input:focus-visible + .bx{ outline:3px solid var(--accent-soft); }
   .pk-i b{ display:block; font-size:15px; font-weight:600; } .pk-i small{ display:block; font-size:12.5px; color:var(--muted); }
   .pk-i.on b{ color:var(--muted); text-decoration:line-through; }
+  /* 왼쪽 메뉴를 오른쪽 내용 높이에 맞출 때 (g2.js fitSide): 메뉴 칸이 고르게 늘어나요 */
+  .g2-side.fit{ display:flex; flex-direction:column; }
+  .g2-side.fit > button, .g2-side.fit > a.g2-ext{ flex:1 1 auto; max-height:54px; }
+  .g2-side.fit > h6{ flex:none; }
