@@ -544,3 +544,6 @@
   .cl-d{ padding:14px; text-align:center; } .cl-d header{ display:flex; flex-direction:column; gap:2px; } .cl-d header b{ font-size:15px; } .cl-d header small{ color:var(--muted); font-size:12px; }
   .cl-d > i{ font-size:34px; color:var(--accent); display:block; margin:8px 0 2px; } .cl-d .t{ margin:0; font-size:15px; color:var(--muted); } .cl-d .t b{ font-size:26px; color:var(--ink); } .cl-d p{ margin:4px 0 0; font-size:13.5px; } .cl-d > small{ display:block; margin-top:4px; color:var(--muted); font-size:12px; }
   @media (max-width:860px){ .cl-ds{ grid-template-columns:1fr 1fr; } }
+
+  /* 관리자 모드(로그인)에서는 AI에게 묻기(위 질문 칸 · 오른쪽 아래 단추 · 대화 창)를 숨겨요 (2026-12-15 문쌤) */
+  body.is-admin .ask-fab, body.is-admin .hero-ask, body.is-admin .ask-panel{ display:none !important; }

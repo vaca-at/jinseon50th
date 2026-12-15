@@ -778,6 +778,9 @@
   addEventListener('keydown', function (e) { if (e.key === 'Escape') closePanel(); });
   document.body.insertAdjacentHTML('beforeend', '<button type="button" class="ask-fab" id="askFab"><i class="ti ti-sparkles"></i><span>AI에게 묻기</span></button>');
   $('askFab').addEventListener('click', function () { if ($('askPanel')) closePanel(); else openPanel(false); });
+  // 아래 푸터(관리자 모드 단추)가 보이면 AI 단추를 푸터 위로 올려 가리지 않게 (2026-12-15 문쌤)
+  const fabLift = function () { const f = document.querySelector('footer'), b = $('askFab'); if (!f || !b) return; const over = innerHeight - f.getBoundingClientRect().top; b.style.bottom = over > 0 ? 'calc(' + Math.round(over + 12) + 'px + env(safe-area-inset-bottom,0px))' : ''; };
+  addEventListener('scroll', fabLift, { passive: true }); addEventListener('resize', fabLift); fabLift();
   try { if (!sessionStorage.getItem('gtFabHi')) { sessionStorage.setItem('gtFabHi', '1'); $('askFab').insertAdjacentHTML('beforeend', '<em class="fab-hi">무엇이든 물어보세요</em>'); setTimeout(function () { const h = document.querySelector('.fab-hi'); if (h) h.remove(); }, 6000); } } catch (e) {}
   const phHero = function () { $('heroQ').placeholder = innerWidth < 640 ? '연수에 대해 물어보세요' : '연수에 대해 물어보세요 · 예: 첫날 몇 시까지 어디로 가요?'; }; phHero(); addEventListener('resize', phHero);
   $('heroAsk').addEventListener('submit', function (e) { e.preventDefault(); const q = $('heroQ').value.trim(); if (!q) { openPanel(false); return; } $('heroQ').value = ''; answer(q); });
