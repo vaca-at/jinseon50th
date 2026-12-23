@@ -262,7 +262,8 @@
       $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>방 배정</h2><span class="pg-n">' + (isAdmin ? '칸에 이름을 치면 저장 · 지우면 빼기' : '2인 1실') + '</span></div>' +
         '<section class="g2-card rmn"><i class="ti ti-bed"></i><div><b>호텔마다 같이 쓸 선생님(짝)을 따로 정해요.</b><p>남 · 여 2인 1실이에요. 누구나 칸에 이름을 넣고 · 고치고 · 지울 수 있어요 (목록에서 고르거나 이름을 쳐요). 다른 선생님 자리는 함께 정한 뒤에 바꿔 주세요. 방 번호는 호텔 배정표를 받으면 알려 드려요.</p></div></section>' +
         '<div class="rm-tabs rmt">' + H.map(function (x, i) { return '<button type="button" data-rh="' + i + '" class="' + (roomH === i ? 'on' : '') + '"><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></button>'; }).join('') + '</div>' + tools +
-        '<div class="rmgs">' + sheet('남자 선생님', 'M') + sheet('여자 선생님', 'F') + '</div>' + logHTML + roleHTML +      // 1인실 칸은 보이지 않게 (2026-12-23 문쌤)
+        '<div class="rmgs">' + sheet('남자 선생님', 'M') + sheet('여자 선생님', 'F') + '</div>' + logHTML +      // '1인실 · 빠지는 분 정하기'도 숨김 (2026-12-23 문쌤, 다른 창에서 정해요)
+             // 1인실 칸은 보이지 않게 (2026-12-23 문쌤)
         '<div class="rmpop" hidden role="listbox"></div>';
       const pg = $('g2Page'), ref = db.collection('gt_settings').doc('rooms'), DEL = firebase.firestore.FieldValue.delete();
       const save = function (data, msg) { ref.set(data, { merge: true }).then(function () { toast(msg); }).catch(function (err) { toast('저장하지 못했어요 (' + (err.code || err.message) + ')', true); }); };
