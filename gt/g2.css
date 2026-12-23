@@ -581,3 +581,4 @@
 .rmpop .ro.on{ background:var(--accent-soft); } .rmpop .ro.cur b{ color:var(--accent); } .rmpop .ro.none{ color:var(--muted); cursor:default; }
 .rmgs > .rmg{ display:flex; flex-direction:column; } .rmgs > .rmg > .rm-alone{ flex:1; }
 .rmsheet tr.fill td, .rmsheet tr.fill th{ height:33px; }
+.g2-side em.new{ background:var(--accent); color:var(--on-accent); font-style:normal; font-weight:700; letter-spacing:.04em; }

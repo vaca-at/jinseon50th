@@ -112,7 +112,7 @@
     const ic = { schedule: 'calendar-event', people: 'users', map: 'map-pin', table: 'list-details' };
     $('g2Side').innerHTML = '<h6>여행</h6><button type="button" data-route=""><i class="ti ti-home"></i>한눈에 보기</button>' +
       vis.map(function (c) { return '<button type="button" data-route="' + esc(routeOf(c)) + '"><i class="ti ti-' + esc(c.icon || ic[catType(c)]) + '"></i>' + esc(c.name) + '<em>' + itemsOf(c.id).length + '</em></button>'; }).join('') +
-      '<button type="button" data-route="rooms"><i class="ti ti-bed"></i>방 배정</button>' +
+      '<button type="button" data-route="rooms"><i class="ti ti-bed"></i>방 배정<em class="new">NEW</em></button>' +
       '<button type="button" data-route="pack"><i class="ti ti-luggage"></i>준비물<em class="pk-n">' + packStat().pc + '%</em></button>' +
       '<button type="button" data-route="photos"><i class="ti ti-photo"></i>사진첩</button>' +
       '<h6>현지</h6><button type="button" data-route="weather"><i class="ti ti-sun"></i>후쿠오카 날씨</button><button type="button" data-route="exchange"><i class="ti ti-currency-yen"></i>환율 계산</button><button type="button" data-route="japanese"><i class="ti ti-language"></i>일본어 한마디</button>' +
@@ -687,7 +687,7 @@
       ['calendar-event', '일정(가안)', 'schedule', '날짜별 카드에 시간 순서로 적혀 있어요. 위 <b>날짜 칩</b>을 누르면 그날로 가고, 내리면 칩이 따라와요. 아직 가안이라 바뀔 수 있어요.'],
       ['users', '명단', 'people', '함께 가는 선생님이에요. <b>전체 · 성별 · 구분</b>으로 나눠 봐요. 이름은 "이*호"처럼 가려서 보여요.'],
       ['map-pin', '지도', 'map', '들르는 곳을 날짜별로 지도에 찍었어요. 목록에서 장소를 누르면 지도에서 바로 보여요. <b>3일째 자유 일정</b>은 갈 곳을 체크하거나 내 장소를 넣으면 <b>내 동선</b>이 그려져요.'],
-      ['bed', '방 배정', 'rooms', '호텔마다 같이 쓸 짝을 따로 정해요. 신청이 열리면 공지로 알려 드려요.'],
+      ['bed', '방 배정', 'rooms', '호텔마다 같이 쓸 짝을 따로 정해요. <b>칸을 눌러 이름을 넣으면</b> 바로 저장돼요. 지우면 빠지고, 다른 방 분 이름을 치면 옮겨요.'],
       ['luggage', '준비물', 'pack', '챙긴 것을 체크하면 첫 화면 탑승권에 %로 보여요. 체크는 <b>이 기기에만</b> 남아요.'],
       ['photo', '사진첩', 'photos', '<b>보기는 누구나</b>, 올리기는 [사진 올리기] → 구글 로그인(처음 한 번) → 사진 고르기 → 장소 · 제목. 사진을 누르면 크게 보고 <b>양옆 ‹ ›</b>로 넘겨요. 얼굴 나온 사진은 동의를 받고 올려 주세요.'],
       ['sun', '날씨 · 환율 · 일본어', 'weather', '후쿠오카 지금 날씨와 옷차림, 엔화 계산기, 여행 일본어 한마디(소리 듣기)를 모았어요.'],
