@@ -547,3 +547,17 @@
 
   /* 관리자 모드(로그인)에서는 AI에게 묻기(위 질문 칸 · 오른쪽 아래 단추 · 대화 창)를 숨겨요 (2026-12-15 문쌤) */
   body.is-admin .ask-fab, body.is-admin .hero-ask, body.is-admin .ask-panel{ display:none !important; }
+
+/* 방 배정 · 관리자가 넣고 빼기 (2026-12-23) */
+.room .seat.f{ border-style:solid; border-color:var(--accent); color:var(--ink); background:var(--accent-soft); min-width:0; }
+.room .seat.f span{ flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.room .seat.x{ border-style:dotted; opacity:.55; justify-content:center; }
+.room .seat[data-pick]{ cursor:pointer; } .room .seat.e[data-pick]:hover{ border-color:var(--accent); color:var(--accent); }
+.room .seat.pick{ padding:3px; border-style:solid; border-color:var(--accent); } .room .seat.pick select{ flex:1; min-width:0; font:inherit; font-size:13px; padding:4px; border:0; background:transparent; color:var(--ink); }
+.rm-x{ border:0; background:none; color:var(--muted); cursor:pointer; padding:0 2px; font-size:12px; line-height:1; flex:none; } .rm-x:hover{ color:#C0392B; }
+.rm-alone.ok{ border-color:var(--line); background:transparent; color:var(--accent); }
+.rmtools{ display:flex; gap:8px; flex-wrap:wrap; margin:0 0 12px; }
+.rmrole{ margin-top:12px; } .rmrole summary{ cursor:pointer; font-weight:600; font-size:15px; }
+.rmrl{ display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:6px 14px; margin-top:8px; }
+.rmrl label{ display:flex; align-items:center; gap:8px; font-size:13px; } .rmrl label span{ flex:1; min-width:0; } .rmrl small{ color:var(--muted); } .rmrl select{ font:inherit; font-size:13px; }
+.rooms .room.pair.solo{ grid-template-columns:auto 1fr; }

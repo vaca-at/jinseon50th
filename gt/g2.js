@@ -112,7 +112,7 @@
     const ic = { schedule: 'calendar-event', people: 'users', map: 'map-pin', table: 'list-details' };
     $('g2Side').innerHTML = '<h6>여행</h6><button type="button" data-route=""><i class="ti ti-home"></i>한눈에 보기</button>' +
       vis.map(function (c) { return '<button type="button" data-route="' + esc(routeOf(c)) + '"><i class="ti ti-' + esc(c.icon || ic[catType(c)]) + '"></i>' + esc(c.name) + '<em>' + itemsOf(c.id).length + '</em></button>'; }).join('') +
-      '<button type="button" data-route="rooms"><i class="ti ti-bed"></i>방 배정<em class="soon">예정</em></button>' +
+      '<button type="button" data-route="rooms"><i class="ti ti-bed"></i>방 배정</button>' +
       '<button type="button" data-route="pack"><i class="ti ti-luggage"></i>준비물<em class="pk-n">' + packStat().pc + '%</em></button>' +
       '<button type="button" data-route="photos"><i class="ti ti-photo"></i>사진첩</button>' +
       '<h6>현지</h6><button type="button" data-route="weather"><i class="ti ti-sun"></i>후쿠오카 날씨</button><button type="button" data-route="exchange"><i class="ti ti-currency-yen"></i>환율 계산</button><button type="button" data-route="japanese"><i class="ti ti-language"></i>일본어 한마디</button>' +
@@ -164,7 +164,10 @@
   addEventListener('popstate', function () { ROUTE = routeFromPath(); pageSig = ''; show(); scrollTo(0, 0); });
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   function markSide() { $('g2Side').querySelectorAll('[data-route]').forEach(function (b) { b.classList.toggle('on', b.dataset.route === ROUTE); }); requestAnimationFrame(fitSide); }
-  let pageSig = '', roomH = 0;
+  let pageSig = '', roomH = 0, roomPick = '';
+  // 방 배정 짝 (관리자가 넣어요, 누구나 읽어요)
+  let ROOMS = null;
+  db.collection('gt_settings').doc('rooms').onSnapshot(function (d) { ROOMS = d.exists ? d.data() : null; if (ROUTE === 'rooms') { pageSig = ''; show(); } }, function () {});
   function parkCards() { const box = $('infoCards'); ['wxCard', 'fxCard', 'jpCard'].forEach(function (id) { const c = $(id); if (c && c.parentNode !== box) box.appendChild(c); }); }
   function show() {
     if (!({ weather: 1, exchange: 1, japanese: 1 })[ROUTE]) parkCards();
@@ -188,27 +191,81 @@
     if (ROUTE === 'emergency') { const sg = 'em' + JSON.stringify(settings.contacts || ''); if (pageSig === sg) return; pageSig = sg; $('g2Page').innerHTML = emergencyHTML(); document.title = '비상 연락 · ' + (settings.title || ''); return; }
     if (ROUTE === 'photos') { if (pageSig !== 'photos') { pageSig = 'photos'; $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>사진첩</h2><span class="pg-n">보기는 누구나 · 올리기는 로그인</span></div><div id="phBox"></div>'; document.title = '사진첩 · ' + (settings.title || ''); photos(); } return; }
     if (ROUTE === 'rooms') {
-      // 방 배정 (2026-12-10 문쌤: 시안 A 짝 카드). 객실 수는 알리지 않고 '짝 N쌍 예상'만. 호텔마다 짝을 따로 정해요(셋이 친하면 호텔마다 다른 조합).
-      // 방 번호는 호텔 배정표를 받은 뒤 짝마다 붙여요. 남자 선생님 · 여자 선생님 칸을 나눠요. 지금은 틀만: 신청 날짜에 열어요
-      // 신청을 열 때: 다른 칸 빈 자리는 누를 수 없게 하고, 누르면 '이 자리는 다른 칸이에요. 내 이름이 있는 칸의 빈 자리를 골라 주세요.'
-      // 짝 조합에 문제가 생기면(문쌤 2026-12-10 고름): '짝 조합을 한 번 더 확인해 주세요.' · 관리자 화면 이름표는 '확인 필요'
+      // 방 배정 (2026-12-23 문쌤: 관리자가 짝을 넣고 빼고 바꿔요). 1박 호텔 · 2박 호텔마다 따로.
+      // 교장 · 교감 선생님은 1인실, 안 가는 분(행정실장님)은 빼고 남 · 여 2인 1실로 방 수를 정해요.
+      // 저장: gt_settings/rooms = { seats: { 'h0_M_3_1': 명단 항목ID }, role: { 항목ID: 'solo' | 'out' | 'pair' } }
       const S = days().map(sum), pc = categories.find(function (c) { return c.show !== false && catType(c) === 'people'; });
-      const sex = (pc ? itemsOf(pc.id) : []).map(function (it) { return String((it.fields || {})['성별'] || '').trim(); });
-      const nM = sex.filter(function (x) { return /^(남|남자|M)$/i.test(x); }).length, nF = sex.filter(function (x) { return /^(여|여자|F)$/i.test(x); }).length;
-      const rsig = 'rooms' + roomH + JSON.stringify(S.map(function (x) { return x.bed; })) + nM + ',' + nF;
+      const ppl = (pc ? itemsOf(pc.id) : []).map(function (it) {
+        const f = it.fields || {}, sx = String(f['성별'] || '').trim();
+        return { id: it.id, raw: String(f['이름'] || '').trim(), nm: (isAdmin && privateNames[it.id]) || String(f['이름'] || '').trim() || '이름 없음', grp: String(f['구분'] || '').trim(), note: String(f['비고'] || '').trim(),
+          sex: /^(남|남자|M)$/i.test(sx) ? 'M' : /^(여|여자|F)$/i.test(sx) ? 'F' : '' };
+      });
+      const R = ROOMS || {}, seats = R.seats || {}, roleSet = R.role || {};
+      // 처음 정해 둔 것: 교장 · 교감 = 1인실, 행정실장님 = 안 감. 관리자가 아래 '1인실 · 빠지는 분'에서 바꿀 수 있어요
+      const roleOf = function (p) {
+        if (roleSet[p.id]) return roleSet[p.id];
+        if (/교장|교감/.test(p.grp)) return 'solo';
+        if (/실장/.test(p.grp + ' ' + p.note) || (p.grp === '행정실' && /^김.식$/.test(p.raw))) return 'out';      // 명단에 '실장'이 없어서 행정실 김*식 = 실장님
+        return 'pair';
+      };
+      ppl.forEach(function (p) { p.role = roleOf(p); });
+      const pair = { M: ppl.filter(function (p) { return p.role === 'pair' && p.sex === 'M'; }), F: ppl.filter(function (p) { return p.role === 'pair' && p.sex === 'F'; }) };
+      const byId = {}; ppl.forEach(function (p) { byId[p.id] = p; });
+      const rsig = 'rooms' + roomH + JSON.stringify([S.map(function (x) { return x.bed; }), ppl, R, isAdmin, roomPick]);
       if (pageSig === rsig) return; pageSig = rsig;
       const H = [[S[0] && S[0].bed[1] === '숙소' ? S[0].bed[0] : '1박 호텔', '1박 · ' + (S[0] ? md(S[0].d) + ' (' + dw(S[0].d) + ')' : '')], [S[1] && S[1].bed[1] === '숙소' ? S[1].bed[0] : '2박 호텔', '2박 · ' + (S[1] ? md(S[1].d) + ' (' + dw(S[1].d) + ') ~ ' + (S[2] ? md(S[2].d) + ' (' + dw(S[2].d) + ')' : '') : '')]];
-      const seat = '<div class="seat e"><i class="ti ti-user-plus"></i>빈 자리</div>';
-      const grid = function (title, n, known) { const k = known ? Math.floor(n / 2) : 6, show = Math.max(1, k);
-        return '<section class="g2-card rmg"><h3>' + title + '<span>' + (known ? n + '명 · 짝 ' + k + '쌍 예상' : '짝 수 미정') + '</span></h3><div class="rooms">' +
-          Array.from({ length: show }, function (_, r) { return '<div class="room pair' + (known ? '' : ' ghost') + '"><h4>짝 ' + (r + 1) + '</h4>' + seat + seat + '</div>'; }).join('') + '</div>' +
-          (known && n % 2 ? '<p class="rm-alone"><b>짝 없는 1명</b> · 1인실 · 3인실은 호텔과 정한 뒤 알려 드려요</p>' : '') +
-          (known ? '' : '<p class="rm-alone mut">명단에 성별을 넣으면 짝 수가 나와요</p>') + '</section>'; };
-      $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>방 배정</h2><span class="pg-n">준비 중</span></div>' +
-        '<section class="g2-card rmn"><i class="ti ti-calendar-time"></i><div><b>호텔마다 같이 쓸 선생님(짝)을 따로 정해요.</b><p>2인 1실이에요. 신청 기간이 되면 빈 자리를 눌러 들어가요. 방 번호는 호텔 배정표를 받으면 짝마다 붙여 알려 드려요. 신청 일정은 추후 공지할게요.</p></div></section>' +
-        '<div class="rm-tabs rmt">' + H.map(function (x, i) { return '<button type="button" data-rh="' + i + '" class="' + (roomH === i ? 'on' : '') + '"><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></button>'; }).join('') + '</div>' +
-        '<div class="rmgs">' + grid('남자 선생님', nM, nM + nF > 0) + grid('여자 선생님', nF, nM + nF > 0) + '</div><p class="lmut">지금은 보기만 할 수 있어요. 빈 자리는 신청 기간에 열려요.</p>';
-      $('g2Page').querySelector('.rmt').addEventListener('click', function (e) { const b = e.target.closest('[data-rh]'); if (b) { roomH = +b.dataset.rh; pageSig = ''; show(); } });
+      const key = function (g, r, k) { return 'h' + roomH + '_' + g + '_' + r + '_' + k; };
+      const used = {}; Object.keys(seats).forEach(function (k) { if (k.indexOf('h' + roomH + '_') === 0 && byId[seats[k]]) used[seats[k]] = k; });
+      const seatHTML = function (g, r, k) {
+        const kk = key(g, r, k), id = seats[kk], p = id && byId[id];
+        if (isAdmin && roomPick === kk) {
+          const free = pair[g].filter(function (x) { return !used[x.id] || x.id === id; });
+          return '<div class="seat pick"><select data-seat="' + kk + '" aria-label="이 자리에 넣을 선생님"><option value="">— ' + (p ? '빼기' : '선생님 고르기') + ' —</option>' +
+            free.map(function (x) { return '<option value="' + esc(x.id) + '"' + (x.id === id ? ' selected' : '') + '>' + esc(x.nm) + (x.grp ? ' · ' + esc(x.grp) : '') + '</option>'; }).join('') + '</select><button type="button" class="rm-x" data-cancel title="닫기">✕</button></div>';
+        }
+        if (p) return '<div class="seat f"' + (isAdmin ? ' data-pick="' + kk + '" role="button" tabindex="0" title="눌러서 바꾸기"' : '') + '><i class="ti ti-user"></i><span>' + esc(p.nm) + '</span>' + (isAdmin ? '<button type="button" class="rm-x" data-del="' + kk + '" title="빼기" aria-label="' + esc(p.nm) + ' 빼기">✕</button>' : '') + '</div>';
+        return '<div class="seat e"' + (isAdmin ? ' data-pick="' + kk + '" role="button" tabindex="0"' : '') + '><i class="ti ti-user-plus"></i>' + (isAdmin ? '눌러서 넣기' : '빈 자리') + '</div>';
+      };
+      const grid = function (title, g) {
+        const n = pair[g].length, k = Math.ceil(n / 2), left = pair[g].filter(function (x) { return !used[x.id]; });
+        return '<section class="g2-card rmg"><h3>' + title + '<span>' + n + '명 · 방 ' + k + '개' + (n % 2 ? ' (한 방은 1명)' : '') + '</span></h3><div class="rooms">' +
+          Array.from({ length: Math.max(1, k) }, function (_, r) { return '<div class="room pair"><h4>방 ' + (r + 1) + '</h4>' + seatHTML(g, r + 1, 0) + (r === k - 1 && n % 2 ? '<div class="seat e x">1인</div>' : seatHTML(g, r + 1, 1)) + '</div>'; }).join('') + '</div>' +
+          (left.length ? '<p class="rm-alone mut"><b>아직 방이 없는 분 ' + left.length + '명</b> · ' + left.map(function (x) { return esc(x.nm); }).join(', ') + '</p>' : (n ? '<p class="rm-alone ok">모두 방이 정해졌어요</p>' : '')) + '</section>';
+      };
+      const solo = ppl.filter(function (p) { return p.role === 'solo'; }), out = ppl.filter(function (p) { return p.role === 'out'; });
+      const soloHTML = '<section class="g2-card rmg"><h3>1인실<span>' + solo.length + '명</span></h3><div class="rooms">' + (solo.length ? solo.map(function (p) { return '<div class="room pair solo"><h4>1인실</h4><div class="seat f"><i class="ti ti-user"></i><span>' + esc(p.nm) + (p.grp ? ' · ' + esc(p.grp) : '') + '</span></div></div>'; }).join('') : '<p class="lmut">없어요</p>') + '</div>' +
+        (isAdmin && out.length ? '<p class="rm-alone mut"><b>이번에 빠지는 분</b> · ' + out.map(function (p) { return esc(p.nm); }).join(', ') + '</p>' : '') + '</section>';
+      const roleHTML = isAdmin ? '<details class="g2-card rmg rmrole"><summary>관리자 · 1인실 · 빠지는 분 정하기</summary><p class="lmut">기본: 교장 · 교감 선생님 1인실, 행정실장님 빠짐. 바꾸면 방 수가 다시 계산돼요.</p><div class="rmrl">' +
+        ppl.map(function (p) { return '<label><span>' + esc(p.nm) + ' <small>' + esc(p.grp) + ' · ' + (p.sex === 'M' ? '남' : p.sex === 'F' ? '여' : '성별 없음') + '</small></span><select data-role="' + esc(p.id) + '"><option value="pair"' + (p.role === 'pair' ? ' selected' : '') + '>2인실</option><option value="solo"' + (p.role === 'solo' ? ' selected' : '') + '>1인실</option><option value="out"' + (p.role === 'out' ? ' selected' : '') + '>안 감</option></select></label>'; }).join('') + '</div></details>' : '';
+      const tools = isAdmin ? '<div class="rmtools"><button type="button" class="btn" data-copy>' + (roomH ? '1박 짝을 여기에 그대로 넣기' : '이 짝을 2박에도 그대로 넣기') + '</button><button type="button" class="btn" data-clear>이 호텔 짝 모두 비우기</button></div>' : '';
+      $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>방 배정</h2><span class="pg-n">' + (isAdmin ? '관리자: 자리를 눌러 넣고 · 바꾸고 · ✕로 빼요' : '2인 1실') + '</span></div>' +
+        '<section class="g2-card rmn"><i class="ti ti-bed"></i><div><b>호텔마다 같이 쓸 선생님(짝)을 따로 정해요.</b><p>교장 · 교감 선생님은 1인실, 나머지는 남 · 여 2인 1실이에요. 방 번호는 호텔 배정표를 받으면 알려 드려요.</p></div></section>' +
+        '<div class="rm-tabs rmt">' + H.map(function (x, i) { return '<button type="button" data-rh="' + i + '" class="' + (roomH === i ? 'on' : '') + '"><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></button>'; }).join('') + '</div>' + tools +
+        '<div class="rmgs">' + grid('남자 선생님', 'M') + grid('여자 선생님', 'F') + '</div>' + soloHTML + roleHTML;
+      const pg = $('g2Page'), ref = db.collection('gt_settings').doc('rooms'), DEL = firebase.firestore.FieldValue.delete();
+      const save = function (data, msg) { ref.set(data, { merge: true }).then(function () { toast(msg); }).catch(function (err) { toast('저장하지 못했어요 (' + (err.code || err.message) + ')', true); }); };
+      pg.querySelector('.rmt').addEventListener('click', function (e) { const b = e.target.closest('[data-rh]'); if (b) { roomH = +b.dataset.rh; roomPick = ''; pageSig = ''; show(); } });
+      if (isAdmin) {
+        pg.addEventListener('click', function (e) {
+          const d = e.target.closest('[data-del]'); if (d) { e.stopPropagation(); const o = {}; o[d.dataset.del] = DEL; roomPick = ''; save({ seats: o }, '뺐어요'); return; }
+          if (e.target.closest('[data-cancel]')) { roomPick = ''; pageSig = ''; show(); return; }
+          const pk = e.target.closest('[data-pick]'); if (pk) { roomPick = pk.dataset.pick; pageSig = ''; show(); const sl = pg.querySelector('select[data-seat]'); if (sl) sl.focus(); return; }
+          if (e.target.closest('[data-copy]')) {
+            const from = 0, to = 1, o = {};      // 늘 1박 → 2박
+            Object.keys(seats).forEach(function (k) { if (k.indexOf('h' + to + '_') === 0) o[k] = DEL; });
+            Object.keys(seats).forEach(function (k) { if (k.indexOf('h' + from + '_') === 0) o['h' + to + k.slice(2)] = seats[k]; });
+            if (!confirm(H[to][0] + ' 짝을 ' + H[from][0] + ' 짝과 똑같이 바꿀까요?')) return;
+            save({ seats: o }, H[to][0] + '에 그대로 넣었어요'); return;
+          }
+          if (e.target.closest('[data-clear]')) { if (!confirm(H[roomH][0] + ' 짝을 모두 비울까요?')) return; const o = {}; Object.keys(seats).forEach(function (k) { if (k.indexOf('h' + roomH + '_') === 0) o[k] = DEL; }); save({ seats: o }, '모두 비웠어요'); }
+        });
+        pg.addEventListener('change', function (e) {
+          const sl = e.target.closest('select[data-seat]');
+          if (sl) { const o = {}; o[sl.dataset.seat] = sl.value || DEL; roomPick = ''; save({ seats: o }, sl.value ? '넣었어요' : '뺐어요'); return; }
+          const rl = e.target.closest('select[data-role]');
+          if (rl) { const o = {}; o[rl.dataset.role] = rl.value; save({ role: o }, '바꿨어요'); }
+        });
+      }
       document.title = '방 배정 · ' + (settings.title || ''); return;
     }
     if (ROUTE === 'policy') {
