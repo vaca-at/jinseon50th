@@ -235,17 +235,17 @@
       };
       const grid = function (title, g) {
         const n = pair[g].length, k = Math.ceil(n / 2), left = pair[g].filter(function (x) { return !used[x.id]; });
-        return '<section class="g2-card rmg"><h3>' + title + '<span>' + n + '명 · 방 ' + k + '개' + (n % 2 ? ' (한 방은 1명)' : '') + '</span></h3><div class="rooms">' +
-          Array.from({ length: Math.max(1, k) }, function (_, r) { return '<div class="room pair"><h4>방 ' + (r + 1) + '</h4>' + seatHTML(g, r + 1, 0) + (r === k - 1 && n % 2 ? '<div class="seat e x">1인</div>' : seatHTML(g, r + 1, 1)) + '</div>'; }).join('') + '</div>' +
+        return '<section class="g2-card rmg"><h3>' + title + '<span>' + n + '명 · 2인실 ' + k + '개</span></h3><div class="rooms">' +
+          Array.from({ length: Math.max(1, k) }, function (_, r) { return '<div class="room pair"><h4>방 ' + (r + 1) + '</h4>' + seatHTML(g, r + 1, 0) + seatHTML(g, r + 1, 1) + '</div>'; }).join('') + '</div>' +
           (left.length ? '<p class="rm-alone mut"><b>아직 방이 없는 분 ' + left.length + '명</b> · ' + left.map(function (x) { return esc(x.nm); }).join(', ') + '</p>' : (n ? '<p class="rm-alone ok">모두 방이 정해졌어요</p>' : '')) + '</section>';
       };
       // 관리자: 구글 시트처럼 칸에 이름을 치면 저장 (Enter · Tab 으로 다음 칸, 지우면 빼기). 2026-12-23 문쌤
       const sheet = function (title, g) {
         const n = pair[g].length, k = Math.max(1, Math.ceil(n / 2)), left = pair[g].filter(function (x) { return !used[x.id]; });
         const cell = function (r, c) { const kk = key(g, r, c), p = byId[seats[kk]]; return '<td><input data-cell="' + kk + '" data-g="' + g + '" value="' + (p ? esc(p.nm) : '') + '" placeholder="이름" autocomplete="off"></td>'; };
-        return '<section class="g2-card rmg"><h3>' + title + '<span>' + n + '명 · 방 ' + k + '개' + (n % 2 ? ' (한 방은 1명)' : '') + '</span></h3>' +
+        return '<section class="g2-card rmg"><h3>' + title + '<span>' + n + '명 · 2인실 ' + k + '개</span></h3>' +
           '<table class="rmsheet"><thead><tr><th>방</th><th>자리 1</th><th>자리 2</th></tr></thead><tbody>' +
-          Array.from({ length: k }, function (_, r) { return '<tr><th>' + (r + 1) + '</th>' + cell(r + 1, 0) + (r === k - 1 && n % 2 ? '<td class="x">1인</td>' : cell(r + 1, 1)) + '</tr>'; }).join('') + '</tbody></table>' +
+          Array.from({ length: k }, function (_, r) { return '<tr><th>' + (r + 1) + '</th>' + cell(r + 1, 0) + cell(r + 1, 1) + '</tr>'; }).join('') + '</tbody></table>' +
           (left.length ? '<p class="rm-alone mut"><b>아직 방이 없는 분 ' + left.length + '명</b> · ' + left.map(function (x) { return '<button type="button" class="rmchip" data-put="' + esc(x.id) + '" data-g="' + g + '" title="빈 칸에 넣기">' + esc(x.nm) + '</button>'; }).join(' ') + '</p>' : (n ? '<p class="rm-alone ok">모두 방이 정해졌어요</p>' : '')) + '</section>';
       };
       const solo = ppl.filter(function (p) { return p.role === 'solo'; }), out = ppl.filter(function (p) { return p.role === 'out'; });
