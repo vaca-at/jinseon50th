@@ -243,7 +243,7 @@
       const rowsMax = Math.max(Math.ceil(pair.M.length / 2), Math.ceil(pair.F.length / 2), 1);
       const sheet = function (title, g) {
         const n = pair[g].length, k = Math.max(1, Math.ceil(n / 2)), left = pair[g].filter(function (x) { return !used[x.id]; });
-        const cell = function (r, c) { const kk = key(g, r, c), p = byId[seats[kk]]; return '<td><input data-cell="' + kk + '" data-g="' + g + '" value="' + (p ? esc(p.nm) : '') + '" placeholder="이름" autocomplete="off"></td>'; };
+        const cell = function (r, c) { const kk = key(g, r, c), p = byId[seats[kk]]; return '<td><input data-cell="' + kk + '" data-g="' + g + '" value="' + (p ? esc(p.nm) : '') + '" placeholder="이름" autocomplete="off">' + (p ? '<button type="button" class="cx" data-del="' + kk + '" title="이름 빼기" aria-label="' + esc(p.nm) + ' 빼기">✕</button>' : '') + '</td>'; };      // 잘못 넣으면 ✕ 로 빼요
         return '<section class="g2-card rmg"><h3>' + title + '<span>' + n + '명 · 2인실 ' + k + '개</span></h3>' +
           '<table class="rmsheet"><thead><tr><th>방</th><th>자리 1</th><th>자리 2</th></tr></thead><tbody>' +
           Array.from({ length: k }, function (_, r) { return '<tr><th>' + (r + 1) + '</th>' + cell(r + 1, 0) + cell(r + 1, 1) + '</tr>'; }).join('') +
