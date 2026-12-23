@@ -256,24 +256,27 @@
       const roleHTML = isAdmin ? '<details class="g2-card rmg rmrole"><summary>관리자 · 1인실 · 빠지는 분 정하기</summary><p class="lmut">기본: 교장 · 교감 선생님 1인실, 행정실장님 빠짐. 바꾸면 방 수가 다시 계산돼요.</p><div class="rmrl">' +
         ppl.map(function (p) { return '<label><span>' + esc(p.nm) + ' <small>' + esc(p.grp) + ' · ' + (p.sex === 'M' ? '남' : p.sex === 'F' ? '여' : '성별 없음') + '</small></span><select data-role="' + esc(p.id) + '"><option value="pair"' + (p.role === 'pair' ? ' selected' : '') + '>2인실</option><option value="solo"' + (p.role === 'solo' ? ' selected' : '') + '>1인실</option><option value="out"' + (p.role === 'out' ? ' selected' : '') + '>안 감</option></select></label>'; }).join('') + '</div></details>' : '';
       const nm = function (id) { return id && byId[id] ? byId[id].nm : ''; };
-      const logHTML = isAdmin && RLOG.length ? '<details class="g2-card rmg rmrole" open><summary>관리자 · 최근 바뀐 것 ' + RLOG.length + '개 (잘못 바뀌면 ↩ 되돌리기)</summary><div class="rmlog">' + RLOG.map(function (l) {
+      // 같은 자리 · 같은 내용이 잇달아 남은 기록은 하나로 (예전에 한 번 누르면 여러 번 남던 것)
+      const RL = RLOG.filter(function (l, i) { const q = RLOG[i - 1]; return !q || q.k !== l.k || q.from !== l.from || q.to !== l.to; }).slice(0, 15);
+      const logHTML = isAdmin && RL.length ? '<details class="g2-card rmg rmrole"><summary>관리자 · 최근 바뀐 것 ' + RL.length + '개 (잘못 바뀌면 ↩ 되돌리기)</summary><div class="rmlog">' + RL.map(function (l) {
           const m = /^h(\d)_([MF])_(\d+)_(\d)$/.exec(l.k || ''), where = m ? H[+m[1]][0].slice(0, 12) + ' · ' + (m[2] === 'M' ? '남' : '여') + ' 방 ' + m[3] : l.k;
           return '<div><small>' + (l.at ? fmtDateTime(l.at) : '') + '</small><span>' + esc(where) + '</span><span>' + (nm(l.from) ? esc(nm(l.from)) : '빈 칸') + ' → ' + (nm(l.to) ? esc(nm(l.to)) : '빈 칸') + '</span><button type="button" class="rmchip" data-undo="' + esc(l.id) + '">↩ 되돌리기</button></div>'; }).join('') + '</div></details>' : '';
       const tools = isAdmin ? '<div class="rmtools"><button type="button" class="btn" data-copy>' + (roomH ? '1박 짝을 여기에 그대로 넣기' : '이 짝을 2박에도 그대로 넣기') + '</button><button type="button" class="btn" data-clear>이 호텔 짝 모두 비우기</button></div>' : '';
       const ae = document.activeElement, keep = ae && ae.dataset && ae.dataset.cell ? { k: ae.dataset.cell, v: ae.value, a: ae.selectionStart, b: ae.selectionEnd, dirty: ae.dataset.dirty } : null;
-      $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>방 배정</h2><span class="pg-n">' + (isAdmin ? '칸에 이름을 치면 저장 · 지우면 빼기' : '2인 1실') + '</span></div>' +
+      // 감지 장치는 매번 새로 만드는 .rmwrap 에 달아요 (g2Page 에 달면 다시 그릴 때마다 쌓여서 한 번 누르면 여러 번 저장 · 번쩍여요, 2026-12-23)
+      $('g2Page').innerHTML = '<div class="rmwrap"><div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>방 배정</h2><span class="pg-n">' + (isAdmin ? '칸에 이름을 치면 저장 · 지우면 빼기' : '2인 1실') + '</span></div>' +
         '<section class="g2-card rmn"><i class="ti ti-bed"></i><div><b>호텔마다 같이 쓸 선생님(짝)을 따로 정해요.</b><p>남 · 여 2인 1실이에요. 누구나 칸에 이름을 넣고 · 고치고 · 지울 수 있어요 (목록에서 고르거나 이름을 쳐요). 다른 선생님 자리는 함께 정한 뒤에 바꿔 주세요. 방 번호는 호텔 배정표를 받으면 알려 드려요.</p></div></section>' +
         '<div class="rm-tabs rmt">' + H.map(function (x, i) { return '<button type="button" data-rh="' + i + '" class="' + (roomH === i ? 'on' : '') + '"><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></button>'; }).join('') + '</div>' + tools +
         '<div class="rmgs">' + sheet('남자 선생님', 'M') + sheet('여자 선생님', 'F') + '</div>' + logHTML +      // '1인실 · 빠지는 분 정하기'도 숨김 (2026-12-23 문쌤, 다른 창에서 정해요)
              // 1인실 칸은 보이지 않게 (2026-12-23 문쌤)
-        '<div class="rmpop" hidden role="listbox"></div>';
-      const pg = $('g2Page'), ref = db.collection('gt_settings').doc('rooms'), DEL = firebase.firestore.FieldValue.delete();
+        '<div class="rmpop" hidden role="listbox"></div></div>';
+      const pg = $('g2Page').querySelector('.rmwrap'), ref = db.collection('gt_settings').doc('rooms'), DEL = firebase.firestore.FieldValue.delete();
       const save = function (data, msg) { ref.set(data, { merge: true }).then(function () { toast(msg); }).catch(function (err) { toast('저장하지 못했어요 (' + (err.code || err.message) + ')', true); }); };
       // 자리 저장 (누구나) + 바뀐 기록 남기기
       const sref = db.collection('gt_rooms').doc('main');
       const saveSeats = function (o, msg) {
         const TS = firebase.firestore.FieldValue.serverTimestamp();
-        sref.set({ seats: o, at: TS }, { merge: true }).then(function () {
+        sref.set({ seats: o }, { merge: true }).then(function () {
           toast(msg);
           Object.keys(o).forEach(function (k) { db.collection('gt_rooms_log').add({ k: k, from: seats[k] || '', to: typeof o[k] === 'string' ? o[k] : '', at: TS }).catch(function () {}); });
         }).catch(function (err) { toast('저장하지 못했어요 (' + (err.code || err.message) + ')', true); });

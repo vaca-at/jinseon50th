@@ -585,3 +585,8 @@
 .rmsheet td{ position:relative; } .rmsheet td input{ padding-right:30px; }
 .rmsheet td .cx{ position:absolute; right:5px; top:50%; transform:translateY(-50%); width:22px; height:22px; border:0; border-radius:50%; background:transparent; color:var(--muted); font-size:12px; line-height:22px; padding:0; cursor:pointer; }
 .rmsheet td .cx:hover{ background:#FDE7E4; color:#C0392B; }
+.rmwrap{ position:relative; }
+.rmlog{ display:flex; flex-direction:column; gap:4px; margin-top:8px; }
+.rmlog > div{ display:grid; grid-template-columns:88px minmax(0,1.3fr) minmax(0,1fr) auto; gap:10px; align-items:center; font-size:13px; padding:4px 0; border-bottom:1px solid var(--line); }
+.rmlog small{ color:var(--muted); } .rmlog span{ min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+@media (max-width:640px){ .rmlog > div{ grid-template-columns:1fr auto; } .rmlog small{ grid-column:1 / -1; } }
