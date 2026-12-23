@@ -240,12 +240,14 @@
           (left.length ? '<p class="rm-alone mut"><b>아직 방이 없는 분 ' + left.length + '명</b> · ' + left.map(function (x) { return esc(x.nm); }).join(', ') + '</p>' : (n ? '<p class="rm-alone ok">모두 방이 정해졌어요</p>' : '')) + '</section>';
       };
       // 관리자: 구글 시트처럼 칸에 이름을 치면 저장 (Enter · Tab 으로 다음 칸, 지우면 빼기). 2026-12-23 문쌤
+      const rowsMax = Math.max(Math.ceil(pair.M.length / 2), Math.ceil(pair.F.length / 2), 1);
       const sheet = function (title, g) {
         const n = pair[g].length, k = Math.max(1, Math.ceil(n / 2)), left = pair[g].filter(function (x) { return !used[x.id]; });
         const cell = function (r, c) { const kk = key(g, r, c), p = byId[seats[kk]]; return '<td><input data-cell="' + kk + '" data-g="' + g + '" value="' + (p ? esc(p.nm) : '') + '" placeholder="이름" autocomplete="off"></td>'; };
         return '<section class="g2-card rmg"><h3>' + title + '<span>' + n + '명 · 2인실 ' + k + '개</span></h3>' +
           '<table class="rmsheet"><thead><tr><th>방</th><th>자리 1</th><th>자리 2</th></tr></thead><tbody>' +
-          Array.from({ length: k }, function (_, r) { return '<tr><th>' + (r + 1) + '</th>' + cell(r + 1, 0) + cell(r + 1, 1) + '</tr>'; }).join('') + '</tbody></table>' +
+          Array.from({ length: k }, function (_, r) { return '<tr><th>' + (r + 1) + '</th>' + cell(r + 1, 0) + cell(r + 1, 1) + '</tr>'; }).join('') +
+          Array.from({ length: Math.max(0, rowsMax - k) }, function () { return '<tr class="fill" aria-hidden="true"><th></th><td class="x"></td><td class="x"></td></tr>'; }).join('') + '</tbody></table>' +      // 남 · 여 표 높이를 맞춰 아래 칸이 같은 높이에서 시작해요
           (left.length ? '<p class="rm-alone mut"><b>아직 방이 없는 분 ' + left.length + '명</b> · ' + left.map(function (x) { return '<button type="button" class="rmchip" data-put="' + esc(x.id) + '" data-g="' + g + '" title="빈 칸에 넣기">' + esc(x.nm) + '</button>'; }).join(' ') + '</p>' : (n ? '<p class="rm-alone ok">모두 방이 정해졌어요</p>' : '')) + '</section>';
       };
       const solo = ppl.filter(function (p) { return p.role === 'solo'; }), out = ppl.filter(function (p) { return p.role === 'out'; });

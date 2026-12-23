@@ -579,3 +579,5 @@
 .rmpop .ro{ display:flex; align-items:center; gap:8px; padding:5px 10px; border-radius:6px; cursor:pointer; white-space:nowrap; line-height:1.3; }
 .rmpop .ro b{ font-weight:600; color:var(--ink); } .rmpop .ro span{ color:var(--muted); font-size:12px; flex:1; } .rmpop .ro em{ font-style:normal; font-size:11px; color:var(--muted); border:1px solid var(--line); border-radius:4px; padding:0 5px; }
 .rmpop .ro.on{ background:var(--accent-soft); } .rmpop .ro.cur b{ color:var(--accent); } .rmpop .ro.none{ color:var(--muted); cursor:default; }
+.rmgs > .rmg{ display:flex; flex-direction:column; } .rmgs > .rmg > .rm-alone{ flex:1; }
+.rmsheet tr.fill td, .rmsheet tr.fill th{ height:33px; }
