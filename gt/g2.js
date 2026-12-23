@@ -242,9 +242,8 @@
       // 관리자: 구글 시트처럼 칸에 이름을 치면 저장 (Enter · Tab 으로 다음 칸, 지우면 빼기). 2026-12-23 문쌤
       const sheet = function (title, g) {
         const n = pair[g].length, k = Math.max(1, Math.ceil(n / 2)), left = pair[g].filter(function (x) { return !used[x.id]; });
-        const cell = function (r, c) { const kk = key(g, r, c), p = byId[seats[kk]]; return '<td><input data-cell="' + kk + '" data-g="' + g + '" list="rmdl' + g + '" value="' + (p ? esc(p.nm) : '') + '" placeholder="이름" autocomplete="off"></td>'; };
+        const cell = function (r, c) { const kk = key(g, r, c), p = byId[seats[kk]]; return '<td><input data-cell="' + kk + '" data-g="' + g + '" value="' + (p ? esc(p.nm) : '') + '" placeholder="이름" autocomplete="off"></td>'; };
         return '<section class="g2-card rmg"><h3>' + title + '<span>' + n + '명 · 방 ' + k + '개' + (n % 2 ? ' (한 방은 1명)' : '') + '</span></h3>' +
-          '<datalist id="rmdl' + g + '">' + pair[g].map(function (x) { return '<option value="' + esc(x.nm) + '">' + esc(x.grp) + (used[x.id] ? ' · 방 있음' : '') + '</option>'; }).join('') + '</datalist>' +
           '<table class="rmsheet"><thead><tr><th>방</th><th>자리 1</th><th>자리 2</th></tr></thead><tbody>' +
           Array.from({ length: k }, function (_, r) { return '<tr><th>' + (r + 1) + '</th>' + cell(r + 1, 0) + (r === k - 1 && n % 2 ? '<td class="x">1인</td>' : cell(r + 1, 1)) + '</tr>'; }).join('') + '</tbody></table>' +
           (left.length ? '<p class="rm-alone mut"><b>아직 방이 없는 분 ' + left.length + '명</b> · ' + left.map(function (x) { return '<button type="button" class="rmchip" data-put="' + esc(x.id) + '" data-g="' + g + '" title="빈 칸에 넣기">' + esc(x.nm) + '</button>'; }).join(' ') + '</p>' : (n ? '<p class="rm-alone ok">모두 방이 정해졌어요</p>' : '')) + '</section>';
@@ -261,9 +260,10 @@
       const tools = isAdmin ? '<div class="rmtools"><button type="button" class="btn" data-copy>' + (roomH ? '1박 짝을 여기에 그대로 넣기' : '이 짝을 2박에도 그대로 넣기') + '</button><button type="button" class="btn" data-clear>이 호텔 짝 모두 비우기</button></div>' : '';
       const ae = document.activeElement, keep = ae && ae.dataset && ae.dataset.cell ? { k: ae.dataset.cell, v: ae.value, a: ae.selectionStart, b: ae.selectionEnd, dirty: ae.dataset.dirty } : null;
       $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>방 배정</h2><span class="pg-n">' + (isAdmin ? '칸에 이름을 치면 저장 · 지우면 빼기' : '2인 1실') + '</span></div>' +
-        '<section class="g2-card rmn"><i class="ti ti-bed"></i><div><b>호텔마다 같이 쓸 선생님(짝)을 따로 정해요.</b><p>교장 · 교감 선생님은 1인실, 나머지는 남 · 여 2인 1실이에요. 누구나 칸에 이름을 넣고 · 고치고 · 지울 수 있어요 (목록에서 고르거나 이름을 쳐요). 다른 선생님 자리는 함께 정한 뒤에 바꿔 주세요. 방 번호는 호텔 배정표를 받으면 알려 드려요.</p></div></section>' +
+        '<section class="g2-card rmn"><i class="ti ti-bed"></i><div><b>호텔마다 같이 쓸 선생님(짝)을 따로 정해요.</b><p>남 · 여 2인 1실이에요. 누구나 칸에 이름을 넣고 · 고치고 · 지울 수 있어요 (목록에서 고르거나 이름을 쳐요). 다른 선생님 자리는 함께 정한 뒤에 바꿔 주세요. 방 번호는 호텔 배정표를 받으면 알려 드려요.</p></div></section>' +
         '<div class="rm-tabs rmt">' + H.map(function (x, i) { return '<button type="button" data-rh="' + i + '" class="' + (roomH === i ? 'on' : '') + '"><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></button>'; }).join('') + '</div>' + tools +
-        '<div class="rmgs">' + sheet('남자 선생님', 'M') + sheet('여자 선생님', 'F') + '</div>' + soloHTML + logHTML + roleHTML;
+        '<div class="rmgs">' + sheet('남자 선생님', 'M') + sheet('여자 선생님', 'F') + '</div>' + logHTML + roleHTML +      // 1인실 칸은 보이지 않게 (2026-12-23 문쌤)
+        '<div class="rmpop" hidden role="listbox"></div>';
       const pg = $('g2Page'), ref = db.collection('gt_settings').doc('rooms'), DEL = firebase.firestore.FieldValue.delete();
       const save = function (data, msg) { ref.set(data, { merge: true }).then(function () { toast(msg); }).catch(function (err) { toast('저장하지 못했어요 (' + (err.code || err.message) + ')', true); }); };
       // 자리 저장 (누구나) + 바뀐 기록 남기기
@@ -293,9 +293,31 @@
           const o = {}; o[kk] = p.id; if (used[p.id] && used[p.id] !== kk) o[used[p.id]] = DEL;     // 다른 방에 있던 분이면 그 자리는 비워요 (옮기기)
           inp.value = p.nm; saveSeats(o, used[p.id] ? p.nm + ' 선생님을 옮겼어요' : '넣었어요');
         };
-        pg.addEventListener('input', function (e) { if (e.target.dataset.cell) e.target.dataset.dirty = 1; });
+        // 고르기 목록 (한 줄에 한 분: 이름 · 구분, 방 없는 분 먼저). 2026-12-23 문쌤: 기본 목록은 칸이 두꺼워요
+        const pop = pg.querySelector('.rmpop'); let popFor = null, popAt = 0, popList = [];
+        const match = function (x, v) { v = v.replace(/\s+/g, ''); if (!v) return true; const n = x.nm.replace(/\s+/g, ''); if (n.indexOf(v) > -1 || (x.grp || '').indexOf(v) > -1) return true;
+          if (n.indexOf('*') < 0) return false; const a = n.split('*'); return v.indexOf(a[0]) === 0 && (a[1] === '' || v.slice(-a[1].length) === a[1]) && v.length >= n.length; };
+        const drawPop = function () {
+          if (!popFor) { pop.hidden = true; return; }
+          const g = popFor.dataset.g, cur = seats[popFor.dataset.cell], v = popFor.dataset.dirty ? popFor.value : '';
+          popList = pair[g].filter(function (x) { return match(x, v); }).sort(function (a, b) { return (used[a.id] ? 1 : 0) - (used[b.id] ? 1 : 0); });
+          if (popAt >= popList.length) popAt = 0;
+          pop.innerHTML = popList.length ? popList.map(function (x, i) { return '<div class="ro' + (i === popAt ? ' on' : '') + (x.id === cur ? ' cur' : '') + '" data-i="' + i + '" role="option"><b>' + esc(x.nm) + '</b><span>' + esc(x.grp) + '</span>' + (used[x.id] && x.id !== cur ? '<em>방 ' + used[x.id].split('_')[2] + '</em>' : '') + '</div>'; }).join('') : '<div class="ro none">명단에 없는 이름이에요</div>';
+          const r = popFor.getBoundingClientRect(), pr = pg.getBoundingClientRect();
+          pop.style.left = (r.left - pr.left) + 'px'; pop.style.top = (r.bottom - pr.top + 2) + 'px'; pop.style.minWidth = Math.max(220, r.width) + 'px'; pop.hidden = false;
+          const on = pop.querySelector('.ro.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+        };
+        const choose = function (i) { const x = popList[i]; if (!x || !popFor) return; const inp = popFor; inp.value = x.nm; inp.dataset.dirty = 1; popFor = null; pop.hidden = true;
+          const all = Array.from(pg.querySelectorAll('input[data-cell]')), n = all[all.indexOf(inp) + 1]; putCell(inp); inp.blur(); if (n && !n.value) n.focus(); };
+        pop.addEventListener('mousedown', function (e) { e.preventDefault(); const o = e.target.closest('[data-i]'); if (o) choose(+o.dataset.i); });
+        pg.addEventListener('focusin', function (e) { if (e.target.dataset && e.target.dataset.cell) { popFor = e.target; popAt = 0; drawPop(); } });
+        pg.addEventListener('focusout', function (e) { if (e.target === popFor) { popFor = null; pop.hidden = true; } });
+        if (keep) { const i = pg.querySelector('input[data-cell="' + keep.k + '"]'); if (i && document.activeElement === i) { popFor = i; drawPop(); } }
+        pg.addEventListener('input', function (e) { if (e.target.dataset.cell) { e.target.dataset.dirty = 1; popAt = 0; drawPop(); } });
         pg.addEventListener('keydown', function (e) {
           const i = e.target; if (!i.dataset || !i.dataset.cell) return;
+          if (popFor === i && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); popAt = Math.max(0, Math.min(popList.length - 1, popAt + (e.key === 'ArrowDown' ? 1 : -1))); drawPop(); return; }
+          if (popFor === i && e.key === 'Enter' && !e.isComposing && i.dataset.dirty && popList.length) { e.preventDefault(); choose(popAt); return; }
           if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); const all = Array.from(pg.querySelectorAll('input[data-cell]')), n = all[all.indexOf(i) + (e.shiftKey ? -1 : 1)]; i.blur(); if (n) n.focus(); }
           if (e.key === 'Escape') { const cur = seats[i.dataset.cell]; i.value = cur && byId[cur] ? byId[cur].nm : ''; delete i.dataset.dirty; i.blur(); }
         });

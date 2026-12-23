@@ -570,3 +570,12 @@
 .rmsheet td input:focus{ box-shadow:inset 0 0 0 2px var(--accent); background:var(--surface); }
 .rmsheet td.x{ color:var(--muted); text-align:center; font-size:12px; background:repeating-linear-gradient(45deg,transparent 0 6px,rgba(0,0,0,.03) 6px 12px); }
 .rmchip{ border:1px solid var(--line); background:var(--surface); border-radius:6px; padding:2px 8px; margin:2px 2px 0 0; font:inherit; font-size:12.5px; cursor:pointer; color:var(--ink); } .rmchip:hover{ border-color:var(--accent); color:var(--accent); }
+/* 방 배정 고르기 목록: 한 줄씩 얇게 · 예쁜 스크롤 (2026-12-23) */
+#g2Page{ position:relative; }
+.rmpop{ position:absolute; z-index:40; max-height:260px; overflow-y:auto; background:var(--surface); border:1px solid var(--line); border-radius:10px; box-shadow:0 10px 28px rgba(0,0,0,.14); padding:4px; font-size:13px;
+  scrollbar-width:thin; scrollbar-color:var(--accent) transparent; overscroll-behavior:contain; }
+.rmpop::-webkit-scrollbar{ width:6px; } .rmpop::-webkit-scrollbar-track{ background:transparent; margin:6px 0; }
+.rmpop::-webkit-scrollbar-thumb{ background:var(--accent); border-radius:99px; opacity:.7; } .rmpop::-webkit-scrollbar-thumb:hover{ background:var(--ink); }
+.rmpop .ro{ display:flex; align-items:center; gap:8px; padding:5px 10px; border-radius:6px; cursor:pointer; white-space:nowrap; line-height:1.3; }
+.rmpop .ro b{ font-weight:600; color:var(--ink); } .rmpop .ro span{ color:var(--muted); font-size:12px; flex:1; } .rmpop .ro em{ font-style:normal; font-size:11px; color:var(--muted); border:1px solid var(--line); border-radius:4px; padding:0 5px; }
+.rmpop .ro.on{ background:var(--accent-soft); } .rmpop .ro.cur b{ color:var(--accent); } .rmpop .ro.none{ color:var(--muted); cursor:default; }
