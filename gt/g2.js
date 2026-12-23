@@ -232,21 +232,56 @@
           Array.from({ length: Math.max(1, k) }, function (_, r) { return '<div class="room pair"><h4>방 ' + (r + 1) + '</h4>' + seatHTML(g, r + 1, 0) + (r === k - 1 && n % 2 ? '<div class="seat e x">1인</div>' : seatHTML(g, r + 1, 1)) + '</div>'; }).join('') + '</div>' +
           (left.length ? '<p class="rm-alone mut"><b>아직 방이 없는 분 ' + left.length + '명</b> · ' + left.map(function (x) { return esc(x.nm); }).join(', ') + '</p>' : (n ? '<p class="rm-alone ok">모두 방이 정해졌어요</p>' : '')) + '</section>';
       };
+      // 관리자: 구글 시트처럼 칸에 이름을 치면 저장 (Enter · Tab 으로 다음 칸, 지우면 빼기). 2026-12-23 문쌤
+      const sheet = function (title, g) {
+        const n = pair[g].length, k = Math.max(1, Math.ceil(n / 2)), left = pair[g].filter(function (x) { return !used[x.id]; });
+        const cell = function (r, c) { const kk = key(g, r, c), p = byId[seats[kk]]; return '<td><input data-cell="' + kk + '" data-g="' + g + '" list="rmdl' + g + '" value="' + (p ? esc(p.nm) : '') + '" placeholder="이름" autocomplete="off"></td>'; };
+        return '<section class="g2-card rmg"><h3>' + title + '<span>' + n + '명 · 방 ' + k + '개' + (n % 2 ? ' (한 방은 1명)' : '') + '</span></h3>' +
+          '<datalist id="rmdl' + g + '">' + pair[g].map(function (x) { return '<option value="' + esc(x.nm) + '">' + esc(x.grp) + (used[x.id] ? ' · 방 있음' : '') + '</option>'; }).join('') + '</datalist>' +
+          '<table class="rmsheet"><thead><tr><th>방</th><th>자리 1</th><th>자리 2</th></tr></thead><tbody>' +
+          Array.from({ length: k }, function (_, r) { return '<tr><th>' + (r + 1) + '</th>' + cell(r + 1, 0) + (r === k - 1 && n % 2 ? '<td class="x">1인</td>' : cell(r + 1, 1)) + '</tr>'; }).join('') + '</tbody></table>' +
+          (left.length ? '<p class="rm-alone mut"><b>아직 방이 없는 분 ' + left.length + '명</b> · ' + left.map(function (x) { return '<button type="button" class="rmchip" data-put="' + esc(x.id) + '" data-g="' + g + '" title="빈 칸에 넣기">' + esc(x.nm) + '</button>'; }).join(' ') + '</p>' : (n ? '<p class="rm-alone ok">모두 방이 정해졌어요</p>' : '')) + '</section>';
+      };
       const solo = ppl.filter(function (p) { return p.role === 'solo'; }), out = ppl.filter(function (p) { return p.role === 'out'; });
       const soloHTML = '<section class="g2-card rmg"><h3>1인실<span>' + solo.length + '명</span></h3><div class="rooms">' + (solo.length ? solo.map(function (p) { return '<div class="room pair solo"><h4>1인실</h4><div class="seat f"><i class="ti ti-user"></i><span>' + esc(p.nm) + (p.grp ? ' · ' + esc(p.grp) : '') + '</span></div></div>'; }).join('') : '<p class="lmut">없어요</p>') + '</div>' +
         (isAdmin && out.length ? '<p class="rm-alone mut"><b>이번에 빠지는 분</b> · ' + out.map(function (p) { return esc(p.nm); }).join(', ') + '</p>' : '') + '</section>';
       const roleHTML = isAdmin ? '<details class="g2-card rmg rmrole"><summary>관리자 · 1인실 · 빠지는 분 정하기</summary><p class="lmut">기본: 교장 · 교감 선생님 1인실, 행정실장님 빠짐. 바꾸면 방 수가 다시 계산돼요.</p><div class="rmrl">' +
         ppl.map(function (p) { return '<label><span>' + esc(p.nm) + ' <small>' + esc(p.grp) + ' · ' + (p.sex === 'M' ? '남' : p.sex === 'F' ? '여' : '성별 없음') + '</small></span><select data-role="' + esc(p.id) + '"><option value="pair"' + (p.role === 'pair' ? ' selected' : '') + '>2인실</option><option value="solo"' + (p.role === 'solo' ? ' selected' : '') + '>1인실</option><option value="out"' + (p.role === 'out' ? ' selected' : '') + '>안 감</option></select></label>'; }).join('') + '</div></details>' : '';
       const tools = isAdmin ? '<div class="rmtools"><button type="button" class="btn" data-copy>' + (roomH ? '1박 짝을 여기에 그대로 넣기' : '이 짝을 2박에도 그대로 넣기') + '</button><button type="button" class="btn" data-clear>이 호텔 짝 모두 비우기</button></div>' : '';
-      $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>방 배정</h2><span class="pg-n">' + (isAdmin ? '관리자: 자리를 눌러 넣고 · 바꾸고 · ✕로 빼요' : '2인 1실') + '</span></div>' +
+      const ae = document.activeElement, keep = ae && ae.dataset && ae.dataset.cell ? { k: ae.dataset.cell, v: ae.value, a: ae.selectionStart, b: ae.selectionEnd, dirty: ae.dataset.dirty } : null;
+      $('g2Page').innerHTML = '<div class="pg-h"><a href="/gt/" data-route="">← 한눈에 보기</a></div><div class="pg-h"><h2>방 배정</h2><span class="pg-n">' + (isAdmin ? '관리자: 칸에 이름을 치면 저장 · 지우면 빼기' : '2인 1실') + '</span></div>' +
         '<section class="g2-card rmn"><i class="ti ti-bed"></i><div><b>호텔마다 같이 쓸 선생님(짝)을 따로 정해요.</b><p>교장 · 교감 선생님은 1인실, 나머지는 남 · 여 2인 1실이에요. 방 번호는 호텔 배정표를 받으면 알려 드려요.</p></div></section>' +
         '<div class="rm-tabs rmt">' + H.map(function (x, i) { return '<button type="button" data-rh="' + i + '" class="' + (roomH === i ? 'on' : '') + '"><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></button>'; }).join('') + '</div>' + tools +
-        '<div class="rmgs">' + grid('남자 선생님', 'M') + grid('여자 선생님', 'F') + '</div>' + soloHTML + roleHTML;
+        '<div class="rmgs">' + (isAdmin ? sheet('남자 선생님', 'M') + sheet('여자 선생님', 'F') : grid('남자 선생님', 'M') + grid('여자 선생님', 'F')) + '</div>' + soloHTML + roleHTML;
       const pg = $('g2Page'), ref = db.collection('gt_settings').doc('rooms'), DEL = firebase.firestore.FieldValue.delete();
       const save = function (data, msg) { ref.set(data, { merge: true }).then(function () { toast(msg); }).catch(function (err) { toast('저장하지 못했어요 (' + (err.code || err.message) + ')', true); }); };
       pg.querySelector('.rmt').addEventListener('click', function (e) { const b = e.target.closest('[data-rh]'); if (b) { roomH = +b.dataset.rh; roomPick = ''; pageSig = ''; show(); } });
+      if (keep) { const i = pg.querySelector('input[data-cell="' + keep.k + '"]'); if (i) { if (keep.dirty) { i.value = keep.v; i.dataset.dirty = 1; } i.focus(); try { i.setSelectionRange(keep.a, keep.b); } catch (e) {} } }
       if (isAdmin) {
+        // 시트 칸: 이름 찾기 (똑같은 이름 → 하나만 들어 있는 이름)
+        const find = function (g, v) { v = v.replace(/\s+/g, ''); if (!v) return null; const L = pair[g], same = L.filter(function (x) { return x.nm.replace(/\s+/g, '') === v; }); if (same.length) return same[0];
+          const part = L.filter(function (x) { return x.nm.replace(/\s+/g, '').indexOf(v) > -1; }); return part.length === 1 ? part[0] : null; };
+        const putCell = function (inp) {
+          const kk = inp.dataset.cell, g = inp.dataset.g, v = inp.value.trim(), cur = seats[kk]; delete inp.dataset.dirty;
+          if (!v) { if (cur) { const o = {}; o[kk] = DEL; save({ seats: o }, '뺐어요'); } return; }
+          const p = find(g, v);
+          if (!p) { toast('명단에서 "' + v + '" 을(를) 찾지 못했어요. 목록에서 골라 주세요', true); inp.value = cur && byId[cur] ? byId[cur].nm : ''; return; }
+          if (p.id === cur) { inp.value = p.nm; return; }
+          const o = {}; o[kk] = p.id; if (used[p.id] && used[p.id] !== kk) o[used[p.id]] = DEL;     // 다른 방에 있던 분이면 그 자리는 비워요 (옮기기)
+          inp.value = p.nm; save({ seats: o }, used[p.id] ? p.nm + ' 선생님을 옮겼어요' : '넣었어요');
+        };
+        pg.addEventListener('input', function (e) { if (e.target.dataset.cell) e.target.dataset.dirty = 1; });
+        pg.addEventListener('keydown', function (e) {
+          const i = e.target; if (!i.dataset || !i.dataset.cell) return;
+          if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); const all = Array.from(pg.querySelectorAll('input[data-cell]')), n = all[all.indexOf(i) + (e.shiftKey ? -1 : 1)]; i.blur(); if (n) n.focus(); }
+          if (e.key === 'Escape') { const cur = seats[i.dataset.cell]; i.value = cur && byId[cur] ? byId[cur].nm : ''; delete i.dataset.dirty; i.blur(); }
+        });
+        pg.addEventListener('focusout', function (e) { if (e.target.dataset && e.target.dataset.cell && e.target.dataset.dirty) putCell(e.target); });
+        pg.addEventListener('change', function (e) { if (e.target.dataset && e.target.dataset.cell && e.target.dataset.dirty && document.activeElement !== e.target) putCell(e.target); });
         pg.addEventListener('click', function (e) {
+          const pu = e.target.closest('[data-put]');
+          if (pu) { const g = pu.dataset.g, emp = Array.from(pg.querySelectorAll('input[data-cell][data-g="' + g + '"]')).find(function (x) { return !x.value.trim(); });
+            if (!emp) { toast('빈 칸이 없어요', true); return; } const o = {}; o[emp.dataset.cell] = pu.dataset.put; save({ seats: o }, '넣었어요'); return; }
           const d = e.target.closest('[data-del]'); if (d) { e.stopPropagation(); const o = {}; o[d.dataset.del] = DEL; roomPick = ''; save({ seats: o }, '뺐어요'); return; }
           if (e.target.closest('[data-cancel]')) { roomPick = ''; pageSig = ''; show(); return; }
           const pk = e.target.closest('[data-pick]'); if (pk) { roomPick = pk.dataset.pick; pageSig = ''; show(); const sl = pg.querySelector('select[data-seat]'); if (sl) sl.focus(); return; }
