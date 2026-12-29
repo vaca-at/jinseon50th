@@ -27,6 +27,21 @@
     '2027-02-22': [
       { re: /저녁|만찬|석식/, ic: 'glass-full', c: ML.wine, tag: '제공', pl: '하카타역 주변 식당' }]
   };
+  // 🧭 자유일정 추천 코스 (2026-12-29 문쌤: 여행사처럼 비워 두지 말고 참고용 코스를 소개) — at 낱말이 있는 첫 줄 아래에 붙여 보여요
+  //   저녁 모이는 시간은 아직 정해지지 않아서 적지 않아요 (정해지면 관리자 화면 일정에 시간을 넣으면 돼요)
+  const G2_FREE = {
+    '2027-02-22': { at: /자유/, c: [
+      { n: '유후인 · 벳푸 버스투어', ic: 'bus', badge: '미리 예약', how: '한국인 가이드 동행 · 1인 5만 원대 · 하카타에서 출발', go: ['하카타', '유후인 온천 마을 · 긴린코 호수', '벳푸 온천', '하카타'], tip: '자리가 금방 차요. 꼭 미리 예약하고, 돌아오는 시간이 저녁식사에 맞는지 확인해요' },
+      { n: '시내 산책', ic: 'walk', how: '지하철로 10~20분씩 · 가장 편해요', go: ['오호리공원', '후쿠오카성터(마이즈루공원)', '텐진 지하상가', '구시다 신사 · 가와바타 상점가', '하카타역'], tip: '2월 하순은 성터에 매화가 피는 때예요' },
+      { n: '이토시마 바다', ic: 'beach', how: '지하철 · JR로 약 1시간 + 역에서 버스 · 택시', go: ['지쿠젠마에바루역', '사쿠라이 후타미가우라(부부바위)', '바닷가 카페', '하카타역'], tip: '버스가 드물어 여럿이 택시를 타면 편해요' },
+      { n: '모지코 레트로', ic: 'building-castle', how: '신칸센 · JR로 약 1시간 (고쿠라에서 갈아타기)', go: ['고쿠라역', '모지코역', '옛 모지세관 · 항구 거리', '간몬해협 산책', '하카타역'], tip: '이곳 이름난 음식은 야키카레(구운 카레)예요' }],
+      note: ['저녁식사(하카타역 주변) 시간에 맞춰 돌아와요 · 시간과 모이는 곳은 추후 안내', '월요일이라 오호리공원 일본정원 · 후쿠오카시 미술관은 쉬어요'] }
+  };
+  function freeBox(f) {
+    return '<div class="fc"><p class="fh"><i class="ti ti-bulb"></i>추천 코스<span>참고용 · 마음에 드는 곳을 골라 자유롭게 다녀오세요</span></p><div class="fg">' +
+      f.c.map(function (c, i) { return '<div class="fi"><b><i class="ti ti-' + c.ic + '"></i>' + 'ABCDE'[i] + '. ' + esc(c.n) + (c.badge ? '<span class="fb">' + esc(c.badge) + '</span>' : '') + '</b><em>' + esc(c.how) + '</em><p class="fr">' + c.go.map(esc).join('<i class="ti ti-chevron-right"></i>') + '</p><p class="ft">' + esc(c.tip) + '</p></div>'; }).join('') +
+      '</div>' + f.note.map(function (n) { return '<p class="fn"><i class="ti ti-info-circle"></i>' + esc(n) + '</p>'; }).join('') + '</div>';
+  }
   // 날짜 설정이 없는 식사 줄도 낱말로 그림을 골라요 (조식 = 커피잔, 저녁 = 와인잔, 기내식 = 비행기)
   const MEAL_IC = [[/조식|아침/, 'coffee', ML.coffee], [/저녁|만찬|석식/, 'glass-full', ML.wine], [/기내식/, 'plane', ML.plane]];
   const mealIc = function (x) { const k = MEAL_IC.find(function (q) { return q[0].test(x); }); return k ? { ic: k[1], c: k[2] } : { ic: 'tools-kitchen-2', c: ML.lunch }; };
@@ -38,12 +53,14 @@
       if (!m.after || rows.some(function (r) { return m.re.test(r.x); })) return;
       const k = rows.findIndex(function (r) { return m.after.test(r.x); }); rows.splice(k < 0 ? rows.length : k + 1, 0, { tm: '', x: m.x, pl: '', add: 1 });
     });
+    const fr = G2_FREE[d.d], fk = fr ? rows.findIndex(function (r) { return fr.at.test(r.x); }) : -1;
+    if (fk >= 0) rows[fk].free = fr;
     return rows.map(function (r) { const m = M.find(function (q) { return q.re.test(r.x); }); return Object.assign(r, { meal: !!m || MEAL_RE.test(r.x), m: m }); });
   }
   function tlLi(r) {
     const m = r.m, pl = m && m.pl && (m.plForce || !r.pl) ? m.pl : r.pl, ik = m || mealIc(r.x);
     const dot = r.meal ? '<i class="mi"><i class="ti ti-' + ik.ic + '" style="color:' + ik.c + '"></i></i>' : '<i></i>';
-    return '<li class="' + (r.tm ? 'tm' : '') + (r.meal ? ' meal' : '') + '"><span class="t">' + esc(r.tm) + '</span>' + dot + '<div>' + (m && m.tag ? '<em class="mtag">' + esc(m.tag) + '</em>' : '') + '<b>' + esc(r.x) + '</b>' + (pl ? '<small><i class="ti ti-' + (m && m.ic === 'plane' ? 'plane' : 'map-pin') + '"></i>' + esc(pl) + '</small>' : '') + '</div></li>';
+    return '<li class="' + (r.tm ? 'tm' : '') + (r.meal ? ' meal' : '') + '"><span class="t">' + esc(r.tm) + '</span>' + dot + '<div>' + (m && m.tag ? '<em class="mtag">' + esc(m.tag) + '</em>' : '') + '<b>' + esc(r.x) + '</b>' + (pl ? '<small><i class="ti ti-' + (m && m.ic === 'plane' ? 'plane' : 'map-pin') + '"></i>' + esc(pl) + '</small>' : '') + (r.free ? freeBox(r.free) : '') + '</div></li>';
   }
   const CODE = [[/인천/, 'ICN', '인천'], [/나가사키/, 'NGS', '나가사키'], [/후쿠오카/, 'FUK', '후쿠오카'], [/김포/, 'GMP', '김포']];
   const code = function (p) { const c = CODE.find(function (x) { return x[0].test(p || ''); }); return c ? [c[1], c[2]] : ['···', p || '']; };
