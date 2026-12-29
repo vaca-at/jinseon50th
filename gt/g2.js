@@ -11,6 +11,35 @@
     '2027-02-22': { h: '후쿠오카 자유 일정', st: ['후쿠오카'], key: [['', '하루 종일 자유일정'], ['', '저녁식사']] },
     '2027-02-23': { h: '다자이후 · 귀국', st: ['다자이후', '후쿠오카공항'], key: [['', '다자이후 텐만구'], ['', '캐널시티'], ['21:05', '후쿠오카 출발']] }
   };
+  // 🍽 날짜별 식사 (2026-12-29 문쌤: 밥이 더 잘 보이게 · B안 = 식사 줄만 그림 + 주황 글씨 + 오른쪽 꼬리표)
+  //   re: 일정(관리자 화면) 글에서 찾을 낱말 · ic: 그림(tabler) · c: 그림 색 · tag: 오른쪽 꼬리표 · pl: 장소 덧말 바꾸기
+  //   일정에 그 식사 줄이 없으면 after 낱말이 있는 줄 다음에 끼워 넣어 보여요 (x: 넣을 글)
+  const ML = { plane: '#d97b1c', coffee: '#9a5b1f', lunch: '#d97b1c', wine: '#7a1f3d' };
+  const G2_MEAL = {
+    '2027-02-20': [
+      { re: /기내식/, ic: 'plane', c: ML.plane, tag: '기내식', x: '기내식', pl: '인천 → 나가사키 비행기 안', after: /출발/ },
+      { re: /점심|중식/, ic: 'tools-kitchen-2', c: ML.lunch, tag: '제공' },
+      { re: /저녁|만찬|석식/, ic: 'glass-full', c: ML.wine, tag: '호텔 만찬', pl: '사세보 유미하리노오카 호텔 · 전체 만찬' }],
+    '2027-02-21': [
+      { re: /조식/, ic: 'coffee', c: ML.coffee, tag: '조식 뷔페' },
+      { re: /점심|중식/, ic: 'tools-kitchen-2', c: ML.lunch, tag: '제공', x: '점심식사', after: /뱃놀이|뱃돌이|야나가와\s*뱃/ },
+      { re: /저녁|만찬|석식/, ic: 'glass-full', c: ML.wine, tag: '제공' }]
+  };
+  const MEAL_RE = /식사|만찬|조식|중식|석식|기내식|점심|저녁|도시락/;
+  // 하루 일정 줄 + 일정에 없는 식사 끼워 넣기
+  function tlRows(d) {
+    const M = G2_MEAL[d.d] || [], rows = d.list.map(function (it) { return { tm: F(it, '시간'), x: F(it, '내용'), pl: F(it, '장소') }; });
+    M.forEach(function (m) {
+      if (!m.after || rows.some(function (r) { return m.re.test(r.x); })) return;
+      const k = rows.findIndex(function (r) { return m.after.test(r.x); }); rows.splice(k < 0 ? rows.length : k + 1, 0, { tm: '', x: m.x, pl: '', add: 1 });
+    });
+    return rows.map(function (r) { const m = M.find(function (q) { return q.re.test(r.x); }); return Object.assign(r, { meal: !!m || MEAL_RE.test(r.x), m: m }); });
+  }
+  function tlLi(r) {
+    const m = r.m, pl = m && m.pl ? m.pl : r.pl;
+    const dot = r.meal ? '<i class="mi"><i class="ti ti-' + (m ? m.ic : 'tools-kitchen-2') + '" style="color:' + (m ? m.c : ML.lunch) + '"></i></i>' : '<i></i>';
+    return '<li class="' + (r.tm ? 'tm' : '') + (r.meal ? ' meal' : '') + '"><span class="t">' + esc(r.tm) + '</span>' + dot + '<div>' + (m && m.tag ? '<em class="mtag">' + esc(m.tag) + '</em>' : '') + '<b>' + esc(r.x) + '</b>' + (pl ? '<small><i class="ti ti-' + (m && m.ic === 'plane' ? 'plane' : 'map-pin') + '"></i>' + esc(pl) + '</small>' : '') + '</div></li>';
+  }
   const CODE = [[/인천/, 'ICN', '인천'], [/나가사키/, 'NGS', '나가사키'], [/후쿠오카/, 'FUK', '후쿠오카'], [/김포/, 'GMP', '김포']];
   const code = function (p) { const c = CODE.find(function (x) { return x[0].test(p || ''); }); return c ? [c[1], c[2]] : ['···', p || '']; };
   const PLANE = '<path d="M-11-1.6H5.5Q10-1.6 11.5 0 10 1.6 5.5 1.6H-11ZM-1-1.6-6-10H-2.6L4-1.6ZM-1 1.6-6 10H-2.6L4 1.6ZM-11-1.6-13.5-6H-11L-7.5-1.6ZM-11 1.6-13.5 6H-11L-7.5 1.6Z"/>';
@@ -381,8 +410,7 @@
     if (t === 'schedule') {
       const ds = days(), S = ds.map(sum); S.forEach(function (x, i) { if (!x.bed[0] && i && S[i - 1].bed[1] === '숙소') x.bed = S[i - 1].bed.slice(); });
       box.innerHTML = '<nav class="pg-days">' + S.map(function (x, i) { return '<button type="button" data-jump="d' + i + '"><b>' + (i + 1) + '일째</b>' + md(x.d) + ' ' + dw(x.d) + '</button>'; }).join('') + '</nav>' +
-        ds.map(function (d, i) { const x = S[i]; return '<section class="g2-card pg-day" id="d' + i + '" style="animation-delay:' + (i * .06) + 's"><header><div class="dn"><small>' + (i + 1) + '일째</small><b>' + md(d.d) + '</b><span>' + dw(d.d) + '요일</span></div><div class="dt"><h3>' + esc(x.h) + '</h3>' + (x.bed[0] ? '<p><i class="ti ti-' + (x.bed[1] === '도착' ? 'plane-arrival' : 'bed') + '"></i>' + esc(x.bed[1]) + ' · ' + esc(x.bed[0]) + '</p>' : '') + '</div></header><ol class="tl">' +
-          d.list.map(function (it) { const tm = F(it, '시간'), pl = F(it, '장소'); return '<li class="' + (tm ? 'tm' : '') + '"><span class="t">' + esc(tm) + '</span><i></i><div><b>' + esc(F(it, '내용')) + '</b>' + (pl ? '<small><i class="ti ti-map-pin"></i>' + esc(pl) + '</small>' : '') + '</div></li>'; }).join('') + '</ol></section>'; }).join('');
+        ds.map(function (d, i) { const x = S[i]; return '<section class="g2-card pg-day" id="d' + i + '" style="animation-delay:' + (i * .06) + 's"><header><div class="dn"><small>' + (i + 1) + '일째</small><b>' + md(d.d) + '</b><span>' + dw(d.d) + '요일</span></div><div class="dt"><h3>' + esc(x.h) + '</h3>' + (x.bed[0] ? '<p><i class="ti ti-' + (x.bed[1] === '도착' ? 'plane-arrival' : 'bed') + '"></i>' + esc(x.bed[1]) + ' · ' + esc(x.bed[0]) + '</p>' : '') + '</div></header><ol class="tl">' + tlRows(d).map(tlLi).join('') + '</ol></section>'; }).join('');
       // 날짜 칩: 누른 칩에 표시, 손으로 내리면 지금 보이는 날을 따라가요 (2026-12-11 문쌤)
       const nav = box.querySelector('.pg-days'), chips = nav.querySelectorAll('[data-jump]'); let held = false;
       const mark = function (i) { chips.forEach(function (c, k) { c.classList.toggle('on', k === i); c.setAttribute('aria-current', k === i ? 'true' : 'false'); }); };

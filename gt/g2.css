@@ -217,6 +217,10 @@
   .pg-day .tl li.tm > i{ background:var(--accent); }
   .pg-day .tl li::before{ content:""; position:absolute; left:67px; top:0; bottom:0; width:2px; background:var(--line); }
   .pg-day .tl li:first-child::before{ top:14px; } .pg-day .tl li:last-child::before{ bottom:calc(100% - 14px); }
+  /* 🍽 식사 (2026-12-29, B안): 식사 줄만 그림 · 주황 글씨 · 오른쪽 꼬리표 */
+  .pg-day .tl li.meal > i.mi{ width:20px; height:20px; margin:0 0 0 -4px; border:none; background:var(--surface); display:grid; place-items:center; font-size:18px; font-style:normal; }
+  .pg-day .tl li.meal > div b{ color:#c86d12; }
+  .pg-day .tl li.meal .mtag{ float:right; margin-left:8px; font-style:normal; font-size:12px; font-weight:800; color:#c86d12; background:color-mix(in srgb,#e8912d 12%,var(--surface)); border:1px solid color-mix(in srgb,#e8912d 40%,var(--line)); border-radius:8px; padding:2px 9px; white-space:nowrap; }
   .pg-day .tl .t{ font-size:13.5px; font-weight:800; color:var(--accent); font-variant-numeric:tabular-nums; text-align:right; padding-top:1px; }
   .pg-day .tl b{ font-size:15px; font-weight:700; }
   .pg-day .tl small{ display:flex; align-items:center; gap:4px; font-size:12.5px; color:var(--muted); margin-top:1px; }
