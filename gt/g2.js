@@ -37,14 +37,38 @@
       { n: '유후인 · 벳푸 버스투어', ic: 'bus', badge: '미리 예약', how: '한국인 가이드 동행 · 1인 5만 원대 · 하카타에서 출발', go: ['하카타', '유후인 온천 마을 · 긴린코 호수', '벳푸 온천', '하카타'], tip: '자리가 금방 차요. 꼭 미리 예약하고, 돌아오는 시간이 저녁식사에 맞는지 확인해요' },
       { n: '시내 산책', ic: 'walk', how: '지하철로 10~20분씩 · 가장 편해요', go: ['오호리공원', '후쿠오카성터(마이즈루공원)', '텐진 지하상가', '구시다 신사 · 가와바타 상점가', '하카타역'], tip: '2월 하순은 성터에 매화가 피는 때예요' },
       { n: '이토시마 바다', ic: 'beach', how: '지하철 · JR로 약 1시간 + 역에서 버스 · 택시', go: ['지쿠젠마에바루역', '사쿠라이 후타미가우라(부부바위)', '바닷가 카페', '하카타역'], tip: '버스가 드물어 여럿이 택시를 타면 편해요' },
-      { n: '모지코 레트로', ic: 'building-castle', how: '신칸센 · JR로 약 1시간 (고쿠라에서 갈아타기)', go: ['고쿠라역', '모지코역', '옛 모지세관 · 항구 거리', '간몬해협 산책', '하카타역'], tip: '이곳 이름난 음식은 야키카레(구운 카레)예요' }],
+      { n: '모지코 레트로', ic: 'building-castle', how: '신칸센 · JR로 약 1시간 (고쿠라에서 갈아타기)', go: ['고쿠라역', '모지코역', '옛 모지세관 · 항구 거리', '간몬해협 산책', '하카타역'], tip: '이곳 이름난 음식은 야키카레(구운 카레)예요' },
+      { n: '텐진 쇼핑 · 맛집', ic: 'shopping-bag', how: '하카타역에서 지하철 5분 · 걸어서 다녀요', go: ['텐진 백화점 거리', '다이묘 골목 가게 · 카페', '텐진 지하상가', '나카스 강변', '하카타역'], tip: '멀리 가기 싫은 날 편해요. 큰 쇼핑은 마지막 날 캐널시티도 있어요' },
+      { n: '다케오 도서관 · 우레시노 온천', ic: 'books', how: '특급 · 신칸센으로 약 1시간 10분 (사가현)', go: ['다케오온센역', '다케오 시립도서관', '우레시노 온천 · 족욕', '하카타역'], tip: '책 좋아하는 선생님께 · 아름다운 도서관으로 이름난 곳이에요' },
+      { n: '구마모토성', ic: 'building-fortress', how: '신칸센으로 약 35분 + 시내 전차 15분', go: ['구마모토역', '구마모토성', '사쿠라노바바 조사이엔(먹거리 거리)', '하카타역'], tip: '신칸센이라 생각보다 가까워요. 성 안은 꽤 걸어요' },
+      { n: '노코노시마 꽃섬', ic: 'flower', how: '메이노하마 나루터까지 약 30분 + 배 10분', go: ['메이노하마 나루터', '배 타고 노코노시마', '아일랜드파크 꽃밭', '하카타역'], tip: '2월에는 유채꽃이 피기 시작해요. 섬 안은 버스로 공원까지 가요' }],
       note: ['저녁식사(하카타역 주변) 시간에 맞춰 돌아와요 · 시간과 모이는 곳은 추후 안내', '월요일이라 오호리공원 일본정원 · 후쿠오카시 미술관은 쉬어요'] }
   };
-  function freeBox(f) {
-    return '<div class="fc"><p class="fh"><i class="ti ti-bulb"></i>추천 코스<span>참고용 · 마음에 드는 곳을 골라 자유롭게 다녀오세요</span></p><div class="fg">' +
-      f.c.map(function (c, i) { return '<div class="fi"><b><i class="ti ti-' + c.ic + '"></i>' + '<span class="fn2">' + 'ABCDE'[i] + '. ' + esc(c.n) + '</span>' + (c.badge ? '<span class="fb">' + esc(c.badge) + '</span>' : '') + '</b><em>' + esc(c.how) + '</em><ol class="fr">' + c.go.map(function (g, j) { const se = j === 0 || j === c.go.length - 1; return '<li' + (se ? ' class="se"' : '') + '><span>' + (j === 0 ? '출발' : se ? '도착' : j) + '</span><p>' + esc(g) + '</p></li>'; }).join('') + '</ol><p class="ft">' + esc(c.tip) + '</p></div>'; }).join('') +
-      '</div>' + f.note.map(function (n) { return '<p class="fn"><i class="ti ti-info-circle"></i>' + esc(n) + '</p>'; }).join('') + '</div>';
+  // 카드 네 개씩 한 장 · 옆으로 밀거나 ‹ › 단추로 다음 장 (A~D → E~H)
+  function freeCard(c, i) {
+    const last = c.go.length - 1;
+    return '<div class="fi' + (c.badge ? ' hot' : '') + '"><b><i class="ti ti-' + c.ic + '"></i><span class="fn2">' + 'ABCDEFGH'[i] + '. ' + esc(c.n) + '</span>' + (c.badge ? '<span class="fb">' + esc(c.badge) + '</span>' : '') + '</b>' +
+      '<em><i class="ti ti-route"></i><span>' + esc(c.how) + '</span></em>' +
+      '<ol class="fr">' + c.go.map(function (g, j) { const se = j === 0 || j === last; return '<li' + (se ? ' class="se"' : '') + '><span>' + (j === 0 ? '출발' : j === last ? '도착' : j) + '</span><p>' + esc(g) + '</p></li>'; }).join('') + '</ol>' +
+      '<p class="ft"><i class="ti ti-star"></i><span>' + esc(c.tip) + '</span></p></div>';
   }
+  function freeBox(f) {
+    const pages = []; for (let k = 0; k < f.c.length; k += 4) pages.push(f.c.slice(k, k + 4));
+    const nav = pages.length > 1 ? '<span class="fnav"><button type="button" aria-label="앞 장" onclick="g2FreeGo(this,-1)"><i class="ti ti-chevron-left"></i></button>' +
+      pages.map(function (p, k) { return '<button type="button" class="fdot' + (k ? '' : ' on') + '" aria-label="' + (k + 1) + '장" onclick="g2FreeGo(this,' + k + ',1)">' + 'ABCDEFGH'[k * 4] + '~' + 'ABCDEFGH'[k * 4 + p.length - 1] + '</button>'; }).join('') +
+      '<button type="button" aria-label="다음 장" onclick="g2FreeGo(this,1)"><i class="ti ti-chevron-right"></i></button></span>' : '';
+    return '<div class="fc"><div class="fh"><i class="ti ti-bulb"></i>추천 코스<span>참고용 · 마음에 드는 곳을 골라 자유롭게 다녀오세요' + (pages.length > 1 ? ' · 옆으로 넘기면 ' + (f.c.length - 4) + '가지 더 있어요' : '') + '</span>' + nav + '</div>' +
+      '<div class="fs" onscroll="g2FreeDot(this)">' + pages.map(function (p, k) { return '<div class="fg">' + p.map(function (c, i) { return freeCard(c, k * 4 + i); }).join('') + '</div>'; }).join('') + '</div>' +
+      f.note.map(function (n) { return '<p class="fn"><i class="ti ti-info-circle"></i>' + esc(n) + '</p>'; }).join('') + '</div>';
+  }
+  window.g2FreeGo = function (b, n, abs) {
+    const s = b.closest('.fc').querySelector('.fs'), w = s.clientWidth, k = Math.round(s.scrollLeft / w);
+    s.scrollTo({ left: (abs ? n : k + n) * w, behavior: 'smooth' });
+  };
+  window.g2FreeDot = function (s) {
+    const k = Math.round(s.scrollLeft / s.clientWidth);
+    s.closest('.fc').querySelectorAll('.fdot').forEach(function (d, i) { d.classList.toggle('on', i === k); });
+  };
   // 날짜 설정이 없는 식사 줄도 낱말로 그림을 골라요 (조식 = 커피잔, 저녁 = 와인잔, 기내식 = 비행기)
   const MEAL_IC = [[/조식|아침/, 'coffee', ML.coffee], [/저녁|만찬|석식/, 'glass-full', ML.wine], [/기내식/, 'plane', ML.plane]];
   const mealIc = function (x) { const k = MEAL_IC.find(function (q) { return q[0].test(x); }); return k ? { ic: k[1], c: k[2] } : { ic: 'tools-kitchen-2', c: ML.lunch }; };

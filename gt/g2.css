@@ -222,21 +222,30 @@
   .pg-day .tl li.meal > div b{ color:#c86d12; }
   .pg-day .tl li.meal .mtag{ float:right; margin-left:8px; font-style:normal; font-size:12px; font-weight:800; color:#c86d12; background:color-mix(in srgb,#e8912d 12%,var(--surface)); border:1px solid color-mix(in srgb,#e8912d 40%,var(--line)); border-radius:8px; padding:2px 9px; white-space:nowrap; }
   /* 자유일정 추천 코스 (2026-12-29) */
-  .pg-day .tl .fc{ margin-top:8px; padding:12px; border-radius:14px; background:color-mix(in srgb,var(--accent) 5%,var(--surface)); border:1px solid var(--line); }
+  .pg-day .tl .fc{ margin-top:8px; padding:12px; border-radius:14px; background:color-mix(in srgb,var(--accent) 5%,var(--surface)); border:1px solid var(--line); min-width:0; }
   .pg-day .tl .fh{ margin:0 0 9px; display:flex; flex-wrap:wrap; align-items:center; gap:4px 6px; font-size:14px; font-weight:800; color:var(--accent); }
-  .pg-day .tl .fh span{ font-size:12px; font-weight:600; color:var(--muted); }
-  .pg-day .tl .fg{ display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:8px; }
-  .pg-day .tl .fi{ background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:10px 11px; }
-  .pg-day .tl .fi b{ display:flex; align-items:center; gap:5px; font-size:14.5px; }
-  .pg-day .tl .fi b .ti{ color:var(--accent); font-size:17px; }
-  .pg-day .tl .fi b{ flex-wrap:wrap; row-gap:4px; }
-  .pg-day .tl .fi .fn2{ flex:1 1 auto; min-width:0; }
+  .pg-day .tl .fh > span:not(.fnav){ font-size:12px; font-weight:600; color:var(--muted); }
+  .pg-day .tl .fnav{ margin-left:auto; display:flex; gap:4px; align-items:center; }
+  .pg-day .tl .fnav button{ height:26px; min-width:26px; padding:0 8px; border-radius:13px; border:1px solid var(--line); background:var(--surface); color:var(--ink); font:inherit; font-size:12px; font-weight:700; cursor:pointer; display:grid; place-items:center; }
+  .pg-day .tl .fnav button.on{ background:var(--accent); border-color:var(--accent); color:#fff; }
+  /* 한 장 = 카드 네 개 · 옆으로 밀면 다음 장 */
+  .pg-day .tl .fs{ display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+  .pg-day .tl .fs::-webkit-scrollbar{ display:none; }
+  /* 카드 네 칸(제목 · 가는 법 · 동선 · 팁)을 옆 카드와 같은 높이로 맞춰요 (subgrid) · 칸마다 바탕색을 달리해요 */
+  .pg-day .tl .fg{ flex:0 0 100%; scroll-snap-align:start; display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); column-gap:8px; row-gap:10px; align-content:start; }
+  .pg-day .tl .fi{ display:grid; grid-row:span 4; grid-template-rows:subgrid; row-gap:0; background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .pg-day .tl .fi.hot{ border-color:color-mix(in srgb,var(--accent) 45%,var(--line)); }
+  .pg-day .tl .fi > *{ margin:0; padding:9px 12px; }
+  .pg-day .tl .fi b{ display:flex; align-items:flex-start; gap:5px; font-size:14.5px; padding:11px 12px 9px; }
+  .pg-day .tl .fi b .ti{ flex:none; color:var(--accent); font-size:17px; margin-top:1px; }
+  .pg-day .tl .fi .fn2{ flex:1 1 0; min-width:0; line-height:1.35; }
   .pg-day .tl .fi .fb{ flex:none; margin-left:auto; font-size:11.5px; font-weight:800; color:#fff; background:var(--accent); border-radius:8px; padding:2px 8px; white-space:nowrap; }
-  .pg-day .tl .fi:first-child{ border-color:color-mix(in srgb,var(--accent) 45%,var(--line)); }
-  .pg-day .tl .fi em{ display:block; font-style:normal; font-size:12px; color:var(--muted); margin:2px 0 6px; }
-  .pg-day .tl .fi{ display:flex; flex-direction:column; }
+  .pg-day .tl .fi em, .pg-day .tl .fi .ft{ display:flex; gap:6px; align-items:flex-start; font-style:normal; font-size:12px; line-height:1.45; }
+  .pg-day .tl .fi em{ color:var(--muted); background:color-mix(in srgb,var(--accent) 6%,var(--surface)); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .pg-day .tl .fi em .ti, .pg-day .tl .fi .ft .ti{ flex:none; font-size:14px; margin-top:1px; }
+  .pg-day .tl .fi em .ti{ color:var(--accent); }
   /* 동선: 한 단계 = 한 줄 · 왼쪽 번호 점 + 이어지는 선 (위 .tl li 모양을 덮어써요) */
-  .pg-day .tl .fr{ list-style:none; margin:2px 0 10px; padding:0; font-size:13px; }
+  .pg-day .tl .fr{ list-style:none; padding:10px 12px 12px; font-size:13px; }
   .pg-day .tl .fr li{ display:grid; grid-template-columns:36px minmax(0,1fr); gap:8px; align-items:start; padding:3px 0; }
   .pg-day .tl .fr li::before{ left:17px; top:0; bottom:0; width:2px; background:color-mix(in srgb,var(--accent) 25%,var(--line)); }
   .pg-day .tl .fr li:first-child::before{ top:12px; } .pg-day .tl .fr li:last-child::before{ bottom:calc(100% - 12px); }
@@ -244,7 +253,7 @@
   .pg-day .tl .fr li.se > span{ padding:0 6px; color:#fff; background:var(--accent); font-size:10.5px; }
   .pg-day .tl .fr li > p{ margin:0; padding-top:1px; line-height:1.4; }
   .pg-day .tl .fr li.se > p{ color:var(--muted); font-weight:600; }
-  .pg-day .tl .ft{ margin:auto 0 0; padding-top:8px; border-top:1px dashed var(--line); font-size:12px; line-height:1.45; color:#c86d12; }
+  .pg-day .tl .fi .ft{ color:#b45f0c; background:color-mix(in srgb,#e8912d 10%,var(--surface)); border-top:1px solid color-mix(in srgb,#e8912d 30%,var(--line)); }
   @media (max-width:560px){ .pg-day .tl .fc{ position:relative; z-index:1; margin-left:-56px; } }
   .pg-day .tl .fn{ margin:8px 0 0; display:flex; gap:4px; align-items:flex-start; font-size:12px; color:var(--muted); }
   .pg-day .tl .fn .ti{ margin-top:2px; }
