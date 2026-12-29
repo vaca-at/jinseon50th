@@ -19,12 +19,17 @@
     '2027-02-20': [
       { re: /기내식/, ic: 'plane', c: ML.plane, tag: '기내식', x: '기내식', pl: '인천 → 나가사키 비행기 안', after: /출발/ },
       { re: /점심|중식/, ic: 'tools-kitchen-2', c: ML.lunch, tag: '제공' },
-      { re: /저녁|만찬|석식/, ic: 'glass-full', c: ML.wine, tag: '호텔 만찬', pl: '사세보 유미하리노오카 호텔 · 전체 만찬' }],
+      { re: /저녁|만찬|석식/, ic: 'glass-full', c: ML.wine, tag: '호텔 만찬', pl: '사세보 유미하리노오카 호텔 · 전체 만찬', plForce: 1 }],
     '2027-02-21': [
       { re: /조식/, ic: 'coffee', c: ML.coffee, tag: '조식 뷔페' },
       { re: /점심|중식/, ic: 'tools-kitchen-2', c: ML.lunch, tag: '제공', x: '점심식사', after: /뱃놀이|뱃돌이|야나가와\s*뱃/ },
-      { re: /저녁|만찬|석식/, ic: 'glass-full', c: ML.wine, tag: '제공' }]
+      { re: /저녁|만찬|석식/, ic: 'glass-full', c: ML.wine, tag: '제공' }],
+    '2027-02-22': [
+      { re: /저녁|만찬|석식/, ic: 'glass-full', c: ML.wine, tag: '제공', pl: '하카타역 주변 식당' }]
   };
+  // 날짜 설정이 없는 식사 줄도 낱말로 그림을 골라요 (조식 = 커피잔, 저녁 = 와인잔, 기내식 = 비행기)
+  const MEAL_IC = [[/조식|아침/, 'coffee', ML.coffee], [/저녁|만찬|석식/, 'glass-full', ML.wine], [/기내식/, 'plane', ML.plane]];
+  const mealIc = function (x) { const k = MEAL_IC.find(function (q) { return q[0].test(x); }); return k ? { ic: k[1], c: k[2] } : { ic: 'tools-kitchen-2', c: ML.lunch }; };
   const MEAL_RE = /식사|만찬|조식|중식|석식|기내식|점심|저녁|도시락/;
   // 하루 일정 줄 + 일정에 없는 식사 끼워 넣기
   function tlRows(d) {
@@ -36,8 +41,8 @@
     return rows.map(function (r) { const m = M.find(function (q) { return q.re.test(r.x); }); return Object.assign(r, { meal: !!m || MEAL_RE.test(r.x), m: m }); });
   }
   function tlLi(r) {
-    const m = r.m, pl = m && m.pl ? m.pl : r.pl;
-    const dot = r.meal ? '<i class="mi"><i class="ti ti-' + (m ? m.ic : 'tools-kitchen-2') + '" style="color:' + (m ? m.c : ML.lunch) + '"></i></i>' : '<i></i>';
+    const m = r.m, pl = m && m.pl && (m.plForce || !r.pl) ? m.pl : r.pl, ik = m || mealIc(r.x);
+    const dot = r.meal ? '<i class="mi"><i class="ti ti-' + ik.ic + '" style="color:' + ik.c + '"></i></i>' : '<i></i>';
     return '<li class="' + (r.tm ? 'tm' : '') + (r.meal ? ' meal' : '') + '"><span class="t">' + esc(r.tm) + '</span>' + dot + '<div>' + (m && m.tag ? '<em class="mtag">' + esc(m.tag) + '</em>' : '') + '<b>' + esc(r.x) + '</b>' + (pl ? '<small><i class="ti ti-' + (m && m.ic === 'plane' ? 'plane' : 'map-pin') + '"></i>' + esc(pl) + '</small>' : '') + '</div></li>';
   }
   const CODE = [[/인천/, 'ICN', '인천'], [/나가사키/, 'NGS', '나가사키'], [/후쿠오카/, 'FUK', '후쿠오카'], [/김포/, 'GMP', '김포']];
