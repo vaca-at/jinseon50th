@@ -30,6 +30,8 @@
       { re: /점심|중식/, ic: 'tools-kitchen-2', c: ML.lunch, tag: '제공', x: '점심식사', after: /다자이후/ },
       { re: /저녁|석식/, ic: 'glass-full', c: '#9b8f94', tag: '각자', off: 1, x: '저녁식사', pl: '제공하지 않아요 · 각자 해결', after: /캐널/ }]
   };
+  // 📝 장소 칸이 빈 일정 줄에 붙일 설명 한 줄 (하우스텐보스처럼 · 2026-12-29 문쌤) — 관리자 화면에서 장소를 적으면 그 글이 먼저 보여요
+  const G2_DESC = [[/다자이후\s*텐만구/, '학문의 신(스가와라노 미치자네)을 모신 신사 · 2월 하순은 매화가 한창이에요']];
   // 🧭 자유일정 추천 코스 (2026-12-29 문쌤: 여행사처럼 비워 두지 말고 참고용 코스를 소개) — at 낱말이 있는 첫 줄 아래에 붙여 보여요
   //   저녁 모이는 시간은 아직 정해지지 않아서 적지 않아요 (정해지면 관리자 화면 일정에 시간을 넣으면 돼요)
   const G2_FREE = {
@@ -80,6 +82,7 @@
       if (!m.after || rows.some(function (r) { return m.re.test(r.x); })) return;
       const k = rows.findIndex(function (r) { return m.after.test(r.x); }); rows.splice(k < 0 ? rows.length : k + 1, 0, { tm: '', x: m.x, pl: '', add: 1 });
     });
+    rows.forEach(function (r) { if (r.pl) return; const k = G2_DESC.find(function (q) { return q[0].test(r.x); }); if (k) r.pl = k[1]; });
     const fr = G2_FREE[d.d], fk = fr ? rows.findIndex(function (r) { return fr.at.test(r.x); }) : -1;
     if (fk >= 0) rows[fk].free = fr;
     return rows.map(function (r) { const m = M.find(function (q) { return q.re.test(r.x); }); return Object.assign(r, { meal: !!m || MEAL_RE.test(r.x), m: m }); });
