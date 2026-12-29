@@ -25,7 +25,10 @@
       { re: /점심|중식/, ic: 'tools-kitchen-2', c: ML.lunch, tag: '제공', x: '점심식사', after: /뱃놀이|뱃돌이|야나가와\s*뱃/ },
       { re: /저녁|만찬|석식/, ic: 'glass-full', c: ML.wine, tag: '제공' }],
     '2027-02-22': [
-      { re: /저녁|만찬|석식/, ic: 'glass-full', c: ML.wine, tag: '제공', pl: '하카타역 주변 식당' }]
+      { re: /저녁|만찬|석식/, ic: 'glass-full', c: ML.wine, tag: '제공', pl: '하카타역 주변 식당' }],
+    '2027-02-23': [
+      { re: /점심|중식/, ic: 'tools-kitchen-2', c: ML.lunch, tag: '제공', x: '점심식사', after: /다자이후/ },
+      { re: /저녁|석식/, ic: 'glass-full', c: '#9b8f94', tag: '각자', off: 1, x: '저녁식사', pl: '제공하지 않아요 · 각자 해결', after: /캐널/ }]
   };
   // 🧭 자유일정 추천 코스 (2026-12-29 문쌤: 여행사처럼 비워 두지 말고 참고용 코스를 소개) — at 낱말이 있는 첫 줄 아래에 붙여 보여요
   //   저녁 모이는 시간은 아직 정해지지 않아서 적지 않아요 (정해지면 관리자 화면 일정에 시간을 넣으면 돼요)
@@ -39,7 +42,7 @@
   };
   function freeBox(f) {
     return '<div class="fc"><p class="fh"><i class="ti ti-bulb"></i>추천 코스<span>참고용 · 마음에 드는 곳을 골라 자유롭게 다녀오세요</span></p><div class="fg">' +
-      f.c.map(function (c, i) { return '<div class="fi"><b><i class="ti ti-' + c.ic + '"></i>' + 'ABCDE'[i] + '. ' + esc(c.n) + (c.badge ? '<span class="fb">' + esc(c.badge) + '</span>' : '') + '</b><em>' + esc(c.how) + '</em><p class="fr">' + c.go.map(esc).join('<i class="ti ti-chevron-right"></i>') + '</p><p class="ft">' + esc(c.tip) + '</p></div>'; }).join('') +
+      f.c.map(function (c, i) { return '<div class="fi"><b><i class="ti ti-' + c.ic + '"></i>' + '<span class="fn2">' + 'ABCDE'[i] + '. ' + esc(c.n) + '</span>' + (c.badge ? '<span class="fb">' + esc(c.badge) + '</span>' : '') + '</b><em>' + esc(c.how) + '</em><ol class="fr">' + c.go.map(function (g, j) { const se = j === 0 || j === c.go.length - 1; return '<li' + (se ? ' class="se"' : '') + '><span>' + (j === 0 ? '출발' : se ? '도착' : j) + '</span><p>' + esc(g) + '</p></li>'; }).join('') + '</ol><p class="ft">' + esc(c.tip) + '</p></div>'; }).join('') +
       '</div>' + f.note.map(function (n) { return '<p class="fn"><i class="ti ti-info-circle"></i>' + esc(n) + '</p>'; }).join('') + '</div>';
   }
   // 날짜 설정이 없는 식사 줄도 낱말로 그림을 골라요 (조식 = 커피잔, 저녁 = 와인잔, 기내식 = 비행기)
@@ -60,7 +63,7 @@
   function tlLi(r) {
     const m = r.m, pl = m && m.pl && (m.plForce || !r.pl) ? m.pl : r.pl, ik = m || mealIc(r.x);
     const dot = r.meal ? '<i class="mi"><i class="ti ti-' + ik.ic + '" style="color:' + ik.c + '"></i></i>' : '<i></i>';
-    return '<li class="' + (r.tm ? 'tm' : '') + (r.meal ? ' meal' : '') + '"><span class="t">' + esc(r.tm) + '</span>' + dot + '<div>' + (m && m.tag ? '<em class="mtag">' + esc(m.tag) + '</em>' : '') + '<b>' + esc(r.x) + '</b>' + (pl ? '<small><i class="ti ti-' + (m && m.ic === 'plane' ? 'plane' : 'map-pin') + '"></i>' + esc(pl) + '</small>' : '') + (r.free ? freeBox(r.free) : '') + '</div></li>';
+    return '<li class="' + (r.tm ? 'tm' : '') + (r.meal ? ' meal' : '') + (m && m.off ? ' off' : '') + '"><span class="t">' + esc(r.tm) + '</span>' + dot + '<div>' + (m && m.tag ? '<em class="mtag' + (m.off ? ' off' : '') + '">' + esc(m.tag) + '</em>' : '') + '<b>' + esc(r.x) + '</b>' + (pl ? '<small><i class="ti ti-' + (m && m.ic === 'plane' ? 'plane' : 'map-pin') + '"></i>' + esc(pl) + '</small>' : '') + (r.free ? freeBox(r.free) : '') + '</div></li>';
   }
   const CODE = [[/인천/, 'ICN', '인천'], [/나가사키/, 'NGS', '나가사키'], [/후쿠오카/, 'FUK', '후쿠오카'], [/김포/, 'GMP', '김포']];
   const code = function (p) { const c = CODE.find(function (x) { return x[0].test(p || ''); }); return c ? [c[1], c[2]] : ['···', p || '']; };
