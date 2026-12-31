@@ -530,8 +530,9 @@
       byDay = DAY_PLACE.map(function (re, d) { return P.filter(function (p) { return re.test(p.name || ''); }); });
       if (byDay[3].length && /아고라/.test(byDay[3][0].name || '') === false) { const h = byDay[1].find(function (p) { return /아고라/.test(p.name); }); if (h) byDay[3].unshift(h); }
     }
-    const tabs = [['전체', P.length + '곳']].concat(byDay.map(function (l, d) { return [(d + 1) + '일째 ' + (S[d] ? md(S[d].d) : ''), S[d] ? S[d].h : '']; }));
-    box.innerHTML = '<div class="rm-tabs">' + tabs.map(function (x, i) { return '<button type="button" data-md="' + (i - 1) + '"><b>' + esc(x[0]) + '</b><small>' + esc(x[1]) + '</small></button>'; }).join('') + '</div>' +
+    // 날짜가 잘 보이게: 위에 'n일째', 가운데 큰 글씨로 '2. 20 (토)', 아래 갈 곳 (2026-12-31 문쌤)
+    const tabs = [['', '전체', P.length + '곳']].concat(byDay.map(function (l, d) { return [(d + 1) + '일째', S[d] ? md(S[d].d) + ' (' + dw(S[d].d) + ')' : '', S[d] ? S[d].h : '']; }));
+    box.innerHTML = '<div class="rm-tabs">' + tabs.map(function (x, i) { return '<button type="button" data-md="' + (i - 1) + '">' + (x[0] ? '<em>' + esc(x[0]) + '</em>' : '') + '<b>' + esc(x[1]) + '</b><small>' + esc(x[2]) + '</small></button>'; }).join('') + '</div>' +
       '<div class="rm"><section class="g2-card rm-list" id="rmList"></section><section class="g2-card rm-map"><div id="rmMap"></div><div class="rm-legend" id="rmLeg"></div></section></div>';
     rmap = L.map('rmMap', { scrollWheelZoom: false }); addBaseTiles(rmap); rlayer = L.layerGroup().addTo(rmap); window.__mapInstances = [rmap];
     const draw = function () {
