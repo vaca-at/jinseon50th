@@ -302,7 +302,9 @@
       if (pageSig === rsig) return; pageSig = rsig;
       const H = [[S[0] && S[0].bed[1] === '숙소' ? S[0].bed[0] : '1박 호텔', '1박 · ' + (S[0] ? md(S[0].d) + ' (' + dw(S[0].d) + ')' : '')], [S[1] && S[1].bed[1] === '숙소' ? S[1].bed[0] : '2박 호텔', '2박 · ' + (S[1] ? md(S[1].d) + ' (' + dw(S[1].d) + ') ~ ' + (S[2] ? md(S[2].d) + ' (' + dw(S[2].d) + ')' : '') : '')]];
       const key = function (g, r, k) { return 'h' + roomH + '_' + g + '_' + r + '_' + k; };
-      const used = {}; Object.keys(seats).forEach(function (k) { if (k.indexOf('h' + roomH + '_') === 0 && byId[seats[k]]) used[seats[k]] = k; });
+      // 방 수가 줄면 화면에 없는 방(예: 10번 방)에 남은 이름은 '아직 방이 없는 분'으로 보여요 (2026-12-31)
+      const kOf = { M: Math.max(1, Math.ceil(pair.M.length / 2)), F: Math.max(1, Math.ceil(pair.F.length / 2)) };
+      const used = {}; Object.keys(seats).forEach(function (k) { const m = /^h\d_([MF])_(\d+)_/.exec(k); if (k.indexOf('h' + roomH + '_') === 0 && byId[seats[k]] && m && +m[2] <= kOf[m[1]]) used[seats[k]] = k; });
       const seatHTML = function (g, r, k) {
         const kk = key(g, r, k), id = seats[kk], p = id && byId[id];
         if (isAdmin && roomPick === kk) {
